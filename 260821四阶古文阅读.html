@@ -291,6 +291,7 @@ window.__AI_COMPANION_CONFIG = {
     edgeWss: 'wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=',
     storageKey: 'ai_companion_v3',
     historyKey: 'ai_companion_v3_history',
+    ttsVoice: 'zh-CN-YunxiaNeural',  // Edge 朗读音色：云夏男童声
     maxHistory: 50,
     maxTtsChars: 500,
     pageTitle: document.title || '当前页面'
@@ -997,7 +998,7 @@ function edgeSecMsGec() {
         var all = [];
         for (var i = 0; i < parts.length; i++) {
           if (session !== state.ttsSession) return;
-          var buf = await edgeTTS(parts[i], CONFIG.ttsVoice, '+0%', '+0Hz');
+          var buf = await edgeTTS(parts[i], CONFIG.ttsVoice || 'zh-CN-YunxiaNeural', '+0%', '+0Hz');
           all.push(buf);
         }
         if (session !== state.ttsSession) return;
