@@ -175,6 +175,9 @@
     body{padding:14px 10px 30px}
     h1{font-size:18px}
   }
+  /* 难度四档更紧凑，避免「极强」挤出可视区 */
+  #diffSeg { padding: 3px 2px; }
+  #diffSeg button { font-size: 12.5px; padding: 7px 1px; letter-spacing: 0; }
 </style>
 </head>
 <body>
@@ -227,19 +230,13 @@
               <button data-color="2">白（后手）</button>
             </div>
           </div>
-          <div class="field">
-            <label>AI 引擎</label>
-            <div class="seg" id="engineSeg">
-              <button data-engine="local" class="on">内置引擎</button>
-              <button data-engine="llm">大模型</button>
-            </div>
-          </div>
           <div class="field" id="diffBox">
             <label>难度</label>
             <div class="seg" id="diffSeg">
               <button data-diff="easy">入门</button>
               <button data-diff="normal" class="on">普通</button>
               <button data-diff="hard">较强</button>
+              <button data-diff="master">极强</button>
             </div>
           </div>
         </div>
@@ -274,33 +271,7 @@
         </div>
       </div>
 
-      <details class="card" id="llmCard">
-        <summary>大模型接入（可选）</summary>
-        <div class="hint" style="margin-top:0;color:#c9bda9">
-          本网页不含任何预置密钥，请在下方卡片中填入你自己的 API Key。Key 仅保存在本机浏览器中，不会写入本网页。没有 Key？<a href="https://cloud.siliconflow.cn/i/A5GXoRLV" target="_blank" rel="noopener">点此申请硅基流动 API Key</a>。
-        </div>
-        <div class="field">
-          <label>接口地址（OpenAI 兼容）</label>
-          <input type="text" id="cfgEndpoint" placeholder="https://api.siliconflow.cn/v1/chat/completions" spellcheck="false">
-        </div>
-        <div class="field">
-          <label>API Key（只存本机浏览器，不写进文件）</label>
-          <input type="password" id="cfgKey" placeholder="sk-..." spellcheck="false" autocomplete="off">
-        </div>
-        <div class="field">
-          <label>模型</label>
-          <input type="text" id="cfgModel" placeholder="deepseek-ai/DeepSeek-V3.2" spellcheck="false">
-        </div>
-        <div class="row" style="margin-top:10px">
-          <button class="btn" id="saveCfgBtn">保存</button>
-          <button class="btn" id="testCfgBtn">测试连接</button>
-        </div>
-        <div class="hint">
-          选「大模型」引擎后，轮到 AI 时会把棋盘发给模型，由它给出坐标；坐标不合法会自动重试一次，仍不行就用内置引擎兜底。<br>
-          浏览器直连需要接口允许跨域，硅基流动、DeepSeek 官方接口均可；若报跨域错误，换接口地址或改用内置引擎。<br>
-          没有 Key 也能玩：内置引擎完全离线，不联网。
-        </div>
-      </details>
+      
     </aside>
   </main>
 
@@ -312,7 +283,756 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<script id="engine-src" type="text/plain">
+/*!
+ * 26120602-01 连珠/五子棋算法引擎（纯前端、零依赖）
+ * 机制对齐《爱五子棋打谱 2.2.3》内嵌 "连珠终结者" 族系：
+ *   三进制棋型查表 + 候选点攻防评分 + 迭代加深 Alpha-Beta + 置换表 + VCF 算杀 + 禁手判定
+ * 用法：
+ *   const eng = RenjuEngine.create({ rule: 'renju' });   // renju=有禁手, freestyle=无禁手
+ *   eng.setLevel('renju', BLACK);
+ *   const mv = eng.bestMove({ timeMs: 800, depth: 8 });   // {x,y,score,depth,nodes}
+ *   const r  = eng.solve({ timeMs: 3000 });               // 解题：{win, line:[...], nodes}
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.RenjuEngine = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // ===================== 基础常量 =====================
+  var N = 15;
+  var NN = N * N;
+  var EMPTY = 0, BLACK = 1, WHITE = 2;
+
+  // 棋型等级（数值越大越强）
+  var T_NONE = 0, T_SLEEP_TWO = 1, T_TWO = 2, T_SLEEP_THREE = 3,
+      T_THREE = 4, T_FOUR = 5, T_OPEN_FOUR = 6, T_FIVE = 7, T_LONG = 8;
+
+  var DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
+
+  // ===================== 三进制棋型查表 =====================
+  // 以落点为中心，沿方向取 9 格（-4..+4），0=空 1=己方 2=对方或边界
+  var POW3 = [1, 3, 9, 27, 81, 243, 729, 2187, 6561];
+  var CODE_MAX = 19683; // 3^9
+
+  var TYPE_TABLE = new Uint8Array(CODE_MAX);
+  var FIVE_PTS = new Uint8Array(CODE_MAX); // 该编码下"再落一子成五"的空点数
+
+  function decode(code, cells) {
+    for (var i = 0; i < 9; i++) {
+      cells[i] = code % 3;
+      code = (code - cells[i]) / 3;
+    }
+  }
+
+  // 统计包含中心(索引4)的 5 格窗口中，"4 己 + 1 空" 的空点
+  function countFivePoints(cells) {
+    var cnt = 0;
+    for (var s = 0; s <= 4; s++) {
+      var ones = 0, zero = -1, bad = false;
+      for (var k = 0; k < 5; k++) {
+        var v = cells[s + k];
+        if (v === 1) ones++;
+        else if (v === 0) { if (zero >= 0) { bad = true; break; } zero = s + k; }
+        else { bad = true; break; }
+      }
+      if (!bad && ones === 4 && zero >= 0) cnt++;
+    }
+    return cnt;
+  }
+
+  function runLength(cells) {
+    var l = 4, r = 4;
+    while (l - 1 >= 0 && cells[l - 1] === 1) l--;
+    while (r + 1 < 9 && cells[r + 1] === 1) r++;
+    return r - l + 1;
+  }
+
+  var PENDING = [];
+
+  (function buildTable() {
+    var cells = new Uint8Array(9);
+    var code, i;
+    // 第一遍：成五点数量
+    for (code = 0; code < CODE_MAX; code++) {
+      decode(code, cells);
+      FIVE_PTS[code] = countFivePoints(cells);
+    }
+    // 第二遍：五 / 长连 / 四 / 三
+    for (code = 0; code < CODE_MAX; code++) {
+      decode(code, cells);
+      if (cells[4] !== 1) { TYPE_TABLE[code] = T_NONE; continue; }
+      var run = runLength(cells);
+      if (run >= 6) { TYPE_TABLE[code] = T_LONG; continue; }
+      if (run === 5) { TYPE_TABLE[code] = T_FIVE; continue; }
+      var fp = FIVE_PTS[code];
+      if (fp >= 2) { TYPE_TABLE[code] = T_OPEN_FOUR; continue; }
+      if (fp === 1) { TYPE_TABLE[code] = T_FOUR; continue; }
+      var three = false, sleepThree = false;
+      for (i = 0; i < 9; i++) {
+        if (cells[i] !== 0) continue;
+        var c2 = code + POW3[i];
+        if (FIVE_PTS[c2] >= 2) { three = true; break; }
+        if (FIVE_PTS[c2] === 1) sleepThree = true;
+      }
+      if (three) { TYPE_TABLE[code] = T_THREE; continue; }
+      if (sleepThree) { TYPE_TABLE[code] = T_SLEEP_THREE; continue; }
+      // 第三遍才算二：此处先标记待定
+      TYPE_TABLE[code] = T_SLEEP_TWO; // 占位，下一轮修正
+      PENDING.push(code);
+    }
+    // 第三遍：活二 / 眠二
+    for (var p = 0; p < PENDING.length; p++) {
+      code = PENDING[p];
+      decode(code, cells);
+      var two = false, sleepTwo = false;
+      for (i = 0; i < 9; i++) {
+        if (cells[i] !== 0) continue;
+        var c3 = code + POW3[i];
+        var t = TYPE_TABLE[c3];
+        if (t === T_THREE) { two = true; break; }
+        if (t === T_SLEEP_THREE) sleepTwo = true;
+      }
+      TYPE_TABLE[code] = two ? T_TWO : (sleepTwo ? T_SLEEP_TWO : T_NONE);
+    }
+  })();
+
+  // ===================== 分值 =====================
+  var VTYPE = [];
+  VTYPE[T_NONE] = 0;
+  VTYPE[T_SLEEP_TWO] = 60;
+  VTYPE[T_TWO] = 400;
+  VTYPE[T_SLEEP_THREE] = 1200;
+  VTYPE[T_THREE] = 12000;
+  VTYPE[T_FOUR] = 26000;
+  VTYPE[T_OPEN_FOUR] = 220000;
+  VTYPE[T_FIVE] = 9000000;
+  VTYPE[T_LONG] = 9000000;
+
+  // ===================== 棋盘 =====================
+  function Engine(opts) {
+    opts = opts || {};
+    this.rule = opts.rule === 'freestyle' ? 'freestyle' : 'renju';
+    this.reset();
+  }
+
+  Engine.prototype.reset = function () {
+    this.bd = new Uint8Array(NN);
+    this.history = [];       // [{x,y,c}]
+    this.side = BLACK;
+    this.nodes = 0;
+    this.tt = null;          // 置换表
+    this.killer = [];
+  };
+
+  Engine.prototype.inBoard = function (x, y) {
+    return x >= 0 && x < N && y >= 0 && y < N;
+  };
+
+  Engine.prototype.get = function (x, y) {
+    return this.inBoard(x, y) ? this.bd[y * N + x] : -1;
+  };
+
+  Engine.prototype.place = function (x, y, color) {
+    if (!this.inBoard(x, y) || this.bd[y * N + x] !== EMPTY) return false;
+    this.bd[y * N + x] = color;
+    this.history.push({ x: x, y: y, c: color, undo: true });
+    this.side = color === BLACK ? WHITE : BLACK;
+    return true;
+  };
+
+  Engine.prototype.undo = function () {
+    var h = this.history.pop();
+    if (!h) return null;
+    this.bd[h.y * N + h.x] = EMPTY;
+    this.side = h.c;
+    return h;
+  };
+
+  Engine.prototype.setPosition = function (stones, sideToMove) {
+    this.bd = new Uint8Array(NN);
+    this.history = [];
+    for (var i = 0; i < stones.length; i++) {
+      var s = stones[i];
+      var c = s.c !== undefined ? s.c : s.color;
+      this.bd[s.y * N + s.x] = c;
+      this.history.push({ x: s.x, y: s.y, c: c });
+    }
+    this.side = sideToMove || BLACK;
+  };
+
+  // 取某点在某方向上的 9 格三进制编码（假定该点落 color）
+  Engine.prototype.pointCode = function (bd, x, y, dx, dy, color) {
+    var code = 0, p = 1;
+    for (var k = -4; k <= 4; k++) {
+      var v;
+      if (k === 0) v = 1;
+      else {
+        var nx = x + dx * k, ny = y + dy * k;
+        if (nx < 0 || nx >= N || ny < 0 || ny >= N) v = 2;
+        else {
+          var c = bd[ny * N + nx];
+          v = c === EMPTY ? 0 : (c === color ? 1 : 2);
+        }
+      }
+      code += v * p;
+      p *= 3;
+    }
+    return code;
+  };
+
+  // 该点在某方向的棋型（假定落 color）
+  Engine.prototype.pointType = function (bd, x, y, dx, dy, color) {
+    return TYPE_TABLE[this.pointCode(bd, x, y, dx, dy, color)];
+  };
+
+  // 四方向棋型数组
+  Engine.prototype.pointTypes = function (bd, x, y, color) {
+    var out = [0, 0, 0, 0];
+    for (var d = 0; d < 4; d++) {
+      out[d] = TYPE_TABLE[this.pointCode(bd, x, y, DIRS[d][0], DIRS[d][1], color)];
+    }
+    return out;
+  };
+
+  // 该点落子后的综合分（攻 = 自己落，守 = 对方落在此点的威胁）
+  Engine.prototype.pointScore = function (bd, x, y, color) {
+    var t = this.pointTypes(bd, x, y, color);
+    return combine(t);
+  };
+
+  function combine(types) {
+    var five = 0, openFour = 0, four = 0, three = 0, s3 = 0, two = 0, s2 = 0, longc = 0;
+    for (var i = 0; i < 4; i++) {
+      switch (types[i]) {
+        case T_FIVE: five++; break;
+        case T_LONG: longc++; break;
+        case T_OPEN_FOUR: openFour++; break;
+        case T_FOUR: four++; break;
+        case T_THREE: three++; break;
+        case T_SLEEP_THREE: s3++; break;
+        case T_TWO: two++; break;
+        case T_SLEEP_TWO: s2++; break;
+      }
+    }
+    if (five > 0) return VTYPE[T_FIVE];
+    if (longc > 0) return VTYPE[T_LONG];
+    var score = 0;
+    var fours = openFour + four;
+    if (openFour > 1) return 900000;
+    if (openFour === 1 && four >= 1) return 800000;   // 四四
+    if (openFour === 1) score += VTYPE[T_OPEN_FOUR];
+    if (four >= 2) return 700000;                      // 双冲四
+    if (four === 1 && three >= 1) return 600000;       // 四三
+    if (three >= 2) score += 150000;                    // 双活三
+    score += four * VTYPE[T_FOUR];
+    score += three * VTYPE[T_THREE];
+    score += s3 * VTYPE[T_SLEEP_THREE];
+    score += two * VTYPE[T_TWO];
+    score += s2 * VTYPE[T_SLEEP_TWO];
+    return score;
+  }
+
+  // ===================== 禁手 =====================
+  // 直接数棋盘上的连续同色长度（不受 9 格窗口限制）
+  Engine.prototype.runAt = function (bd, x, y, dx, dy, color) {
+    var cnt = 1, k, nx, ny;
+    for (k = 1; k < 8; k++) {
+      nx = x + dx * k; ny = y + dy * k;
+      if (!this.inBoard(nx, ny) || bd[ny * N + nx] !== color) break;
+      cnt++;
+    }
+    for (k = 1; k < 8; k++) {
+      nx = x - dx * k; ny = y - dy * k;
+      if (!this.inBoard(nx, ny) || bd[ny * N + nx] !== color) break;
+      cnt++;
+    }
+    return cnt;
+  };
+
+  // 返回：0=合法 1=长连 2=双四 3=双三 4=五连(胜)
+  Engine.prototype.checkForbidden = function (bd, x, y) {
+    var idx = y * N + x;
+    var old = bd[idx];
+    bd[idx] = BLACK;
+    var types = [0, 0, 0, 0], runs = [0, 0, 0, 0], d;
+    for (d = 0; d < 4; d++) {
+      types[d] = TYPE_TABLE[this.pointCode(bd, x, y, DIRS[d][0], DIRS[d][1], BLACK)];
+      runs[d] = this.runAt(bd, x, y, DIRS[d][0], DIRS[d][1], BLACK);
+    }
+    bd[idx] = old;
+    // 五连优先：只要有一条正好 5 连即判胜（即使另有长连）
+    for (d = 0; d < 4; d++) if (runs[d] === 5) return 4;
+    if (this.rule === 'freestyle') return 0;
+    var longc = 0, fours = 0, threes = 0;
+    for (d = 0; d < 4; d++) {
+      if (runs[d] > 5) longc++;
+      else if (types[d] === T_OPEN_FOUR || types[d] === T_FOUR) fours++;
+      else if (types[d] === T_THREE) threes++;
+    }
+    if (longc > 0) return 1;
+    if (fours >= 2) return 2;
+    if (threes >= 2) return 3;
+    return 0;
+  };
+
+  // 落子后是否形成五连（黑要求正好 5；有禁止手规则时同样以正好 5 为胜）
+  Engine.prototype.hasFive = function (bd, x, y, color) {
+    var idx = y * N + x;
+    var old = bd[idx];
+    bd[idx] = color;
+    var ok = false;
+    for (var d = 0; d < 4; d++) {
+      var r = this.runAt(bd, x, y, DIRS[d][0], DIRS[d][1], color);
+      if (r === 5 || (color === WHITE && r > 5)) { ok = true; break; }
+    }
+    bd[idx] = old;
+    return ok;
+  };
+
+  // 棋盘上已有连五
+  Engine.prototype.findWinner = function () {
+    for (var y = 0; y < N; y++) {
+      for (var x = 0; x < N; x++) {
+        var c = this.bd[y * N + x];
+        if (!c) continue;
+        var cnt = 1, dx, dy, i, nx, ny;
+        // 只有向右/下/右下/右上四个方向，避免重复
+        var dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
+        for (var d = 0; d < 4; d++) {
+          dx = dirs[d][0]; dy = dirs[d][1];
+          cnt = 1;
+          nx = x + dx; ny = y + dy;
+          while (this.inBoard(nx, ny) && this.bd[ny * N + nx] === c) { cnt++; nx += dx; ny += dy; }
+          nx = x - dx; ny = y - dy;
+          while (this.inBoard(nx, ny) && this.bd[ny * N + nx] === c) { cnt++; nx -= dx; ny -= dy; }
+          if (cnt === 5) return c;                    // 正好五连
+          if (cnt > 5 && c === WHITE) return c;       // 白棋长连也算胜
+        }
+      }
+    }
+    return 0;
+  };
+
+  Engine.prototype.isFull = function () {
+    for (var i = 0; i < NN; i++) if (this.bd[i] === EMPTY) return false;
+    return true;
+  };
+
+  // ===================== 候选点 =====================
+  Engine.prototype.candidates = function (bd, radius) {
+    radius = radius || 2;
+    var mark = Engine._mk || (Engine._mk = new Uint8Array(NN));
+    mark.fill(0);
+    var any = false, i, x, y;
+    for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
+      if (bd[y * N + x] === EMPTY) continue;
+      any = true;
+      for (var dy = -radius; dy <= radius; dy++) for (var dx = -radius; dx <= radius; dx++) {
+        var nx = x + dx, ny = y + dy;
+        if (nx < 0 || nx >= N || ny < 0 || ny >= N) continue;
+        if (bd[ny * N + nx] === EMPTY) mark[ny * N + nx] = 1;
+      }
+    }
+    var out = [];
+    if (!any) { out.push({ x: 7, y: 7 }); return out; }
+    for (i = 0; i < NN; i++) if (mark[i]) out.push({ x: i % N, y: (i / N) | 0 });
+    return out;
+  };
+
+  // 对候选点打分并排序
+  Engine.prototype.rankMoves = function (bd, color, limit) {
+    var cand = this.candidates(bd);
+    var opp = color === BLACK ? WHITE : BLACK;
+    var list = [];
+    for (var i = 0; i < cand.length; i++) {
+      var x = cand[i].x, y = cand[i].y;
+      var atk = combine(this.pointTypes(bd, x, y, color));
+      var def = combine(this.pointTypes(bd, x, y, opp));
+      var s = Math.max(atk, def * 0.9) + atk * 0.4;
+      list.push({ x: x, y: y, score: s, atk: atk, def: def });
+    }
+    list.sort(function (a, b) { return b.score - a.score; });
+    return limit ? list.slice(0, limit) : list;
+  };
+  // ===================== Zobrist / 置换表 =====================
+  var ZOB = new Int32Array(NN * 2);
+  (function seedZob() {
+    var s = 2463534242;
+    for (var i = 0; i < NN * 2; i++) {
+      s ^= s << 13; s ^= s >>> 17; s ^= s << 5;
+      ZOB[i] = s | 0;
+    }
+  })();
+
+  var TT_BITS = 18, TT_SIZE = 1 << TT_BITS, TT_MASK = TT_SIZE - 1;
+  var TT_KEY = new Int32Array(TT_SIZE);
+  var TT_DEPTH = new Int8Array(TT_SIZE);
+  var TT_FLAG = new Int8Array(TT_SIZE);   // 0=空 1=精确 2=下界 3=上界
+  var TT_VAL = new Int32Array(TT_SIZE);
+  var TT_MOVE = new Int16Array(TT_SIZE);
+
+  function ttClear() {
+    TT_KEY.fill(0); TT_DEPTH.fill(0); TT_FLAG.fill(0); TT_VAL.fill(0); TT_MOVE.fill(0);
+  }
+
+  var WIN = 8000000;
+
+  Engine.prototype.hash = function (bd) {
+    var h = 0;
+    for (var i = 0; i < NN; i++) {
+      var c = bd[i];
+      if (c) h ^= ZOB[i * 2 + (c - 1)];
+    }
+    return h | 0;
+  };
+
+  // ===================== 评估 =====================
+  Engine.prototype.evaluate = function (bd, color) {
+    var opp = color === BLACK ? WHITE : BLACK;
+    var cand = this.candidates(bd);
+    var s = 0, i, x, y, a, d;
+    for (i = 0; i < cand.length; i++) {
+      x = cand[i].x; y = cand[i].y;
+      a = combine(this.pointTypes(bd, x, y, color));
+      d = combine(this.pointTypes(bd, x, y, opp));
+      s += a - d * 0.9;
+    }
+    return s;
+  };
+
+  // ===================== 局面工具 =====================
+  // 找出"落在此处即五连"的点（仅在该点附近 4 格内搜索）
+  Engine.prototype.fivePointsNear = function (bd, cx, cy, color) {
+    var res = [], seen = Engine._seen || (Engine._seen = new Uint8Array(NN));
+    seen.fill(0);
+    for (var d = 0; d < 4; d++) {
+      var dx = DIRS[d][0], dy = DIRS[d][1];
+      for (var k = -4; k <= 4; k++) {
+        var x = cx + dx * k, y = cy + dy * k;
+        if (x < 0 || x >= N || y < 0 || y >= N) continue;
+        var idx = y * N + x;
+        if (bd[idx] !== EMPTY || seen[idx]) continue;
+        seen[idx] = 1;
+        if (this.hasFive(bd, x, y, color)) res.push({ x: x, y: y });
+      }
+    }
+    return res;
+  };
+
+  // 全盘找立即成五点（用于威胁判定）
+  Engine.prototype.fivePointsAll = function (bd, color) {
+    var cand = this.candidates(bd, 2);
+    var res = [];
+    for (var i = 0; i < cand.length; i++) {
+      if (this.hasFive(bd, cand[i].x, cand[i].y, color)) res.push(cand[i]);
+    }
+    return res;
+  };
+
+  // ===================== VCF：连续冲四算杀 =====================
+  Engine.prototype.vcf = function (bd, color, depth, ctx) {
+    if (depth <= 0 || ctx.nodes > ctx.maxNodes) return null;
+    ctx.nodes++;
+    var opp = color === BLACK ? WHITE : BLACK;
+    var cand = this.candidates(bd);
+    var fours = [], i, x, y;
+    for (i = 0; i < cand.length; i++) {
+      x = cand[i].x; y = cand[i].y;
+      var types = this.pointTypes(bd, x, y, color);
+      var hasF = false, has4 = false;
+      for (var d = 0; d < 4; d++) {
+        if (types[d] === T_FIVE) { hasF = true; break; }
+        if (types[d] === T_OPEN_FOUR || types[d] === T_FOUR) has4 = true;
+      }
+      if (hasF) return [{ x: x, y: y }];
+      if (has4) {
+        if (this.rule === 'renju' && color === BLACK) {
+          var f = this.checkForbidden(bd, x, y);
+          if (f !== 0 && f !== 4) continue;
+        }
+        fours.push({ x: x, y: y, s: combine(types) });
+      }
+    }
+    fours.sort(function (a, b) { return b.s - a.s; });
+    var limit = Math.min(fours.length, 10);
+    for (i = 0; i < limit; i++) {
+      var m = fours[i], mi = m.y * N + m.x;
+      bd[mi] = color;
+      // 我方成五点
+      var myFive = this.fivePointsNear(bd, m.x, m.y, color);
+      if (myFive.length >= 2) { bd[mi] = EMPTY; return [m]; }   // 活四，对方堵不完
+      if (myFive.length === 0) { bd[mi] = EMPTY; continue; }
+      // 对方若已能立即成五，则此路不通
+      var oppFive = this.fivePointsAll(bd, opp);
+      if (oppFive.length > 0) { bd[mi] = EMPTY; continue; }
+      var blk = myFive[0], bi = blk.y * N + blk.x;
+      bd[bi] = opp;
+      var sub = this.vcf(bd, color, depth - 1, ctx);
+      bd[bi] = EMPTY;
+      if (sub) {
+        bd[mi] = EMPTY;
+        return [m, { x: blk.x, y: blk.y, block: true }].concat(sub);
+      }
+      bd[mi] = EMPTY;
+    }
+    return null;
+  };
+
+  // ===================== Negamax =====================
+  Engine.prototype.negamax = function (bd, depth, alpha, beta, color, ply, ctx, hash) {
+    if ((++ctx.nodes & 1023) === 0 && Date.now() > ctx.deadline) { ctx.aborted = true; return 0; }
+    if (ctx.aborted) return 0;
+
+    var key = (hash === undefined) ? this.hash(bd) : hash;
+    var slot = key & TT_MASK;
+    var tFlag = 0, tVal = 0, tMove = -1;
+    if (TT_KEY[slot] === key && TT_FLAG[slot] !== 0) {
+      if (TT_DEPTH[slot] >= depth) {
+        tVal = TT_VAL[slot];
+        if (TT_FLAG[slot] === 1) return tVal;
+        if (TT_FLAG[slot] === 2 && tVal >= beta) return tVal;
+        if (TT_FLAG[slot] === 3 && tVal <= alpha) return tVal;
+      }
+      tFlag = TT_FLAG[slot];
+      tVal = TT_VAL[slot];
+      tMove = TT_MOVE[slot];
+    }
+
+    if (depth <= 0) return this.evaluate(bd, color);
+
+    var width = depth >= 6 ? 10 : (depth >= 4 ? 12 : 16);
+    var moves = this.rankMoves(bd, color, width);
+    if (!moves.length) return 0;
+
+    // 置换表着法优先
+    if (tMove >= 0) {
+      for (var i = 0; i < moves.length; i++) {
+        if (moves[i].y * N + moves[i].x === tMove) {
+          var tmp = moves[0]; moves[0] = moves[i]; moves[i] = tmp; break;
+        }
+      }
+    }
+
+    var best = -WIN * 2, bestMove = -1;
+    var alpha0 = alpha;
+    for (i = 0; i < moves.length; i++) {
+      var m = moves[i], mi = m.y * N + m.x;
+      bd[mi] = color;
+      var h2 = key ^ ZOB[mi * 2 + (color - 1)];
+      var val;
+      if (this.hasFive(bd, m.x, m.y, color)) {
+        val = WIN - (ply + 1);
+      } else if (this.rule === 'renju' && color === BLACK) {
+        var f = this.checkForbidden(bd, m.x, m.y);
+        if (f !== 0 && f !== 4) { bd[mi] = EMPTY; continue; }
+        val = -this.negamax(bd, depth - 1, -beta, -alpha, color === BLACK ? WHITE : BLACK, ply + 1, ctx, h2);
+      } else {
+        val = -this.negamax(bd, depth - 1, -beta, -alpha, color === BLACK ? WHITE : BLACK, ply + 1, ctx, h2);
+      }
+      bd[mi] = EMPTY;
+      if (ctx.aborted) return 0;
+      if (val > best) { best = val; bestMove = mi; }
+      if (val > alpha) alpha = val;
+      if (alpha >= beta) break;
+    }
+    if (bestMove < 0) return this.evaluate(bd, color);
+
+    TT_KEY[slot] = key; TT_DEPTH[slot] = depth; TT_VAL[slot] = best; TT_MOVE[slot] = bestMove;
+    TT_FLAG[slot] = best <= alpha0 ? 3 : (best >= beta ? 2 : 1);
+    return best;
+  };
+
+  // ===================== 对外接口 =====================
+  // 找最佳着法
+  Engine.prototype.bestMove = function (opts) {
+    opts = opts || {};
+    var timeMs = opts.timeMs || 800;
+    var maxDepth = opts.depth || 10;
+    var color = opts.color || this.side;
+    var bd = this.bd;
+    var started = Date.now();
+    var ctx = { nodes: 0, deadline: started + timeMs, aborted: false, maxNodes: 1e9 };
+    this.nodes = 0;
+    // 置换表跨步保留：键是 Zobrist，局面不同不会命中错；保留可省掉重复搜索
+
+    // 空盘
+    if (this.history.length === 0) return { x: 7, y: 7, score: 0, depth: 0, nodes: 0 };
+
+    // 1. 立即取胜
+    var moves = this.rankMoves(bd, color, 30);
+    for (var i = 0; i < moves.length; i++) {
+      var m = moves[i], mi = m.y * N + m.x;
+      bd[mi] = color;
+      var win = this.hasFive(bd, m.x, m.y, color);
+      bd[mi] = EMPTY;
+      if (win) { this.nodes = ctx.nodes; return { x: m.x, y: m.y, score: WIN, depth: 1, nodes: ctx.nodes }; }
+    }
+
+    // 2. 对方立即成五 → 必须堵
+    var opp = color === BLACK ? WHITE : BLACK;
+    var oppWin = this.fivePointsAll(bd, opp);
+    if (oppWin.length > 0) {
+      var pick = oppWin[0];
+      if (oppWin.length > 1) {
+        // 堵不完，挑一个最能拖延的
+        pick = this.rankMoves(bd, opp, 1)[0];
+      }
+      this.nodes = 0;
+      return { x: pick.x, y: pick.y, score: -WIN, depth: 1, nodes: 0 };
+    }
+
+    // 3. VCF 试算（我方先手能否连冲获胜）
+    var forcedDefense = false;
+    if (opts.vcf !== false) {
+      var v = this.vcf(bd, color, opts.vcfDepth || 12, ctx);
+      if (v && v.length) {
+        this.nodes = ctx.nodes;
+        return { x: v[0].x, y: v[0].y, score: WIN, depth: 0, nodes: ctx.nodes, line: v };
+      }
+      // 3.5 对方若有 VCF 胜线，必须找防守点：加大搜索力度
+      var ctx2 = { nodes: 0, deadline: Date.now() + Math.max(300, timeMs * 0.6), aborted: false, maxNodes: 1e9 };
+      var ov = this.vcf(bd, opp, 10, ctx2);
+      if (ov && ov.length) forcedDefense = true;
+    }
+
+    // 4. 迭代加深
+    var rootHash = this.hash(bd);
+    var best = moves[0], bestScore = 0, reached = 0, localBestPrev = null;
+    var startDepth = forcedDefense ? 6 : 2;
+    if (forcedDefense && maxDepth < 10) maxDepth = 10;
+    for (var d = startDepth; d <= maxDepth; d += 2) {
+      var alpha = -WIN * 2, beta = WIN * 2, localBest = null, localScore = -WIN * 2;
+      if (localBestPrev && d > startDepth) {
+        for (i = 0; i < moves.length; i++) {
+          if (moves[i].x === localBestPrev.x && moves[i].y === localBestPrev.y) {
+            var __t = moves[0]; moves[0] = moves[i]; moves[i] = __t; break;
+          }
+        }
+      }
+      for (i = 0; i < moves.length && i < 20; i++) {
+        var mv = moves[i], mj = mv.y * N + mv.x;
+        if (this.rule === 'renju' && color === BLACK) {
+          var fb = this.checkForbidden(bd, mv.x, mv.y);
+          if (fb !== 0 && fb !== 4) continue;   // 黑棋不走禁手点
+        }
+        bd[mj] = color;
+        var h2 = rootHash ^ ZOB[mj * 2 + (color - 1)];
+        var val;
+        if (this.hasFive(bd, mv.x, mv.y, color)) val = WIN - 1;
+        else val = -this.negamax(bd, d - 1, -beta, -alpha, opp, 1, ctx, h2);
+        bd[mj] = EMPTY;
+        if (ctx.aborted) break;
+        if (val > localScore) { localScore = val; localBest = mv; }
+        if (val > alpha) alpha = val;
+      }
+      if (ctx.aborted) break;
+      if (localBest) { best = localBest; bestScore = localScore; reached = d; localBestPrev = localBest; }
+      if (bestScore >= WIN - 100) break;
+      if (Date.now() > ctx.deadline) break;
+    }
+    // 必输局面：选防守价值最高的一着，避免"看起来乱走"
+    if (bestScore <= -WIN + 2000) {
+      var defBest = moves[0];
+      for (i = 0; i < moves.length; i++) if (moves[i].def > defBest.def) defBest = moves[i];
+      best = defBest;
+    }
+    this.nodes = ctx.nodes;
+    return { x: best.x, y: best.y, score: bestScore, depth: reached, nodes: ctx.nodes };
+  };
+
+  // 解题：求我方是否有必胜（先 VCF，再深搜）
+  Engine.prototype.solve = function (opts) {
+    opts = opts || {};
+    var timeMs = opts.timeMs || 3000;
+    var color = opts.color || this.side;
+    var bd = this.bd;
+    var ctx = { nodes: 0, deadline: Date.now() + timeMs, aborted: false, maxNodes: 1e9 };
+    // 先看是否已经终局
+    var w = this.findWinner();
+    if (w) return { win: w === color, winner: w, line: [], nodes: 0 };
+    // VCF
+    var line = this.vcf(bd, color, opts.vcfDepth || 16, ctx);
+    if (line && line.length) return { win: true, line: line, mode: 'vcf', nodes: ctx.nodes };
+    // 深搜
+    var res = { win: false, line: null, nodes: ctx.nodes };
+    var moves = this.rankMoves(bd, color, 16);
+    var opp = color === BLACK ? WHITE : BLACK;
+    var rootHash = this.hash(bd);
+    for (var i = 0; i < moves.length; i++) {
+      if (ctx.aborted || Date.now() > ctx.deadline) break;
+      var m = moves[i], mi = m.y * N + m.x;
+      bd[mi] = color;
+      var h2 = rootHash ^ ZOB[mi * 2 + (color - 1)];
+      var val;
+      if (this.hasFive(bd, m.x, m.y, color)) val = WIN;
+      else val = -this.negamax(bd, opts.depth || 6, -WIN * 2, WIN * 2, opp, 1, ctx, h2);
+      bd[mi] = EMPTY;
+      if (val >= WIN - 100) { res.win = true; res.line = [m]; res.nodes = ctx.nodes; break; }
+    }
+    res.nodes = ctx.nodes;
+    return res;
+  };
+
+  Engine.prototype.setLevel = function (rule, sideToMove) {
+    if (rule) this.rule = rule === 'freestyle' ? 'freestyle' : 'renju';
+    if (sideToMove) this.side = sideToMove;
+    return this;
+  };
+
+  return Engine;
+});
+
+
+</script>
 <script>
+/* ===== 引擎装载：源码放在上方的文本块中，主线程与后台线程共用一份 ===== */
+(function () {
+  var src = document.getElementById('engine-src').textContent;
+  (new Function(src))();
+})();
+
+var __aiWorker = null, __aiReqId = 0;
+var __WORKER_GLUE = [
+  "var ENG = new RenjuEngine({ rule: 'renju' });",
+  "self.onmessage = function (e) {",
+  "  var d = e.data;",
+  "  ENG.rule = d.rule === 'renju' ? 'renju' : 'freestyle';",
+  "  ENG.bd = new Uint8Array(d.board);",
+  "  ENG.history = d.history || [];",
+  "  ENG.side = d.color;",
+  "  var mv = ENG.bestMove({ timeMs: d.timeMs, color: d.color, depth: d.depth });",
+  "  self.postMessage({ id: d.id, x: mv.x, y: mv.y, score: mv.score, depth: mv.depth, nodes: mv.nodes });",
+  "};"
+].join(String.fromCharCode(10));
+
+function getAIWorker() {
+  if (__aiWorker) return __aiWorker;
+  try {
+    var src = document.getElementById('engine-src').textContent;
+    var blob = new Blob([src, __WORKER_GLUE], { type: 'text/javascript' });
+    __aiWorker = new Worker(URL.createObjectURL(blob));
+    return __aiWorker;
+  } catch (e) {
+    return null;
+  }
+}
+
+  /* ===== RE_ENGINE_ADAPTER 连珠算法引擎接入层（26120602）===== */
+  var RE_ENG = new RenjuEngine({ rule: 'renju' });
+  var RE_BUF = new Uint8Array(225);   // 15×15，勿用 N（此时 const N 尚未初始化）
+  function reSyncEngine(color) {
+    RE_ENG.rule = state.rule === 'renju' ? 'renju' : 'freestyle';
+    RE_BUF.set(state.board);            // 用副本，引擎异常也不会污染页面棋盘
+    RE_ENG.bd = RE_BUF;
+    RE_ENG.side = color;
+    RE_ENG.history = state.history.map(function (h) {
+      return { x: h.i % 15, y: (h.i / 15) | 0, c: h.color };
+    });
+  }
+  /* ===== /RE_ENGINE_ADAPTER ===== */
+
 "use strict";
 (function(){
   /* ---------------- 基础常量 ---------------- */
@@ -954,17 +1674,14 @@
 
     // 模式相关显隐
     els.pveBox.classList.toggle("hidden", state.mode !== "pve");
-    els.diffBox.classList.toggle("hidden", state.engine === "llm");
 
-    [els.modeSeg, els.ruleSeg, els.colorSeg, els.engineSeg, els.diffSeg].forEach((seg) => {
+    [els.modeSeg, els.ruleSeg, els.colorSeg, els.diffSeg].forEach((seg) => {
       seg.querySelectorAll("button").forEach((b) => b.classList.remove("on"));
     });
     const mBtn = els.modeSeg.querySelector('[data-mode="' + state.mode + '"]');
     if (mBtn) mBtn.classList.add("on");
     const cBtn = els.colorSeg.querySelector('[data-color="' + state.humanColor + '"]');
     if (cBtn) cBtn.classList.add("on");
-    const eBtn = els.engineSeg.querySelector('[data-engine="' + state.engine + '"]');
-    if (eBtn) eBtn.classList.add("on");
     const dBtn = els.diffSeg.querySelector('[data-diff="' + state.difficulty + '"]');
     if (dBtn) dBtn.classList.add("on");
     const rBtn = els.ruleSeg.querySelector('[data-rule="' + state.rule + '"]');
@@ -976,7 +1693,6 @@
     // 锁住控件
     const lock = state.thinking;
     els.colorSeg.querySelectorAll("button").forEach((b) => { b.disabled = lock; });
-    els.engineSeg.querySelectorAll("button").forEach((b) => { b.disabled = lock; });
     els.diffSeg.querySelectorAll("button").forEach((b) => { b.disabled = lock; });
     els.modeSeg.querySelectorAll("button").forEach((b) => { b.disabled = lock; });
     els.ruleSeg.querySelectorAll("button").forEach((b) => { b.disabled = lock; });
@@ -1097,6 +1813,17 @@
   }
 
   function localMove(color) {
+    /* 普通/困难档：由 26120602 连珠算法引擎计算（三进制查表 + α-β + 置换表 + VCF） */
+    if (state.difficulty !== "easy") {
+      try {
+        reSyncEngine(color);
+        var __ms = state.difficulty === "master" ? 2500 : (state.difficulty === "hard" ? 1200 : 500);  // 后台线程不可用时的兜底时长
+        var __dp = state.difficulty === "master" ? 12 : 10;
+        var __mv = RE_ENG.bestMove({ timeMs: __ms, color: color === BLACK ? 1 : 2, depth: __dp });
+        if (__mv && !state.board[idx(__mv.x, __mv.y)]) return { x: __mv.x, y: __mv.y };
+      } catch (e) { /* 引擎异常时回落到原评分算法 */ }
+    }
+
     const opp = other(color);
     let cands = candidates(2);
     // 禁手规则下黑棋不能自己下进禁手点
@@ -1138,107 +1865,9 @@
     }
 
     return { x: scored[0].x, y: scored[0].y };
+  
   }
 
-  /* ---------------- 大模型引擎 ---------------- */
-  function boardText(color) {
-    const cols = [];
-    for (let x = 0; x < N; x++) cols.push(String(x).padStart(3, " "));
-    const rows = ["    " + cols.join("")];
-    for (let y = 0; y < N; y++) {
-      const cells = [];
-      for (let x = 0; x < N; x++) {
-        const v = state.board[idx(x, y)];
-        cells.push((v === BLACK ? "X" : v === WHITE ? "O" : ".").padStart(3, " "));
-      }
-      rows.push(String(y).padStart(2, " ") + "  " + cells.join(""));
-    }
-    return rows.join("\n");
-  }
-
-  function parseCoord(text) {
-    if (!text) return null;
-    const m = text.match(/[-+]?\d+[\s,;]+[-+]?\d+/);
-    let x = null, y = null;
-    const jx = text.match(/"x"\s*:\s*(\d+)/i);
-    const jy = text.match(/"y"\s*:\s*(\d+)/i);
-    if (jx && jy) { x = +jx[1]; y = +jy[1]; }
-    if (x === null) {
-      const jc = text.match(/"(?:col|column)"\s*:\s*(\d+)/i);
-      const jr = text.match(/"(?:row)"\s*:\s*(\d+)/i);
-      if (jc && jr) { x = +jc[1]; y = +jr[1]; }
-    }
-    if (x === null && m) {
-      const parts = m[0].split(/[\s,;]+/).map(Number);
-      x = parts[0]; y = parts[1];
-    }
-    if (x === null) return null;
-    return { x: x | 0, y: y | 0 };
-  }
-
-  async function llmMove(color) {
-    const sys = [
-      "你是一名五子棋棋手。棋盘 15×15，X 是黑（先手），O 是白，. 表示空位。",
-      state.rule === "renju"
-        ? "本局是禁手规则（连珠）：黑棋不得下三三、四四、长连（连成 6 子以上）的禁手点，下到禁手点立即判负；白棋无限制。你若是黑棋，必须避开会被判禁手的点。"
-        : "本局是自由规则：双方都没有禁手，连成五子及以上即胜。",
-      "坐标写作 (列, 行)，左上角是 (0,0)，列向右增大，行向下增大。",
-      "判断棋形时要算清：自己能否连成五、对方是否已经构成四或活三必须堵。",
-      "只输出一个 JSON 对象，形如 {\"x\":7,\"y\":7}，不要输出任何解释、标点多余内容。"
-    ].join("\n");
-
-    const user = "现在轮到你执 " + (color === BLACK ? "X（黑）" : "O（白）") + " 落子。\n棋盘：\n" + boardText(color) +
-      "\n请输出你的落子坐标 JSON。";
-
-    const ask = async (extra) => {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 20000);
-      try {
-        const body = {
-          model: cfg.model,
-          temperature: 0.2,
-          max_tokens: 120,
-          stream: false,
-          messages: [
-            { role: "system", content: sys },
-            { role: "user", content: user + (extra ? "\n\n上一次你给的 " + extra + " 不合法，请重新给出空位坐标。" : "") }
-          ]
-        };
-        const res = await fetch(cfg.endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.key },
-          body: JSON.stringify(body),
-          signal: ctrl.signal
-        });
-        if (!res.ok) {
-          const t = await res.text().catch(() => "");
-          throw new Error("HTTP " + res.status + " " + t.slice(0, 160));
-        }
-        const data = await res.json();
-        const msg = data && data.choices && data.choices[0] && data.choices[0].message;
-        return (msg && (msg.content || msg.reasoning_content)) || "";
-      } finally {
-        clearTimeout(timer);
-      }
-    };
-
-    const badPt = (pt) => !pt || !inb(pt.x, pt.y) || !!state.board[idx(pt.x, pt.y)] ||
-      (state.rule === "renju" && color === BLACK && isForbiddenPoint(pt.x, pt.y));
-
-    let text = await ask("");
-    let p = parseCoord(text);
-    if (badPt(p)) {
-      const show = p ? "(" + p.x + "," + p.y + ")" : "内容";
-      text = await ask(show);
-      p = parseCoord(text);
-    }
-    if (badPt(p)) {
-      throw new Error("模型未给出合法坐标");
-    }
-    return p;
-  }
-
-  /* ---------------- AI 调度 ---------------- */
   function maybeAI() {
     if (state.mode !== "pve") return;
     if (state.over) return;
@@ -1248,29 +1877,51 @@
     syncUI();
     const color = state.turn;
 
-    setTimeout(async () => {
-      let mv = null;
-      let fellBack = false;
-      if (state.engine === "llm" && cfg.key.trim()) {
-        try {
-          mv = await llmMove(color);
-        } catch (err) {
-          fellBack = true;
-          mv = null;
-        }
+    // 极强档：8 秒 / 深度 12，交给后台线程，界面不再冻结
+    if (state.difficulty === "master") {
+      const w = getAIWorker();
+      if (w) {
+        const reqId = ++__aiReqId;
+        w.onmessage = (ev) => {
+          if (ev.data.id !== reqId) return;
+          if (seq !== aiSeq) return;
+          const i2 = idx(ev.data.x, ev.data.y);
+          state.thinking = false;
+          if (state.over || state.board[i2]) { syncUI(); return; }
+          placeStone(i2);
+        };
+        w.onerror = () => {
+          __aiWorker = null;
+          state.thinking = false;
+          syncUI();
+          toast("后台线程不可用，本步改用普通档计算", 3000);
+        };
+        w.postMessage({
+          id: reqId,
+          board: Array.prototype.slice.call(state.board),
+          rule: state.rule,
+          color: color,
+          timeMs: 8000,
+          depth: 12,
+          history: state.history.map((h) => ({ x: h.i % 15, y: (h.i / 15) | 0, c: h.color }))
+        });
+        return;
       }
+    }
+
+    setTimeout(() => {
+      const mv = localMove(color);
       if (seq !== aiSeq) return;      // 期间被重开/悔棋打断
-      if (!mv) mv = localMove(color);
       const i = idx(mv.x, mv.y);
       state.thinking = false;
       if (state.over || state.board[i]) { syncUI(); return; }
       placeStone(i);
-      if (fellBack) toast("大模型没及时给出着法，已用内置引擎代下", 2600);
     }, 260);
   }
 
   /* ---------------- 配置读写 ---------------- */
   function loadCfg() {
+    if (!els.cfgEndpoint) return;   // 大模型入口已移除
     try {
       const raw = localStorage.getItem(CFG_KEY);
       if (raw) {
@@ -1288,6 +1939,7 @@
   }
 
   function saveCfg(silent) {
+    if (!els.cfgEndpoint) return;   // 大模型入口已移除
     cfg.endpoint = els.cfgEndpoint.value.trim() || cfg.endpoint;
     cfg.key = els.cfgKey.value.trim();
     cfg.model = els.cfgModel.value.trim() || cfg.model;
@@ -1353,16 +2005,7 @@
     newGame(true);
   });
 
-  els.engineSeg.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-engine]");
-    if (!b || state.thinking) return;
-    state.engine = b.dataset.engine;
-    if (state.engine === "llm" && !cfg.key.trim()) {
-      $("llmCard").open = true;
-      toast("先填 API Key；没填之前会一直用内置引擎", 3200);
-    }
-    syncUI();
-  });
+
 
   els.diffSeg.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-diff]");
@@ -1383,8 +2026,8 @@
   els.undoBtn.addEventListener("click", undo);
   els.resignBtn.addEventListener("click", resign);
   els.newBtn.addEventListener("click", () => { newGame(true); });
-  els.saveCfgBtn.addEventListener("click", () => saveCfg(false));
-  els.testCfgBtn.addEventListener("click", testCfg);
+  if (els.saveCfgBtn) els.saveCfgBtn.addEventListener("click", () => saveCfg(false));
+  if (els.testCfgBtn) els.testCfgBtn.addEventListener("click", testCfg);
 
   window.addEventListener("resize", layout);
   if (window.ResizeObserver) {
