@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>爱五子棋网 · 在线习题库</title>
+<title>五子棋习题库</title>
 <style>
 :root{--ink:#1f2328;--sub:#6b7280;--line:#e5e7eb;--bg:#f6f7f9;--card:#fff;--acc:#0f766e;--acc2:#0d9488;--warn:#b45309;--ok:#15803d;--bad:#b91c1c;--wood:#efdcb8;--wood2:#e6cea2}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -29,10 +29,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,
 .top .ttl{font-size:15px;font-weight:600}
 .top .meta{font-size:12px;color:var(--sub)}
 .tag{font-size:11px;padding:2px 8px;border-radius:4px;background:#e8f5f2;color:#0b5f59}
-.stage{flex:1;display:flex;gap:18px;padding:18px 16px 26px;align-items:center;justify-content:center;flex-wrap:wrap}
-.boardbox{flex:none;width:clamp(300px,40vw,460px);min-width:0}
+.stage{flex:1;display:flex;gap:16px;padding:14px 14px 22px;align-items:center;justify-content:center;flex-wrap:wrap}
+.boardbox{flex:1 1 300px;max-width:min(780px,calc(100vh - 200px));min-width:0;margin:0 auto}
 svg{display:block;width:100%;height:auto;touch-action:manipulation}
-.panel{width:248px;flex:none;min-width:0;display:flex;flex-direction:column;gap:10px}
+.panel{width:250px;flex:none;min-width:0;display:flex;flex-direction:column;gap:9px}
 .status{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
 .status .turn{display:flex;align-items:center;gap:8px;font-weight:600}
 .stone{width:14px;height:14px;border-radius:50%;display:inline-block;flex:none}
@@ -50,13 +50,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .note{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--sub)}
 .note b{color:var(--ink);font-weight:600}
 .foot{font-size:11px;color:var(--sub);text-align:center;padding:0 6px}
+.maker{padding:8px 16px 11px;border-top:1px solid var(--line);font-size:11px;color:var(--sub);line-height:1.5}
+.maker b{color:var(--ink);font-weight:600}
+.btns.nav button{background:#f3f6f5}
 @media (max-width:820px){
   .app{flex-direction:column;height:auto;min-height:100vh}
-  .side{width:100%;border-right:none;border-bottom:1px solid var(--line);max-height:236px}
+  .side{width:100%;border-right:none;border-bottom:1px solid var(--line);max-height:300px}
   .list{max-height:150px}
+  .maker{padding:6px 14px 9px}
   .stage{padding:12px;gap:12px}
-  svg{width:min(92vw,440px)}
-  .panel{width:min(92vw,440px)}
+  svg{width:100%}
+  .boardbox{flex:none;width:min(94vw,560px);max-width:none;min-width:0}
+  .panel{width:min(94vw,560px)}
 }
 
 </style>
@@ -65,11 +70,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 <div class="app">
   <aside class="side">
     <div class="brand">
-      <h1>爱五子棋网 · 在线习题库</h1>
+      <h1>五子棋习题库</h1>
       <p>坂田三手胜 · 大道五目 · Ando · 天狗道场</p>
     </div>
     <div class="filters" id="filters"></div>
     <div class="list" id="list"></div>
+    <div class="maker">制作：<b>南通陈有志</b> · ntcyz@126.com</div>
   </aside>
   <main class="main">
     <div class="top">
@@ -83,6 +89,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
         <div class="status">
           <div class="turn"><span class="stone b" id="turnStone"></span><span id="turnText">黑先</span></div>
           <div class="msg" id="msg"></div>
+        </div>
+        <div class="btns nav">
+          <button id="btnPrev">← 上一题</button>
+          <button id="btnNext">下一题 →</button>
         </div>
         <div class="btns">
           <button class="primary" id="btnHint">提示一手</button>
@@ -101,7 +111,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 /* ===== 连珠算法引擎（26120602-01_renju_engine.js 内联）===== */
 /*!
  * 26120602-01 连珠/五子棋算法引擎（纯前端、零依赖）
- * 机制对齐《爱五子棋打谱 2.2.3》内嵌 "连珠终结者" 族系：
+ * 机制对齐《五子棋打谱 2.2.3》内嵌 "连珠终结者" 族系：
  *   三进制棋型查表 + 候选点攻防评分 + 迭代加深 Alpha-Beta + 置换表 + VCF 算杀 + 禁手判定
  * 用法：
  *   const eng = RenjuEngine.create({ rule: 'renju' });   // renju=有禁手, freestyle=无禁手
@@ -921,7 +931,7 @@ function loadProblem(i) {
                        : '<br><b>原书答案：</b>未收录，走出五连即算解开');
   document.getElementById('btnHint').disabled = !q.answer.length;
   setMsg('', '');
-  updateTurn(); drawBoard(); markList();
+  updateTurn(); drawBoard(); markList(); syncNav();
 }
 
 function updateTurn() {
@@ -1013,6 +1023,8 @@ function markList() {
     if (d) d.textContent = solved.has(id) ? '✓' : '';
     el.classList.toggle('on', +el.dataset.i === cur);
   });
+  const on = document.querySelector('.item.on');
+  if (on) on.scrollIntoView({ block: 'nearest' });
 }
 
 function buildList() {
@@ -1050,6 +1062,7 @@ function buildFilters() {
       document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
       c.classList.add('on');
       buildList();
+      syncNav();
       if (k !== 'all' && BANK[cur].group !== k) {
         const i = BANK.findIndex(q => q.group === k);
         if (i >= 0) loadProblem(i);
@@ -1059,6 +1072,30 @@ function buildFilters() {
   });
 }
 
+function visibleIndexes() {
+  return BANK.map((q, i) => i).filter(i => filter === 'all' || BANK[i].group === filter);
+}
+
+function syncNav() {
+  const vis = visibleIndexes(), p = vis.indexOf(cur);
+  document.getElementById('btnPrev').disabled = p <= 0;
+  document.getElementById('btnNext').disabled = p < 0 || p >= vis.length - 1;
+}
+
+function stepProblem(d) {
+  const vis = visibleIndexes();
+  let p = vis.indexOf(cur);
+  if (p < 0) p = d > 0 ? -1 : vis.length;
+  const next = vis[p + d];
+  if (next === undefined) {
+    setMsg(d > 0 ? '已经是本题组的最后一题' : '已经是本题组的第一题', 'hint');
+    return;
+  }
+  loadProblem(next);
+}
+
+document.getElementById('btnPrev').onclick = () => stepProblem(-1);
+document.getElementById('btnNext').onclick = () => stepProblem(1);
 document.getElementById('btnHint').onclick = hint;
 document.getElementById('btnMyMove').onclick = enginePlayForTurn;
 document.getElementById('btnUndo').onclick = undo;
