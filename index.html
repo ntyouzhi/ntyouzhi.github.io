@@ -92,7 +92,7 @@ const CATEGORY_RULES=[
  {name:'学科课堂',id:'classroom',icon:'▤',match:item=>/语文|体育|综合实践/.test(item.tag)},
  {name:'校务管理',id:'school',icon:'▦',match:item=>/校务/.test(item.tag)}
 ];
-const RECOMMENDED=['小小旅行规划师','模型赛马场','翠鸟','小学科学3D课堂','AI 圆桌小课堂','有志在线教室 · 教师操作指南','证件照与智能抠图工具','数独游戏网页'];
+const RECOMMENDED=['五子棋 · 单机版','小小旅行规划师','模型赛马场','翠鸟','小学科学3D课堂','AI 圆桌小课堂','有志在线教室 · 教师操作指南','证件照与智能抠图工具','数独游戏网页'];
 let carouselItems=[],carouselIndex=0,carouselTimer=0;
 function categoryFor(item){return CATEGORY_RULES.find(rule=>rule.match(item))||{name:'更多作品',id:'more',icon:'+'}}
 function workIndex(item){return Math.max(0,works.indexOf(item))}
