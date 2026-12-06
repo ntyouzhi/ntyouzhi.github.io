@@ -74,7 +74,8 @@ const FALLBACK_WORKS=[
 {"file":"Sci3D/assets/tech/harvester.html","title":"联合收割机","credit":"有志制作","desc":"以整机观察与结构拆分，认识联合收割机的组成与工作原理。","tag":"技术工程 · 结构","color":"#d09a4a"},
 {"file":"Sci3D/insect-observation/?insect=ant","title":"昆虫观察","credit":"有志制作","desc":"观察蚂蚁、蜜蜂、蝴蝶与萤火虫的连续动作，比较七星瓢虫、家蝇、蟋蟀、蜻蜓和锹甲的身体结构。","tag":"生命世界 · 观察","color":"#75a96b"},
 {"file":"Sci3D/bird-observation/?bird=kingfisher","title":"翠鸟","credit":"有志制作","desc":"观察翠鸟从站立、起飞、振翅飞行到降落站立的连续动作，支持慢放和多角度观察，欣赏蓝绿羽毛与橙色胸腹。","tag":"生命世界 · 观察","color":"#329aab"},
-{"file":"saima.html","title":"模型赛马场","credit":"有志制作","desc":"8 个 AI 模型同场答题，最多 3 匹同时出赛，赛后由硅基流动主模型汇总；支持自带 API Key 与本地对话记录。","tag":"AI · 竞技","color":"#d98a3d"}
+{"file":"saima.html","title":"模型赛马场","credit":"有志制作","desc":"8 个 AI 模型同场答题，最多 3 匹同时出赛，赛后由硅基流动主模型汇总；支持自带 API Key 与本地对话记录。","tag":"AI · 竞技","color":"#d98a3d"},
+{"file":"lvxing.html","title":"小小旅行规划师","credit":"有志整合","desc":"教师端、观点激荡大屏、学生端与课堂用法四合一；内置演示数据，可选接入模型完成便签识别与手账评语。","tag":"课堂 · 综合","color":"#9c4a38"}
 ];
 const SITE_BASE='https://code.ntcyz.cn/';
 const searchInput=document.getElementById('searchInput'),heroCount=document.getElementById('heroCount'),statusText=document.getElementById('statusText'),emptyState=document.getElementById('emptyState'),topCategoryNav=document.getElementById('topCategoryNav'),categorySections=document.getElementById('categorySections'),recommendationSection=document.getElementById('recommendation'),carouselSlides=document.getElementById('carouselSlides'),carouselDots=document.getElementById('carouselDots'),randomGrid=document.getElementById('randomGrid'),catalogueSummary=document.getElementById('catalogueSummary');
@@ -91,7 +92,7 @@ const CATEGORY_RULES=[
  {name:'学科课堂',id:'classroom',icon:'▤',match:item=>/语文|体育/.test(item.tag)},
  {name:'校务管理',id:'school',icon:'▦',match:item=>/校务/.test(item.tag)}
 ];
-const RECOMMENDED=['模型赛马场','翠鸟','小学科学3D课堂','AI 圆桌小课堂','有志在线教室 · 教师操作指南','证件照与智能抠图工具','数独游戏网页'];
+const RECOMMENDED=['小小旅行规划师','模型赛马场','翠鸟','小学科学3D课堂','AI 圆桌小课堂','有志在线教室 · 教师操作指南','证件照与智能抠图工具','数独游戏网页'];
 let carouselItems=[],carouselIndex=0,carouselTimer=0;
 function categoryFor(item){return CATEGORY_RULES.find(rule=>rule.match(item))||{name:'更多作品',id:'more',icon:'+'}}
 function workIndex(item){return Math.max(0,works.indexOf(item))}
