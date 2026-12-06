@@ -423,12 +423,12 @@ async function callLLM(messages, onToken, modelConfig){
     try{
       ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
       if(ctrl)to=setTimeout(()=>ctrl.abort(),90000);
-      // 自定义模型走本地代理；硅基流动等固定模型直连官方接口，以保留真实流式输出。
-      const proxyAvailable=location.protocol==='http:'||location.protocol==='https:';
-      const useProxy=l.group==='custom'&&proxyAvailable;
-      const requestUrl=useProxy?'/api/ai-proxy':endpoint;
-      const requestHeaders=useProxy?{'Content-Type':'application/json'}:hd;
-      const requestBody=useProxy?{url:endpoint,apiKey:l.key,body:mk(false)}:mk(useStream);
+      // 本页是纯静态单页：没有后端，也不存在 /api/ai-proxy，因此全部模型一律直连接口。
+      // 自定义模型的接口地址必须允许浏览器跨域访问（CORS），否则会被浏览器拦截。
+      const useProxy=false;
+      const requestUrl=endpoint;
+      const requestHeaders=hd;
+      const requestBody=mk(useStream);
       const r=await fetch(requestUrl,{method:'POST',headers:requestHeaders,body:JSON.stringify(requestBody),...(ctrl?{signal:ctrl.signal}:{})});
       if(to)clearTimeout(to);
       if(!r.ok){
@@ -623,7 +623,7 @@ function llmConfig(){
         <label>赛马模型一</label><input id="cfg_mimo_m1" value="${esc(m25.model||'mimo-v2.5')}" placeholder="mimo-v2.5">
         <label>赛马模型二</label><input id="cfg_mimo_m2" value="${esc(m25p.model||'mimo-v2.5-pro')}" placeholder="mimo-v2.5-pro">
       </section>
-      <section class="settings-card"><h4>🧩 自定义模型一</h4>
+      <section class="settings-card"><h4>🧩 自定义模型一</h4><div class="sub">本页是纯静态单页，直连接口，要求该接口允许浏览器跨域（CORS）</div>
         <label>显示名称</label><input id="cfg_c1_name" value="${esc(c1.name||'自定义模型一')}">
         <label>接口类型</label><select id="cfg_c1_type"><option value="chat" ${c1.apiType!=='responses'?'selected':''}>OpenAI 兼容（Chat Completions）</option><option value="responses" ${c1.apiType==='responses'?'selected':''}>OpenAI Responses</option></select>
         <label>Base URL</label><input id="cfg_c1_base" value="${esc(c1.base||'')}" placeholder="填写到 /v1；也兼容完整接口地址">
@@ -631,7 +631,7 @@ function llmConfig(){
         ${keyNoteHtml()}
         <label>模型名称</label><input id="cfg_c1_model" value="${esc(c1.model||'')}" placeholder="模型名称">
       </section>
-      <section class="settings-card"><h4>🧩 自定义模型二</h4>
+      <section class="settings-card"><h4>🧩 自定义模型二</h4><div class="sub">本页是纯静态单页，直连接口，要求该接口允许浏览器跨域（CORS）</div>
         <label>显示名称</label><input id="cfg_c2_name" value="${esc(c2.name||'自定义模型二')}">
         <label>接口类型</label><select id="cfg_c2_type"><option value="chat" ${c2.apiType!=='responses'?'selected':''}>OpenAI 兼容（Chat Completions）</option><option value="responses" ${c2.apiType==='responses'?'selected':''}>OpenAI Responses</option></select>
         <label>Base URL</label><input id="cfg_c2_base" value="${esc(c2.base||'')}" placeholder="填写到 /v1；也兼容完整接口地址">
