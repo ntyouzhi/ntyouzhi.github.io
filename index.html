@@ -88,11 +88,9 @@ function cardTemplate(item,index){const file=String(item.file||'').replace(/^\/+
 function bindGoatCounterEvents(){if(window.goatcounter&&typeof window.goatcounter.bind_events==='function')window.goatcounter.bind_events()}
 const CATEGORY_RULES=[
  {name:'科学与 3D',id:'science',icon:'◉',match:item=>/科学|生命世界|地球宇宙|技术工程/.test(item.tag)},
- {name:'AI 与教学',id:'ai',icon:'✦',match:item=>/^AI/.test(item.tag)},
+ {name:'AI 与教学',id:'ai',icon:'✦',match:item=>/^AI|语文|体育|综合实践|校务/.test(item.tag)},
  {name:'数学思维',id:'math',icon:'∑',match:item=>/^数学/.test(item.tag)},
- {name:'创意工具',id:'tools',icon:'◇',match:item=>/工具|创意/.test(item.tag)},
- {name:'学科课堂',id:'classroom',icon:'▤',match:item=>/语文|体育|综合实践/.test(item.tag)},
- {name:'校务管理',id:'school',icon:'▦',match:item=>/校务/.test(item.tag)}
+ {name:'创意工具',id:'tools',icon:'◇',match:item=>/工具|创意/.test(item.tag)}
 ];
 const RECOMMENDED=['五子棋 · 单机版','小小旅行规划师','模型赛马场','翠鸟','小学科学3D课堂','AI 圆桌小课堂','有志在线教室 · 教师操作指南','证件照与智能抠图工具','数独游戏网页'];
 let carouselItems=[],carouselIndex=0,carouselTimer=0;
