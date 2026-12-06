@@ -30,6 +30,6 @@
     {"file":"Sci3D/insect-observation/?insect=ant","title":"昆虫观察","credit":"有志制作","desc":"观察蚂蚁、蜜蜂、蝴蝶与萤火虫的连续动作，比较七星瓢虫、家蝇、蟋蟀、蜻蜓和锹甲的身体结构。","tag":"生命世界 · 观察","color":"#75a96b"},
     {"file":"Sci3D/bird-observation/?bird=kingfisher","title":"翠鸟","credit":"有志制作","desc":"观察翠鸟从站立、起飞、振翅飞行到降落站立的连续动作，支持慢放和多角度观察，欣赏蓝绿羽毛与橙色胸腹。","tag":"生命世界 · 观察","color":"#329aab"},
     {"file":"saima.html","title":"模型赛马场","credit":"有志制作","desc":"8 个 AI 模型同场答题，最多 3 匹同时出赛，赛后由硅基流动主模型汇总；支持自带 API Key 与本地对话记录。","tag":"AI · 竞技","color":"#d98a3d"},
-    {"file":"lvxing.html","title":"小小旅行规划师","credit":"有志整合","desc":"教师端、观点激荡大屏、学生端与课堂用法四合一；内置演示数据，可选接入模型完成便签识别与手账评语。","tag":"课堂 · 综合","color":"#9c4a38"}
+    {"file":"lvxing.html","title":"小小旅行规划师","credit":"有志整合","desc":"教师端、观点激荡大屏、学生端与课堂用法四合一；内置演示数据，可选接入模型完成便签识别与手账评语。","tag":"综合实践 · 课堂","color":"#9c4a38"}
   ]
 }
