@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模型赛马场 · 多模型竞技台</title>
+<style>
+  :root{
+    --blue:#4f6ef7; --blue-d:#3b56e0; --bg:#eef2ff; --card:rgba(255,255,255,.6);
+    --line:rgba(255,255,255,.65); --text:#1f2540; --muted:#6b7390; --green:#16a34a;
+    --orange:#ea580c; --red:#e23b3b; --purple:#7c3aed; --soft:#eef1ff;
+    --glass:rgba(255,255,255,.55); --glass-strong:rgba(255,255,255,.72);
+    --shadow:0 8px 30px rgba(40,50,120,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;
+    color:var(--text);line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh;
+    background:
+      radial-gradient(circle at 12% 16%, #c7d2fe 0%, transparent 42%),
+      radial-gradient(circle at 88% 12%, #bae6fd 0%, transparent 40%),
+      radial-gradient(circle at 78% 88%, #ddd6fe 0%, transparent 45%),
+      linear-gradient(135deg,#eef2ff 0%,#faf5ff 50%,#ecfeff 100%);
+    background-attachment:fixed}
+  .topbar{background:rgba(255,255,255,.5);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+    border-bottom:1px solid rgba(255,255,255,.6);color:#1e293b;
+    min-height:56px;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:30}
+  .topbar h1{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .topbar .cls{font-size:13px;background:rgba(79,110,247,.14);color:var(--blue);padding:4px 12px;border-radius:20px;cursor:pointer;white-space:nowrap;font-weight:600}
+  .topbar .gear{font-size:16px;cursor:pointer;background:rgba(255,255,255,.18);width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+  .topbar .gear:hover{background:rgba(255,255,255,.3)}
+  .layout{display:flex;align-items:flex-start;min-height:calc(100vh - 56px)}
+  .sidebar{width:220px;flex:none;background:rgba(255,255,255,.5);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);
+    border-right:1px solid rgba(255,255,255,.6);
+    position:sticky;top:56px;height:calc(100vh - 56px);padding:14px 12px;overflow:auto}
+  .side-title{font-weight:800;font-size:15px;padding:4px 8px 12px;color:var(--blue)}
+  .side-btn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;text-align:left;
+    padding:11px 12px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:4px}
+  .side-btn .si{font-size:17px}
+  .side-btn:hover{background:var(--soft)}
+  .side-btn.on{background:var(--blue);color:#fff}
+  .side-btn.cfg{margin-top:10px;border-top:1px solid var(--line);padding-top:14px;color:#64748b}
+  .side-llm{font-size:11px;padding:2px 8px;border-radius:10px;margin-left:auto;font-weight:700}
+  .side-llm.on{background:#dcfce7;color:#15803d}.side-llm.off{background:#f1f5f9;color:#94a3b8}
+  .main{flex:1;min-width:0;padding:18px;max-width:1120px;width:100%;margin:0 auto}
+  .card{background:rgba(255,255,255,.6);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+    border:1px solid rgba(255,255,255,.7);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px;transition:box-shadow .2s}
+  .card h2{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .card h2 .ic{width:26px;height:26px;border-radius:8px;background:var(--soft);color:var(--blue);
+    display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{background:var(--blue);color:#fff;border:none;padding:9px 16px;border-radius:9px;
+    cursor:pointer;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{background:var(--blue-d)}
+  .btn.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+  .btn.sm{padding:5px 10px;font-size:12px;border-radius:7px}
+  .btn.danger{background:var(--red)}
+  .btn.warn{background:var(--orange)}
+  .btn.gray{background:#eef1f6;color:var(--muted)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  input,select,textarea{font-family:inherit;font-size:14px;padding:8px 10px;border:1px solid rgba(200,208,235,.7);
+    border-radius:8px;background:rgba(255,255,255,.82);color:var(--text);width:100%}
+  textarea{resize:vertical;min-height:70px}
+  label{font-size:13px;color:var(--muted);font-weight:600;display:block;margin:8px 0 4px}
+  .grid{display:grid;gap:10px}
+  .grid.c2{grid-template-columns:1fr 1fr}
+  .grid.c3{grid-template-columns:repeat(3,1fr)}
+  .grid.c4{grid-template-columns:repeat(4,1fr)}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--muted);font-weight:700;background:rgba(255,255,255,.7);position:sticky;top:0}
+  .table-wrap{overflow:auto;max-height:560px;border:1px solid rgba(255,255,255,.6);border-radius:10px;background:rgba(255,255,255,.35)}
+  .pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;font-weight:600}
+  .pill.g{background:#dcfce7;color:#15803d}.pill.o{background:#ffedd5;color:#c2410c}
+  .pill.r{background:#fee2e2;color:#b91c1c}.pill.b{background:#dbeafe;color:#1d4ed8}
+  .pill.p{background:#f3e8ff;color:#7e22ce}.pill.gr{background:#f1f5f9;color:#475569}
+  .empty{text-align:center;color:var(--muted);padding:34px 10px;font-size:14px}
+  .empty .big{font-size:34px;margin-bottom:8px}
+  .stat{background:rgba(79,110,247,.10);border:1px solid rgba(255,255,255,.6);border-radius:12px;padding:14px;text-align:center}
+  .stat .n{font-size:26px;font-weight:800;color:var(--blue)}
+  .stat .t{font-size:12px;color:var(--muted);margin-top:2px}
+  .seat-grid{display:grid;gap:6px}
+  .seat{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:8px 6px;text-align:center;font-size:13px;min-height:46px;display:flex;flex-direction:column;justify-content:center}
+  .seat .nm{font-weight:700}.seat .mt{font-size:11px;color:var(--muted)}
+  .seat.empty{color:#cbd5e1;border-style:dashed}
+  .att-btn{cursor:pointer;border:1px solid var(--line);border-radius:7px;padding:5px 0;font-size:12px;font-weight:700;text-align:center;background:#fff;transition:transform .08s,box-shadow .08s}
+  .att-btn.p{background:#dcfce7;color:#15803d;border-color:#bbf7d0}
+  .att-btn.l{background:#ffedd5;color:#c2410c;border-color:#fed7aa}
+  .att-btn.a{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+  .att-btn.v{background:#dbeafe;color:#1d4ed8;border-color:#bfdbfe}
+  .att-btn.sel{box-shadow:0 0 0 2px var(--blue) inset;font-weight:800;transform:translateY(-1px)}
+  .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal-overlay.hidden{display:none}
+  .modal{background:rgba(255,255,255,.78);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);
+    border:1px solid rgba(255,255,255,.8);border-radius:18px;width:100%;max-width:560px;max-height:90vh;overflow:auto;padding:20px;box-shadow:0 24px 60px rgba(31,38,135,.28)}
+  .modal h3{font-size:17px;margin-bottom:12px}
+  .modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .modal.settings-modal{max-width:1120px;max-height:calc(100vh - 28px);overflow:auto;padding:18px 20px}
+  .settings-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(135deg,#eef2ff,#f5f3ff);border:1px solid #dbe3ff;border-radius:14px;padding:10px 14px;margin-bottom:12px}
+  .settings-intro .intro-note{font-size:11.5px;color:var(--muted);line-height:1.55;margin-top:3px}
+  .key-help{font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+  .key-help a{color:#4338ca;font-weight:700;text-decoration:none;border-bottom:1px dashed #a5b4fc}
+  .key-help a:hover{color:#3730a3;border-bottom-style:solid}
+  .pill.rec{background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe}
+  .settings-card.rec{border-color:#a5b4fc;background:linear-gradient(180deg,#f8f9ff,#fff)}
+  .key-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:9px 18px;font-size:13px;color:#3730a3;background:linear-gradient(135deg,#eef2ff,#f5f3ff);border-bottom:1px solid #c7d2fe}
+  .key-bar.hidden{display:none}
+  .key-bar b{color:#312e81}
+  .key-bar .kb-btn{padding:5px 13px;border:1px solid #4338ca;border-radius:8px;background:#4338ca;color:#fff;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .key-bar .kb-btn:hover{background:#3730a3;border-color:#3730a3}
+  .key-bar .kb-note{width:100%;font-size:11.5px;color:#6b7280;line-height:1.5}
+  .key-bar .kb-note a{color:#4338ca;font-weight:700;text-decoration:none;border-bottom:1px dashed #a5b4fc}
+  .key-bar .kb-note a:hover{border-bottom-style:solid}
+  @media(max-width:600px){.key-bar{padding:8px 12px;font-size:12.5px}.key-bar .kb-note{font-size:11px}}
+  .settings-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .settings-card{background:rgba(255,255,255,.78);border:1px solid rgba(148,163,184,.3);border-radius:14px;padding:11px;box-shadow:0 4px 14px rgba(31,38,135,.06);min-width:0}
+  .settings-card.primary{border-color:#a5b4fc;background:linear-gradient(180deg,#f5f7ff,#fff)}
+  .settings-card h4{font-size:13px;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}.settings-card label{font-size:11px;margin-top:5px}.settings-card input,.settings-card select{padding:6px 8px;font-size:12px}
+  .settings-card .sub{font-size:10.5px;color:var(--muted);margin-top:-3px;margin-bottom:4px;line-height:1.4}
+  .settings-voice{display:grid;grid-template-columns:1fr 210px;gap:10px;margin-top:10px;padding:10px;border-radius:14px;background:rgba(248,250,252,.85);border:1px solid rgba(148,163,184,.25)}
+  @media(max-width:1100px){.settings-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:860px){.modal.settings-modal{max-height:calc(100vh - 20px);overflow:auto;padding:16px}.settings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:600px){.settings-grid,.settings-voice{grid-template-columns:1fr}.modal.settings-modal{padding:14px 12px}.settings-intro{align-items:flex-start;flex-direction:column;gap:5px}}
+  .close{float:right;cursor:pointer;color:var(--muted);font-size:20px;line-height:1}
+  .hidden{display:none!important}
+  .tag{display:inline-block;padding:4px 10px;border-radius:20px;background:var(--soft);color:var(--blue);
+    font-size:12px;margin:3px;cursor:pointer;border:1px solid transparent;user-select:none}
+  .tag.on{background:var(--blue);color:#fff}
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;
+    padding:10px 18px;border-radius:10px;font-size:14px;z-index:99;opacity:0;transition:opacity .25s;pointer-events:none;max-width:80%}
+  .toast.show{opacity:1}
+  .note{font-size:12px;color:var(--muted);background:#f8fafc;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;white-space:pre-wrap}
+  .evt{display:flex;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;align-items:flex-start}
+  .evt .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}
+  .kv{font-size:13px}.kv b{color:var(--text)}
+  .loading{display:inline-block;width:14px;height:14px;border:2px solid #cbd5e1;border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .tabbar{display:none}
+  @media(min-width:900px){.tabbar{display:none}}
+  @media(max-width:899px){
+    .sidebar{display:none}
+    .layout{display:block;min-height:auto}
+    .main{padding:12px 12px 84px;max-width:none}
+    .tabbar{display:flex;position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+      border-top:1px solid rgba(255,255,255,.6);
+      z-index:40;justify-content:space-around;padding:6px 2px}
+    .tabbar button{flex:1;background:none;border:none;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;margin:2px 3px;border-radius:14px;white-space:nowrap;overflow:hidden;transition:color .15s,background .15s,transform .15s,box-shadow .15s}
+    .tabbar button .ti{font-size:19px;transition:transform .15s}
+    .tabbar button.on{color:var(--blue);background:linear-gradient(135deg,rgba(79,110,247,.18),rgba(99,102,241,.12));font-weight:700;box-shadow:0 2px 10px rgba(79,110,247,.22)}
+    .tabbar button.on .ti{transform:translateY(-1px) scale(1.14)}
+    .grid.c2,.grid.c3,.grid.c4{grid-template-columns:1fr}
+    .table-wrap{max-height:440px}
+  }
+  .btn{transition:transform .08s,box-shadow .15s,background .15s}
+  .btn:hover{box-shadow:0 4px 14px rgba(79,110,247,.3)}
+  .side-btn{transition:background .15s,color .15s}
+  .todo-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.5);border-radius:10px;margin-bottom:8px}
+  .todo-check{font-size:20px;cursor:pointer;color:var(--blue);user-select:none;flex:none;line-height:1}
+  .todo-text{flex:1;font-size:14px;cursor:pointer}
+  .todo-item.done .todo-text{text-decoration:line-through;opacity:.5}
+  .idea-card{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.6);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .idea-text{font-size:14px;white-space:pre-wrap;line-height:1.6}
+  .idea-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;color:var(--muted);font-size:12px}
+  .scell{text-align:center}
+  .seat.drop{cursor:pointer}
+  .seat.drop:hover{box-shadow:0 0 0 2px var(--blue) inset}
+  .seat.sel{box-shadow:0 0 0 2px var(--blue) inset;background:#eef2ff}
+  .seat.draggable{cursor:grab}
+  .seat.dragging{opacity:.45}
+  .col-name{min-width:104px;max-width:170px;vertical-align:top}
+  .col-rank{min-width:54px;vertical-align:top;text-align:center}
+  .col-warn{min-width:130px;max-width:220px;vertical-align:top}
+  .col-aiwarn{min-width:210px;max-width:320px;vertical-align:top}
+  .col-delta{min-width:88px;font-size:14px;font-weight:700;vertical-align:top;text-align:center}
+  .aiwarn{font-size:12px;line-height:1.45;vertical-align:top}
+  .aiwarn .pill{margin-bottom:3px;display:inline-block}
+  .aw-adv{margin-top:3px;color:var(--text);font-size:12px;line-height:1.5}
+  .cal-banner{background:linear-gradient(135deg,#fff4e5,#ffe9d6);border:1px solid #f0b27a;border-left:5px solid #ea9a4f;border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 4px 16px rgba(234,154,79,.18)}
+  .cal-bell{font-weight:700;color:#b45309;font-size:15px}
+  .cal-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .cal-chip{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #f3c89a;border-radius:999px;padding:6px 13px;box-shadow:0 2px 6px rgba(234,154,79,.15)}
+  .cal-chip .ci{font-size:17px}
+  .cal-chip b{font-size:14px;color:#7c4a18}
+  .cal-chip small{font-size:11px;color:#ea9a4f;background:#fff4e5;border-radius:8px;padding:1px 7px;font-weight:600}
+  .cal-more{margin-top:10px;font-size:13px}
+  .cal-more a{color:#b45309;font-weight:600;cursor:pointer}
+  .muted{color:var(--muted)}
+  .score-row.row-warn{background:rgba(254,226,226,.55)}
+  .score-row.row-warn td:first-child{box-shadow:inset 3px 0 0 #f87171}
+  .warn-detail{font-size:11px;padding:2px 10px}
+
+  /* ---- 课程表 ---- */
+  .tt-table{width:100%;border-collapse:separate;border-spacing:4px;min-width:640px}
+  .tt-table th{background:rgba(255,255,255,.7);font-size:13px;font-weight:700;padding:8px 6px;border-radius:10px;color:var(--text);white-space:nowrap}
+  .tt-table .tt-ph{position:relative;min-width:88px;text-align:left;padding-right:22px}
+  .tt-table .tt-time{font-size:11px;color:var(--muted);font-weight:500;margin-top:2px}
+  .tt-del{position:absolute;top:4px;right:4px;width:18px;height:18px;line-height:16px;text-align:center;border:none;border-radius:50%;
+    background:rgba(148,163,184,.25);color:var(--muted);cursor:pointer;font-size:13px;padding:0}
+  .tt-del:hover{background:#fecaca;color:#b91c1c}
+  .tt-cell{background:rgba(255,255,255,.45);border:1px dashed rgba(148,163,184,.45);border-radius:12px;
+    min-width:92px;height:64px;text-align:center;vertical-align:middle;cursor:pointer;transition:.15s;padding:4px}
+  .tt-cell:hover{border-color:var(--blue);box-shadow:0 2px 10px rgba(79,110,247,.18);transform:translateY(-1px)}
+  .tt-cell.filled{border-style:solid;border-color:rgba(148,163,184,.3)}
+  .tt-sub{font-size:14px;font-weight:700;line-height:1.25}
+  .tt-tea{font-size:11px;color:#475569;margin-top:2px}
+  .tt-room{font-size:10px;color:var(--muted);margin-top:1px}
+  .tt-plus{font-size:20px;color:rgba(148,163,184,.7)}
+  .tt-trow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;border-radius:10px;
+    background:rgba(255,255,255,.55);margin-bottom:6px;font-size:13px}
+  @media(max-width:520px){
+    .tt-table{min-width:560px;border-spacing:3px}
+    .tt-cell{min-width:78px;height:58px}
+    .tt-sub{font-size:13px}
+  }
+  @media print{
+    body{background:#fff!important}
+    .topbar,.sidebar,.tabbar,.toast,.modal-overlay{display:none!important}
+  }
+  /* ---- 响应式宽表、分组待办、模块网格 ---- */
+  .sc-hint{display:none;font-size:12px;color:var(--muted);text-align:center;padding:6px 0}
+  .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  @media(max-width:899px){
+    .tbl-scroll{overflow-x:auto}
+    table.wide{min-width:780px}
+    th:first-child,td:first-child{position:sticky;left:0;background:rgba(255,255,255,.96);z-index:2}
+    th:first-child{background:#eaf0ff}
+    .sc-hint{display:block}
+    .grid.c2.aux{grid-template-columns:1fr}
+  }
+  .todo-group{margin-bottom:14px}
+  .todo-group .gh{font-size:13px;font-weight:800;color:var(--blue);margin:4px 0 8px;display:flex;align-items:center;gap:6px}
+  .todo-group .gh .cnt{font-size:11px;color:var(--muted);font-weight:600;background:var(--soft);padding:1px 8px;border-radius:10px}
+  .more-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .more-card{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.65);border-radius:16px;padding:18px;text-align:center;cursor:pointer;transition:transform .1s,box-shadow .15s}
+  .more-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(79,110,247,.18)}
+  .more-card .mi{font-size:30px}
+  .more-card .mt{font-size:14px;font-weight:700;margin-top:8px}
+  .more-card .md{font-size:11px;color:var(--muted);margin-top:2px}
+  .meet-card{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.6);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .model-editor{border:1px solid rgba(148,163,184,.35);border-radius:14px;padding:12px;margin:10px 0;background:rgba(255,255,255,.65)}
+  .model-editor-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}.model-editor-head input{flex:1}
+  .race-select-stage{position:relative;overflow:hidden;margin-top:14px;padding:18px;border-radius:20px;background:linear-gradient(135deg,#14213d 0%,#1f3b5b 55%,#284f68 100%);color:#fff;box-shadow:0 16px 36px rgba(20,33,61,.22)}
+  .race-select-stage:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 70px,rgba(255,255,255,.035) 70px 72px);pointer-events:none}
+  .race-stage-head{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.race-stage-title{font-size:18px;font-weight:900;letter-spacing:.5px}.race-stage-sub{font-size:12px;color:#c9d8e8;margin-top:3px}
+  .race-slots{display:flex;gap:6px}.race-slot{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;border:2px dashed rgba(255,255,255,.38);color:#d8e5ef;font-weight:900;transition:.25s}.race-slot.filled{border-style:solid;border-color:#ffd166;background:#ffd166;color:#6a4300;transform:scale(1.08);box-shadow:0 0 0 4px rgba(255,209,102,.15)}
+  .race-models{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+  .race-pick{position:relative;display:block;min-height:0;padding:10px 10px 9px;border:1px solid rgba(255,255,255,.18);border-radius:14px;background:rgba(255,255,255,.09);cursor:pointer;color:#fff;transition:transform .22s,box-shadow .22s,border-color .22s,background .22s;overflow:hidden}
+  .race-pick:hover:not(.disabled){transform:translateY(-3px);background:rgba(255,255,255,.14);border-color:rgba(255,209,102,.7)}
+  .race-pick input{position:absolute;opacity:0;pointer-events:none}.race-horse{font-size:26px;line-height:1.15;display:inline-block;filter:drop-shadow(0 4px 4px rgba(0,0,0,.18));transition:transform .3s}.race-pick:hover .race-horse{transform:translateX(5px)}
+  .race-lane{position:absolute;right:8px;top:7px;font-size:10px;font-weight:900;color:#b9cede;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:1px 6px}.race-pick b{display:block;font-size:13px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.race-pick small{display:block;color:#c9d8e8!important;font-size:10.5px;line-height:1.4;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.race-ready{display:inline-flex;align-items:center;gap:3px;margin-top:6px;font-size:10.5px;color:#8fe3b0}
+  .race-pick.on{border-color:#ffd166;background:linear-gradient(145deg,rgba(255,209,102,.25),rgba(255,255,255,.12));transform:translateY(-5px);box-shadow:0 12px 26px rgba(0,0,0,.25),inset 0 0 0 1px rgba(255,209,102,.35)}
+  .race-pick.on:after{content:'已入闸';position:absolute;right:-24px;bottom:10px;transform:rotate(-38deg);width:90px;text-align:center;background:#ffd166;color:#614000;font-size:10px;font-weight:900;padding:3px 0}.race-pick.on .race-horse{animation:raceHorseReady .55s ease}.race-pick.disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.7)}
+  .race-launch{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}.race-counter{font-size:13px;color:#d9e6ef}.race-counter b{font-size:18px;color:#ffd166}.race-go{border:none!important;background:linear-gradient(135deg,#ffb703,#ff7b00)!important;box-shadow:0 8px 20px rgba(255,123,0,.3);font-weight:900!important;padding:11px 22px!important}.race-go:not(:disabled):hover{transform:translateY(-2px) scale(1.02)}
+  @keyframes raceHorseReady{0%{transform:translateX(0)}45%{transform:translateX(11px) rotate(-4deg)}100%{transform:translateX(0)}}
+  @media(max-width:900px){.race-models{grid-template-columns:1fr 1fr}.race-stage-head{align-items:flex-start;flex-direction:column}}.race-stage-sub{margin-bottom:4px}
+  @media(max-width:480px){.race-models{grid-template-columns:1fr}}
+  .race-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px}
+  .race-result{border:1px solid rgba(148,163,184,.35);border-radius:14px;background:rgba(255,255,255,.7);padding:14px;min-height:150px}
+  .race-result .race-title{display:flex;justify-content:space-between;gap:8px;font-weight:800;color:var(--blue);margin-bottom:8px}
+  .race-answer{white-space:pre-wrap;font-size:14px;line-height:1.7;max-height:280px;overflow-y:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:#b8c4d6 transparent}.race-answer::-webkit-scrollbar{width:6px}.race-answer::-webkit-scrollbar-thumb{background:#b8c4d6;border-radius:999px}.race-summary{margin-top:14px;border:1px solid rgba(79,110,247,.3);background:rgba(238,241,255,.75);border-radius:14px;padding:14px}.race-summary .race-answer{max-height:320px}
+  .race-credit{text-align:center;color:#94a3b8;font-size:12px;letter-spacing:.3px;padding:18px 8px 28px}.race-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}.race-history-box{margin:10px 0;padding:10px;border:1px solid #dbe4f0;border-radius:14px;background:#f8fafc}.race-history-list{display:grid;gap:6px}.race-history-item{display:flex;align-items:center;gap:6px;padding:6px;border-radius:10px}.race-history-item.active{background:#eef2ff}.race-history-open{flex:1;text-align:left;border:0;background:transparent;cursor:pointer;padding:5px}.race-history-open b,.race-history-open small{display:block}.race-history-open small{font-size:11px;color:var(--muted);margin-top:2px}.race-history-delete{border:0;background:#fff1f2;color:#e11d48;border-radius:8px;padding:6px;cursor:pointer}.race-history-empty{font-size:12px;color:var(--muted);padding:8px}
+  @media(min-width:900px){.more-grid{grid-template-columns:repeat(3,1fr)}}
+  /* ===== 独立版专用 ===== */
+  .topbar .badge{font-size:11.5px;font-weight:700;color:#4338ca;background:#eef2ff;border:1px solid #c7d2fe;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .topbar .gear{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .topbar .gear:hover{background:rgba(79,110,247,.12)}
+  .main{padding-top:20px;padding-bottom:30px}
+  .hero{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px;padding:14px 18px;border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.66),rgba(238,242,255,.6));border:1px solid rgba(255,255,255,.75);box-shadow:0 8px 26px rgba(40,50,120,.08)}
+  .hero h2{font-size:19px;display:flex;align-items:center;gap:8px;margin:0}
+  .hero p{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.6}
+  .hero .hero-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .settings-card .data-actions{display:grid;gap:6px;margin-top:8px}
+  .settings-card .data-actions .btn{justify-content:center;padding:7px 8px;font-size:12px}
+  .settings-card .data-actions .btn.danger{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+  .race-source{font-size:12px;color:var(--muted);margin-top:6px}
+  .secret-wrap{position:relative}
+  .secret-wrap input{padding-right:76px}
+  .secret-wrap .secret-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca;font-size:10.5px;font-weight:700;border-radius:6px;padding:3px 6px;cursor:pointer;font-family:inherit;line-height:1.2;white-space:nowrap}
+  .secret-wrap .secret-toggle:hover{background:#e0e7ff}
+  @media(max-width:899px){.main{padding-bottom:26px}}
+  @media(max-width:700px){
+    .race-toolbar{align-items:flex-start;flex-direction:column}
+    .race-toolbar .row{width:100%}
+    .race-toolbar .row .btn{flex:1;justify-content:center;padding:8px 10px;font-size:13px}
+    .hero{align-items:flex-start}
+  }
+  @media(max-width:480px){.topbar .badge{display:none}}
+
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>🏇 模型赛马场</h1>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span class="badge">独立版 · 单页运行</span>
+    <span class="gear" data-action="llm-config" title="设置：模型与 API Key" role="button" aria-label="打开设置">⚙️</span>
+  </div>
+</div>
+
+<div class="key-bar hidden" id="keyBar"></div>
+
+<main class="main" id="app"></main>
+
+<div class="modal-overlay hidden" id="modal"><div class="modal" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+
+/* ===== 数据层：独立存储，不影响班主任工作台 ===== */
+const DB_KEY='banzhuren_race_v1';
+const WORKBENCH_KEY='banzhuren_workbench_v1';
+const SF_APPLY_URL='https://cloud.siliconflow.cn/i/A5GXoRLV';
+const KEY_PRIVACY_NOTE='Key 仅保存在本机浏览器中，不会写入本网页';
+/* 历史版本曾把个人密钥硬编码进网页，这里只登记尾段指纹用于自动作废 */
+const LEAKED_PRESET_KEY_TAILS=['hxrtwtzpsliqdg'];
+function isLeakedKey(v){const s=String(v==null?'':v).trim();if(!s)return false;return LEAKED_PRESET_KEY_TAILS.some(t=>s.length>=t.length&&s.slice(-t.length)===t);}
+function cleanKey(v){return isLeakedKey(v)?'':String(v==null?'':v).trim();}
+function applyKeyLinkHtml(){return `<a href="${SF_APPLY_URL}" target="_blank" rel="noopener noreferrer">点此申请硅基流动 API Key</a>`;}
+function keyNoteHtml(){return `<div class="key-help">${KEY_PRIVACY_NOTE}。</div>`;}
+function keyHelpHtml(){return `<div class="key-help">${KEY_PRIVACY_NOTE}。没有 Key？${applyKeyLinkHtml()}</div>`;}
+function stripLeakedKeys(list){let n=0;(list||[]).forEach(m=>{if(m&&isLeakedKey(m.key)){m.key='';n++;}});return n;}
+function shortModelName(m){const s=String(m||'').trim();return s?s.split('/').pop():'';}
+
+/* 固定 9 个模型：1 个赛后总评模型 + 8 匹赛马；赛后总评固定走硅基流动渠道 */
+function defaultsForModels(old){
+  old=Array.isArray(old)?old:[];
+  const byId=id=>old.find(m=>m.id===id)||{};
+  const legacy=old[0]||{};
+  const keep=(id,def)=>String(byId(id).model||def);
+  const primOld=String(byId('deepseek-main').model||'');
+  const primModel=(primOld&&!/^deepseek-v4-(flash|pro)$/.test(primOld))?primOld:'deepseek-ai/DeepSeek-V4.1-Flash';
+  const sfKey=cleanKey(byId('sf-v32').key||byId('sf-race').key||byId('deepseek-main').key||legacy.key);
+  return [
+    {id:'deepseek-main',role:'primary',group:'sf',name:'赛后总评 · 硅基流动',base:'https://api.siliconflow.cn/v1',model:primModel,key:sfKey},
+    {id:'sf-v32',role:'race',group:'sf',name:'硅基流动 · '+shortModelName(keep('sf-v32','deepseek-ai/DeepSeek-V3.2')),base:byId('sf-v32').base||byId('sf-race').base||'https://api.siliconflow.cn/v1',model:keep('sf-v32','deepseek-ai/DeepSeek-V3.2'),key:cleanKey(byId('sf-v32').key||byId('sf-race').key)},
+    {id:'sf-qw35',role:'race',group:'sf',name:'硅基流动 · '+shortModelName(keep('sf-qw35','Qwen/Qwen3.5-35B-A3B')),base:byId('sf-qw35').base||byId('sf-race').base||'https://api.siliconflow.cn/v1',model:keep('sf-qw35','Qwen/Qwen3.5-35B-A3B'),key:cleanKey(byId('sf-qw35').key||byId('sf-race').key)},
+    {id:'step-37',role:'race',group:'step',name:'阶跃星辰 · '+shortModelName(keep('step-37','step-3.7-flash')),base:byId('step-37').base||byId('step-race').base||'',model:keep('step-37','step-3.7-flash'),key:cleanKey(byId('step-37').key||byId('step-race').key)},
+    {id:'step-35',role:'race',group:'step',name:'阶跃星辰 · '+shortModelName(keep('step-35','step-3.5-flash')),base:byId('step-35').base||byId('step-race').base||'',model:keep('step-35','step-3.5-flash'),key:cleanKey(byId('step-35').key||byId('step-race').key)},
+    {id:'mimo-25',role:'race',group:'mimo',name:'小米Mimo · '+shortModelName(keep('mimo-25','mimo-v2.5')),base:byId('mimo-25').base||byId('mimo-race').base||'',model:keep('mimo-25','mimo-v2.5'),key:cleanKey(byId('mimo-25').key||byId('mimo-race').key)},
+    {id:'mimo-25-pro',role:'race',group:'mimo',name:'小米Mimo · '+shortModelName(keep('mimo-25-pro','mimo-v2.5-pro')),base:byId('mimo-25-pro').base||byId('mimo-race').base||'',model:keep('mimo-25-pro','mimo-v2.5-pro'),key:cleanKey(byId('mimo-25-pro').key||byId('mimo-race').key)},
+    {id:'custom-race-1',role:'race',group:'custom',name:byId('custom-race-1').name||'自定义模型一',apiType:byId('custom-race-1').apiType||'chat',base:byId('custom-race-1').base||'',model:byId('custom-race-1').model||'',key:cleanKey(byId('custom-race-1').key)},
+    {id:'custom-race-2',role:'race',group:'custom',name:byId('custom-race-2').name||'自定义模型二',apiType:byId('custom-race-2').apiType||'chat',base:byId('custom-race-2').base||'',model:byId('custom-race-2').model||'',key:cleanKey(byId('custom-race-2').key)}
+  ];
+}
+
+function load(){
+  let d=null;
+  try{const s=localStorage.getItem(DB_KEY);if(s)d=JSON.parse(s);}catch(e){}
+  if(!d||typeof d!=='object')d={};
+  /* 首次打开：从班主任工作台迁移模型配置与赛马记录，省得重新填 Key */
+  if(!Array.isArray(d.aiModels)||!d.aiModels.length){
+    let wb=null;try{wb=JSON.parse(localStorage.getItem(WORKBENCH_KEY)||'null');}catch(e){}
+    if(wb&&Array.isArray(wb.aiModels)&&wb.aiModels.length){
+      d.aiModels=wb.aiModels;
+      if(!Array.isArray(d.raceSessions)&&Array.isArray(wb.raceSessions))d.raceSessions=wb.raceSessions;
+      if(!d.raceCurrentId&&wb.raceCurrentId)d.raceCurrentId=wb.raceCurrentId;
+    }
+  }
+  d.aiModels=defaultsForModels(d.aiModels);
+  stripLeakedKeys(d.aiModels);
+  if(!Array.isArray(d.raceSessions))d.raceSessions=[];
+  if(!d.raceCurrentId&&d.raceSessions[0])d.raceCurrentId=d.raceSessions[0].id;
+  try{localStorage.setItem(DB_KEY,JSON.stringify(d));}catch(e){}
+  return d;
+}
+let db=load();
+
+function save(){try{localStorage.setItem(DB_KEY,JSON.stringify(db));}catch(e){toast('本机存储失败：浏览器可能处于隐私模式或空间已满');}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function $(sel,el=document){return el.querySelector(sel);}
+function esc(s){s=s==null?'':String(s);return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function toast(msg){const t=$('#toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+function normalizeModelBase(v){return String(v||'').trim().replace(/\/+$/,'').replace(/\/(chat\/completions|responses)$/i,'');}
+function getPrimaryModel(){return (db.aiModels||[]).find(m=>m.id==='deepseek-main')||null;}
+function aiById(id){return (db.aiModels||[]).find(m=>m.id===id)||{};}
+function secretInput(id,value,placeholder){return `<div class="secret-wrap"><input id="${id}" type="password" value="${esc(value||'')}" placeholder="${placeholder||'API Key'}" autocomplete="off"><button type="button" class="secret-toggle" data-action="toggle-key" data-target="${id}" aria-label="显示 Key">👁 显示</button></div>`;}
+function filledKeyProviders(){return (db.aiModels||[]).filter(m=>m&&String(m.key||'').trim()&&!isLeakedKey(m.key));}
+function renderKeyBar(){
+  const bar=document.getElementById('keyBar');if(!bar)return;
+  if(filledKeyProviders().length){bar.className='key-bar hidden';bar.innerHTML='';return;}
+  bar.className='key-bar';
+  bar.innerHTML=`<b>🔑 还没有填写 API Key，赛马暂时无法开赛。</b><span>推荐用硅基流动：填写一次即可让 2 匹赛马出赛，并启用赛后总评。</span><button class="kb-btn" data-action="llm-config" type="button">填入 API Key</button><span class="kb-note">${KEY_PRIVACY_NOTE}。没有 Key？${applyKeyLinkHtml()}</span>`;
+}
+function render(){renderKeyBar();$('#app').innerHTML=viewRace();}
+
+async function callLLM(messages, onToken, modelConfig){
+  const l=modelConfig||getPrimaryModel();
+  if(!l||!l.key){toast('尚未填写 API Key：请到「设置」填入你自己的 Key（推荐硅基流动）');return null;}
+  const base=normalizeModelBase(l.base);
+  const apiType=l.apiType==='responses'?'responses':'chat';
+  // 硅基流动固定使用官方 Chat Completions 地址，避免旧版本保存的异常 Base URL 导致 405/XML 错误。
+  const isSiliconFlow=l.group==='sf'||/api\.siliconflow\.cn/i.test(base);
+  const endpoint=isSiliconFlow
+    ? 'https://api.siliconflow.cn/v1/chat/completions'
+    : (apiType==='responses'?(/\/responses$/i.test(base)?base:base+'/responses'):(/\/chat\/completions$/i.test(base)?base:base+'/chat/completions'));
+  const mk=streamFlag=>apiType==='responses'?{model:l.model||'gpt-4o-mini',input:messages,max_output_tokens:2048}:{model:l.model||'gpt-4o-mini',messages,temperature:0.7,...(streamFlag?{stream:true}:{})};
+  const hd={'Content-Type':'application/json','Authorization':'Bearer '+l.key};
+  const responseText=j=>{
+    if(!j)return '';
+    if(typeof j.output_text==='string')return j.output_text;
+    if(Array.isArray(j.output)){let out='';j.output.forEach(item=>{(item.content||[]).forEach(c=>{if(typeof c.text==='string')out+=c.text;else if(typeof c.output_text==='string')out+=c.output_text;});});if(out)return out;}
+    return (j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+  };
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  // 可重试的瞬时错误：服务器繁忙(5xx)、限流(429)、网络抖动
+  const transient=r=>(!r)||r.status===500||r.status===502||r.status===503||r.status===504||r.status===429;
+  // 从 SSE 文本中解析：返回完整文本，并（可选）逐片段回调
+  function parseSSE(text, onChunk){
+    let full='';
+    text.split('\n').forEach(raw=>{
+      const line=raw.trim();
+      if(!line||line.startsWith(':')||line==='data: [DONE]')return;
+      if(line.startsWith('data:')){
+        try{const j=JSON.parse(line.slice(6));const d=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(d){full+=d;if(onChunk)onChunk(d,full);}}catch(e){}
+      }
+    });
+    return full;
+  }
+  const MAX=3;let last=null;
+  for(let att=1;att<=MAX;att++){
+    // 第 1 次尝试流式；若失败（含流式不被支持）后续退回非流式
+    const useStream=apiType==='chat'&&!!onToken&&att===1;
+    let ctrl,to=null;
+    try{
+      ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+      if(ctrl)to=setTimeout(()=>ctrl.abort(),90000);
+      // 自定义模型走本地代理；硅基流动等固定模型直连官方接口，以保留真实流式输出。
+      const proxyAvailable=location.protocol==='http:'||location.protocol==='https:';
+      const useProxy=l.group==='custom'&&proxyAvailable;
+      const requestUrl=useProxy?'/api/ai-proxy':endpoint;
+      const requestHeaders=useProxy?{'Content-Type':'application/json'}:hd;
+      const requestBody=useProxy?{url:endpoint,apiKey:l.key,body:mk(false)}:mk(useStream);
+      const r=await fetch(requestUrl,{method:'POST',headers:requestHeaders,body:JSON.stringify(requestBody),...(ctrl?{signal:ctrl.signal}:{})});
+      if(to)clearTimeout(to);
+      if(!r.ok){
+        let errText='';try{errText=await r.text();}catch(e){}
+        last={status:r.status,message:(()=>{try{const j=JSON.parse(errText);return j.error?.message||j.message||errText.slice(0,240);}catch(e){return errText.slice(0,240);}})()};
+        if(att<MAX&&transient(r)){await sleep(700*att);continue;}
+        break;
+      }
+      const ct=r.headers.get('content-type')||'';
+      // 能流式且响应确为事件流 → 流式逐字
+      if(!useProxy&&onToken&&useStream&&ct.includes('text/event-stream')&&r.body&&r.body.getReader){
+        const reader=r.body.getReader();const dec=new TextDecoder();let buf='';let full='';
+        while(true){const {done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});
+          let idx;while((idx=buf.indexOf('\n'))>=0){const line=buf.slice(0,idx).trim();buf=buf.slice(idx+1);
+            if(!line||line.startsWith(':')||line==='data: [DONE]')continue;
+            if(line.startsWith('data:')){try{const j=JSON.parse(line.slice(6));const d=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(d){full+=d;onToken(d,full);}}catch(e){}}
+          }
+        }
+        // 处理流末尾残留缓冲
+        if(buf.trim()){try{const j=JSON.parse(buf.trim().replace(/^data:\s?/,''));const d=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(d){full+=d;onToken(d,full);}}catch(e){}}
+        return full;
+      }
+      // 非流式 / 不支持流式：统一用 text() 兼容 SSE 或 JSON（避免对可能被流化的响应调用 r.json() 造成挂起）
+      const text=await r.text();
+      const isSSE=ct.includes('text/event-stream')||/^data:\s?/.test(text.trim());
+      if(isSSE){
+        const full=parseSSE(text,onToken);
+        if(onToken && full)onToken(full,full);
+        return full;
+      }
+      try{
+        const j=JSON.parse(text);
+        const c=responseText(j);
+        if(onToken && c)onToken(c,c);
+        return c;
+      }catch(e){ last=e; if(att<MAX){await sleep(700*att);continue;} toast('返回内容解析失败');return null; }
+    }catch(e){
+      if(to)clearTimeout(to);
+      last=e;
+      if(e&&e.name==='AbortError'){toast('大模型响应超时（90s），请稍后重试或换模型');return null;}
+      if(att<MAX){await sleep(700*att);continue;}
+    }
+  }
+  // 统一、可读的报错
+  const st=last&&last.status;
+  if(st===401)toast('API Key 无效或未授权（401），请检查设置里的 Key');
+  else if(st===403)toast('无访问权限（403），请确认该 Key 是否可用 / 是否欠费');
+  else if(st===404)toast('接口地址或模型名不存在（404），请检查「接口地址」与「模型名」');
+  else if(st===429)toast('请求过于频繁被限流（429），请稍候再试');
+  else if(st>=500)toast('大模型服务暂不可用（'+st+'），已自动重试 '+MAX+' 次仍失败，多为服务端繁忙，稍后重试或换模型/接口');
+  else if(last&&/NetworkError|Failed to fetch|fetch/i.test(last.message||''))toast('网络/跨域受限，无法访问该接口（请确认接口地址与网络）');
+  else if(typeof navigator!=='undefined'&&!navigator.onLine)toast('当前网络已离线，无法调用大模型');
+  else toast('调用失败：'+(last&&last.message||'未知错误'));
+  return null;
+}
+/* ============ 模型赛马场 ============ */
+let raceState={question:'',answers:[],running:false,summary:'',selectedIds:[]};
+// 赛马场对话记录：参考 AI 圆桌小课堂的多会话结构，全部保存在当前浏览器
+if(!Array.isArray(db.raceSessions))db.raceSessions=[];
+if(!db.raceCurrentId&&db.raceSessions[0])db.raceCurrentId=db.raceSessions[0].id;
+function raceSessionCurrent(){return db.raceSessions.find(s=>s.id===db.raceCurrentId)||null;}
+function raceSessionTitle(q){const t=String(q||'').replace(/\s+/g,' ').trim();return t?(t.length>24?t.slice(0,24)+'…':t):'新的赛马对话';}
+function racePersist(){const s=raceSessionCurrent();if(!s)return;s.question=raceState.question;s.answers=raceState.answers;s.summary=raceState.summary||'';s.selectedIds=raceState.selectedIds||[];s.updatedAt=Date.now();if(s.question&&!s.titleChanged)s.title=raceSessionTitle(s.question);save();}
+function raceNewSession(){const s={id:uid(),title:'新的赛马对话',createdAt:Date.now(),updatedAt:Date.now(),question:'',answers:[],summary:'',selectedIds:[],titleChanged:false};db.raceSessions.unshift(s);db.raceCurrentId=s.id;raceState={question:'',answers:[],running:false,summary:'',selectedIds:[]};save();render();toast('已新建赛马对话');}
+function raceLoadSession(id){const s=db.raceSessions.find(x=>x.id===id);if(!s)return;db.raceCurrentId=id;raceState={question:s.question||'',answers:Array.isArray(s.answers)?s.answers:[],running:false,summary:s.summary||'',selectedIds:s.selectedIds||[]};save();render();}
+function raceDeleteSession(id){const s=db.raceSessions.find(x=>x.id===id);if(!s)return;if(!confirm('确定删除这条赛马对话及其中的回答记录吗？'))return;db.raceSessions=db.raceSessions.filter(x=>x.id!==id);if(db.raceCurrentId===id){db.raceCurrentId=db.raceSessions[0]?.id||'';const n=raceSessionCurrent();raceState=n?{question:n.question||'',answers:n.answers||[],running:false,summary:n.summary||'',selectedIds:n.selectedIds||[]}:{question:'',answers:[],running:false,summary:'',selectedIds:[]};}save();render();toast('赛马对话已删除');}
+function raceHistoryHTML(){
+  if(!db.raceSessions.length)return '<div class="race-history-empty">还没有赛马记录。点击「新建对话」开始第一场比赛。</div>';
+  return `<div class="race-history-list">${db.raceSessions.map(s=>`<div class="race-history-item ${s.id===db.raceCurrentId?'active':''}"><button class="race-history-open" data-action="race-load" data-id="${s.id}"><b>${esc(s.title||'新的赛马对话')}</b><small>${s.answers?.length||0} 个回答 · ${new Date(s.updatedAt||Date.now()).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></button><button class="race-history-delete" data-action="race-delete" data-id="${s.id}" title="删除这条记录">🗑</button></div>`).join('')}</div>`;
+}
+function ensureRaceSession(){if(!db.raceSessions.length){const s={id:uid(),title:'新的赛马对话',createdAt:Date.now(),updatedAt:Date.now(),question:'',answers:[],summary:'',selectedIds:[],titleChanged:false};db.raceSessions.unshift(s);db.raceCurrentId=s.id;save();}if(!db.raceCurrentId)db.raceCurrentId=db.raceSessions[0].id;return raceSessionCurrent();}
+function raceOrder(group){return {sf:0,step:1,mimo:2,custom:3}[group]??9;}
+function raceModels(){return (db.aiModels||[]).filter(m=>m.role==='race').sort((a,b)=>raceOrder(a.group)-raceOrder(b.group));}
+function viewRace(){
+  const models=raceModels();
+  const current=ensureRaceSession();
+  const configured=models.filter(m=>m.key&&m.model&&m.base);
+  const presel=models.filter(m=>m.key&&m.model&&m.base&&(raceState.selectedIds||[]).includes(m.id)).length;
+  const horseIcons=['🏇','🐎','🏇','🐎','🏇','🐎','🏇','🐎'];
+  const picks=models.map((m,i)=>{const ready=!!(m.key&&m.model&&m.base);const api=m.group==='custom'?(m.apiType==='responses'?'Responses':'Chat Completions'):'Chat Completions';const picked=ready&&(raceState.selectedIds||[]).includes(m.id);return `<label class="race-pick ${ready?'':'disabled'} ${picked?'on':''}"><input type="checkbox" class="race-check" value="${m.id}" ${picked?'checked':''} ${ready?'':'disabled'}><span class="race-lane">${i+1}号闸</span><span class="race-horse">${horseIcons[i]}</span><b>${esc(m.name)}</b><small>${esc(m.model||'尚未填写模型名称')}<br>${api}</small><span class="race-ready">${ready?'● 状态良好，等待出赛':'○ 尚未完成配置'}</span></label>`;}).join('');
+  const answers=raceState.answers.length?raceAnswersHtml():'';
+  return `<div class="card"><div class="race-toolbar"><div><h2><span class="ic">🏇</span>模型赛马场</h2><div class="muted">当前对话：${esc(current?.title||'新的赛马对话')}</div></div><div class="row"><button class="btn" data-action="race-new">＋ 新建对话</button><button class="btn ghost" data-action="race-toggle-history">📚 对话记录</button><button class="btn ghost" data-action="llm-config">⚙ 模型设置</button></div></div>
+<div id="raceHistory" class="race-history-box hidden">${raceHistoryHTML()}</div><div class="note">赛马场固定列出 8 个参赛模型：硅基流动 2 个、阶跃星辰 2 个、小米Mimo 2 个、自定义 2 个。赛后总评由硅基流动的 DeepSeek-V4.1-Flash 担任，不进入赛道。${KEY_PRIVACY_NOTE}。${configured.length?'':'当前尚无模型填写 API Key，无法出赛——<button class="btn sm" data-action="llm-config" type="button" style="margin:0 3px">打开设置</button>填入你自己的 Key，没有 Key 可 '+applyKeyLinkHtml()+'。'}<br>本页为独立版：模型配置与赛马记录单独保存在本机浏览器，不影响班主任工作台。</div>
+    <label>本场赛题</label><textarea id="raceQuestion" style="min-height:110px" placeholder="写下赛题，让不同模型在同一条起跑线上交出答案">${esc(raceState.question||'')}</textarea>
+    <div class="race-select-stage">
+      <div class="race-stage-head"><div><div class="race-stage-title">🏁 激动人心的选马时刻</div><div class="race-stage-sub">八匹赛马整装待发，请挑选最多三匹进入本场比赛</div></div><div class="race-slots">${[1,2,3].map(n=>`<span class="race-slot ${n<=presel?'filled':''}">${n<=presel?'✓':n}</span>`).join('')}</div></div>
+      <div class="race-models">${picks}</div>
+      <div class="race-launch"><div class="race-counter">已选 <b id="raceSelectedCount">${presel}</b>/3 匹 · 可出赛 ${configured.length}/8</div><button class="btn race-go" data-action="race-run" ${presel?'':'disabled'}>${presel?'鸣枪开赛　🏁':'请先选马　🏇'}</button><span id="raceStatus" style="display:none"></span></div>
+    </div>
+  </div><div id="raceOutput">${answers}</div><div class="race-credit">制作：有志青年 Vibe Coding · ntcyz@126.com</div>`;
+}
+function raceAnswersHtml(){
+  const cards=raceState.answers.map((r,i)=>`<div class="race-result"><div class="race-title"><span>${esc(r.name)}</span><span class="pill ${r.ok?'gr':'r'}">${r.ok?'已完成':'失败'}</span></div><div class="race-answer">${esc(r.answer)}</div>${r.ok?`<button class="btn sm gray" style="margin-top:10px" data-action="copy" data-text="${encodeURIComponent(r.answer)}">复制回答</button>`:''}</div>`).join('');
+  const ok=raceState.answers.filter(r=>r.ok).length;
+  const summary=raceState.summary?`<div class="race-summary"><b>赛后总评</b><div class="race-answer" style="margin-top:8px">${esc(raceState.summary)}</div><button class="btn sm" style="margin-top:10px" data-action="copy" data-text="${encodeURIComponent(raceState.summary)}">复制汇总答案</button></div>`:'';
+  return `<div class="card"><h2>各模型回答</h2><div class="race-results">${cards}</div>${ok?`<div class="row" style="margin-top:14px"><button class="btn" data-action="race-summary">${raceState.summary?'再次汇总答案（赛后总评）':'汇总答案（赛后总评）'}</button><span class="muted">不点击也可直接从以上回答中自行选择</span></div>`:''}${summary}<div id="raceSummary"></div></div>`;
+}
+
+function selectedRaceModels(){
+  const ids=Array.from(document.querySelectorAll('.race-check:checked')).map(x=>x.value);
+  return ids.map(id=>(db.aiModels||[]).find(m=>m.id===id)).filter(Boolean).slice(0,3);
+}
+function raceCardHTML(m,i){
+  return `<div class="race-result" id="raceCard-${i}"><div class="race-title"><span>${esc(m.name)}</span><span class="pill b" id="racePill-${i}">🏃 奔跑中</span></div><div class="race-answer" id="raceAns-${i}"><span class="loading"></span></div></div>`;
+}
+function updateRaceCard(i,delta,full,isTypingMode){
+  const el=document.getElementById('raceAns-'+i);if(!el)return;
+  const it=raceState.answers[i];if(!it)return;
+  if(isTypingMode||delta===full){
+    if(it.typing)return;
+    it.typing=true;
+    el.textContent='';
+    const total=full.length||delta.length||0,step=1;
+    (function type(t){
+      if(t>total){it.typing=false;return;}
+      el.textContent=full.slice(0,t);
+      setTimeout(()=>type(t+step),12);
+    })(1);
+  }else{
+    it.typing=false;
+    el.textContent=full;
+  }
+}
+async function runRace(){
+  const q=$('#raceQuestion')?.value.trim();if(!q){toast('请先输入问题');return;}
+  ensureRaceSession();
+  const models=selectedRaceModels();if(!models.length){toast('请至少选择一个模型');return;}if(document.querySelectorAll('.race-check:checked').length>3){toast('最多选择 3 个模型');return;}
+  raceState={question:q,answers:models.map(m=>({modelId:m.id,name:m.name,ok:false,answer:'',typing:false})),running:true,summary:'',selectedIds:models.map(m=>m.id)};racePersist();
+  const out=$('#raceOutput'),st=$('#raceStatus');if(st){st.style.display='';st.innerHTML='<span class="loading"></span> '+models.length+' 个模型正在同时回答…';}
+  out.innerHTML='<div class="card"><h2>各模型回答</h2><div class="race-results">'+models.map(raceCardHTML).join('')+'</div><div id="raceSummary"></div></div>';
+  const sys='你正在参加模型赛马场。请独立、准确、完整地回答用户问题，不要评价其他模型。';
+  const sorted=models.slice();
+  const settled=await Promise.allSettled(sorted.map((m,i)=>callLLM([{role:'system',content:sys},{role:'user',content:q}],(delta,full)=>updateRaceCard(i,delta,full),m)));
+  settled.forEach((r,i)=>{
+    const ok=r.status==='fulfilled'&&r.value!=null;
+    raceState.answers[i]={modelId:models[i].id,name:models[i].name,ok:ok,answer:ok?r.value:'调用失败，请检查该模型的接口、模型名或密钥'};
+    const ansEl=document.getElementById('raceAns-'+i),pill=document.getElementById('racePill-'+i),card=document.getElementById('raceCard-'+i);
+    if(ansEl)ansEl.textContent=raceState.answers[i].answer;
+    if(pill){pill.className='pill '+(ok?'gr':'r');pill.textContent=ok?'✅ 已完成':'❌ 失败';}
+    if(ok&&card)card.insertAdjacentHTML('beforeend',`<button class="btn sm gray" style="margin-top:10px" data-action="copy" data-text="${encodeURIComponent(raceState.answers[i].answer)}">复制回答</button>`);
+  });
+  // 所有模型结束后重新渲染结果区，恢复“汇总答案（赛后总评）”按钮和各回答的复制按钮
+  if(out)out.innerHTML=raceAnswersHtml();
+  raceState.running=false;racePersist();
+  if(st)st.textContent='已完成 '+raceState.answers.filter(x=>x.ok).length+'/'+models.length;
+}
+async function summarizeRace(){
+  const good=raceState.answers.filter(r=>r.ok);if(!good.length){toast('暂无可汇总的回答');return;}
+  const primary=getPrimaryModel();if(!primary||!primary.key){toast('赛后汇总需要硅基流动 Key：请到「设置」填写硅基流动 API Key');return;}
+  raceState.summary='';racePersist();
+  const box=$('#raceSummary');if(!box)return;box.innerHTML='<div class="race-summary"><span class="loading"></span> 赛后总评正在汇总…</div>';
+  const source=good.map((r,i)=>`回答${i+1}（${r.name}）：\n${r.answer}`).join('\n\n');
+  const ans=await callLLM([{role:'system',content:'你是赛后总评模型。请综合多个模型对同一问题的回答：提炼共识，辨析重要差异，去除重复和明显错误，给出结构清晰、可直接使用的最终答案。'},{role:'user',content:`原问题：${raceState.question}\n\n各模型回答：\n${source}`}],(d,f)=>box.innerHTML='<div class="race-summary"><b>赛后总评</b><div class="race-answer" style="margin-top:8px">'+esc(f)+'</div></div>',primary);
+  raceState.summary=ans||'';racePersist();box.innerHTML=ans?`<div class="race-summary"><b>赛后总评</b><div class="race-answer" style="margin-top:8px">${esc(ans)}</div><button class="btn sm" style="margin-top:10px" data-action="copy" data-text="${encodeURIComponent(ans)}">复制汇总答案</button></div>`:'<div class="race-summary">汇总失败，请检查硅基流动 Key 与模型名。</div>';
+}
+/* ===== 弹窗与设置 ===== */
+function openModal(title,bodyHtml,footHtml){
+  $('#modalBox').innerHTML=`<span class="close" data-action="close-modal">×</span><h3>${title}</h3>${bodyHtml}<div class="foot">${footHtml||''}</div>`;
+  $('#modal').classList.remove('hidden');
+}
+function closeModal(){$('#modal').classList.add('hidden');}
+
+function llmConfig(){
+  const p=aiById('deepseek-main'),sf=aiById('sf-v32'),sfq=aiById('sf-qw35');
+  const s37=aiById('step-37'),s35=aiById('step-35'),m25=aiById('mimo-25'),m25p=aiById('mimo-25-pro');
+  const c1=aiById('custom-race-1'),c2=aiById('custom-race-2');
+  openModal('设置 · 模型与密钥',`<div class="settings-intro"><div><b>模型与 API Key</b><div class="intro-note">本网页不含任何预置密钥，请在下方卡片中填入你自己的 API Key。${KEY_PRIVACY_NOTE}。没有 Key？${applyKeyLinkHtml()}。<br>赛后总评固定走硅基流动渠道（DeepSeek-V4.1-Flash，复用硅基流动 Key），不参加赛马；赛马场固定提供 8 个模型选项，未填 Key 的模型不会出赛。</div></div><span class="pill b">自行填写 Key</span></div>
+    <div class="settings-grid">
+      <section class="settings-card rec"><h4><span>💎 硅基流动</span><span class="pill rec">推荐</span></h4><div class="sub">填一次 Key：2 匹赛马 + 赛后总评共用</div>
+        <label>Base URL</label><input value="https://api.siliconflow.cn/v1" readonly title="硅基流动官方接口地址固定为此地址，无需修改">
+        <label>API Key</label>${secretInput('cfg_sf_key',sf.key,'粘贴你自己的 sk- 开头 API Key')}
+        ${keyHelpHtml()}
+        <label>赛马模型一</label><input id="cfg_sf_m1" value="${esc(sf.model||'deepseek-ai/DeepSeek-V3.2')}" placeholder="deepseek-ai/DeepSeek-V3.2">
+        <label>赛马模型二</label><input id="cfg_sf_m2" value="${esc(sfq.model||'Qwen/Qwen3.5-35B-A3B')}" placeholder="Qwen/Qwen3.5-35B-A3B">
+      </section>
+      <section class="settings-card primary"><h4><span>🏁 赛后总评</span><span class="pill b">硅基流动</span></h4><div class="sub">不进入赛道，只负责赛后汇总；与上方共用同一个硅基流动 Key</div>
+        <label>渠道</label><input value="硅基流动 · api.siliconflow.cn/v1" readonly title="赛后总评固定走硅基流动渠道，复用左侧硅基流动卡片的 Key">
+        <label>模型名称</label><input id="cfg_primary_model" value="${esc(p.model||'deepseek-ai/DeepSeek-V4.1-Flash')}" placeholder="deepseek-ai/DeepSeek-V4.1-Flash">
+        <div class="key-help">Key 复用左侧「硅基流动」卡片，无需重复填写。</div>
+      </section>
+      <section class="settings-card"><h4>🚀 阶跃星辰</h4><div class="sub">同一套地址和密钥生成 2 匹赛马</div>
+        <label>Base URL</label><input id="cfg_step_base" value="${esc(s37.base||'')}" placeholder="阶跃星辰兼容接口地址（填到 /v1）">
+        <label>API Key</label>${secretInput('cfg_step_key',s37.key,'阶跃星辰 API Key')}
+        ${keyNoteHtml()}
+        <label>赛马模型一</label><input id="cfg_step_m1" value="${esc(s37.model||'step-3.7-flash')}" placeholder="step-3.7-flash">
+        <label>赛马模型二</label><input id="cfg_step_m2" value="${esc(s35.model||'step-3.5-flash')}" placeholder="step-3.5-flash">
+      </section>
+      <section class="settings-card"><h4>⚡ 小米Mimo</h4><div class="sub">同一套地址和密钥生成 2 匹赛马</div>
+        <label>Base URL</label><input id="cfg_mimo_base" value="${esc(m25.base||'')}" placeholder="小米Mimo 兼容接口地址（填到 /v1）">
+        <label>API Key</label>${secretInput('cfg_mimo_key',m25.key,'小米Mimo API Key')}
+        ${keyNoteHtml()}
+        <label>赛马模型一</label><input id="cfg_mimo_m1" value="${esc(m25.model||'mimo-v2.5')}" placeholder="mimo-v2.5">
+        <label>赛马模型二</label><input id="cfg_mimo_m2" value="${esc(m25p.model||'mimo-v2.5-pro')}" placeholder="mimo-v2.5-pro">
+      </section>
+      <section class="settings-card"><h4>🧩 自定义模型一</h4>
+        <label>显示名称</label><input id="cfg_c1_name" value="${esc(c1.name||'自定义模型一')}">
+        <label>接口类型</label><select id="cfg_c1_type"><option value="chat" ${c1.apiType!=='responses'?'selected':''}>OpenAI 兼容（Chat Completions）</option><option value="responses" ${c1.apiType==='responses'?'selected':''}>OpenAI Responses</option></select>
+        <label>Base URL</label><input id="cfg_c1_base" value="${esc(c1.base||'')}" placeholder="填写到 /v1；也兼容完整接口地址">
+        <label>API Key</label>${secretInput('cfg_c1_key',c1.key,'API Key')}
+        ${keyNoteHtml()}
+        <label>模型名称</label><input id="cfg_c1_model" value="${esc(c1.model||'')}" placeholder="模型名称">
+      </section>
+      <section class="settings-card"><h4>🧩 自定义模型二</h4>
+        <label>显示名称</label><input id="cfg_c2_name" value="${esc(c2.name||'自定义模型二')}">
+        <label>接口类型</label><select id="cfg_c2_type"><option value="chat" ${c2.apiType!=='responses'?'selected':''}>OpenAI 兼容（Chat Completions）</option><option value="responses" ${c2.apiType==='responses'?'selected':''}>OpenAI Responses</option></select>
+        <label>Base URL</label><input id="cfg_c2_base" value="${esc(c2.base||'')}" placeholder="填写到 /v1；也兼容完整接口地址">
+        <label>API Key</label>${secretInput('cfg_c2_key',c2.key,'API Key')}
+        ${keyNoteHtml()}
+        <label>模型名称</label><input id="cfg_c2_model" value="${esc(c2.model||'')}" placeholder="模型名称">
+      </section>
+      <section class="settings-card"><h4>📦 数据与迁移</h4><div class="sub">本页的模型配置与赛马记录单独保存在本机浏览器，与班主任工作台互不影响。</div>
+        <div class="data-actions">
+          <button class="btn sm ghost" data-action="import-wb" type="button">从班主任工作台导入配置</button>
+          <button class="btn sm gray" data-action="export-config" type="button">导出配置文件（含 Key）</button>
+          <button class="btn sm gray" data-action="import-config" type="button">导入配置文件</button>
+          <button class="btn sm danger" data-action="clear-sessions" type="button">清空全部赛马记录</button>
+        </div>
+        <div class="key-help" style="margin-top:8px">导出的文件包含 API Key，请勿发给他人或上传到公共网盘。</div>
+      </section>
+    </div>`,
+    `<button class="btn gray" data-action="close-modal">取消</button><button class="btn" data-action="save-llm">保存设置</button>`);
+  $('#modalBox').classList.add('settings-modal');
+}
+
+function saveLLM(){
+  const sfKey=cleanKey($('#cfg_sf_key').value),sfM1=$('#cfg_sf_m1').value.trim()||'deepseek-ai/DeepSeek-V3.2',sfM2=$('#cfg_sf_m2').value.trim()||'Qwen/Qwen3.5-35B-A3B';
+  const primModel=$('#cfg_primary_model').value.trim()||'deepseek-ai/DeepSeek-V4.1-Flash';
+  const stepBase=normalizeModelBase($('#cfg_step_base').value),stepKey=cleanKey($('#cfg_step_key').value),stepM1=$('#cfg_step_m1').value.trim()||'step-3.7-flash',stepM2=$('#cfg_step_m2').value.trim()||'step-3.5-flash';
+  const mimoBase=normalizeModelBase($('#cfg_mimo_base').value),mimoKey=cleanKey($('#cfg_mimo_key').value),mimoM1=$('#cfg_mimo_m1').value.trim()||'mimo-v2.5',mimoM2=$('#cfg_mimo_m2').value.trim()||'mimo-v2.5-pro';
+  db.aiModels=[
+    {id:'deepseek-main',role:'primary',group:'sf',name:'赛后总评 · 硅基流动',base:'https://api.siliconflow.cn/v1',model:primModel,key:sfKey},
+    {id:'sf-v32',role:'race',group:'sf',name:'硅基流动 · '+shortModelName(sfM1),base:'https://api.siliconflow.cn/v1',model:sfM1,key:sfKey},
+    {id:'sf-qw35',role:'race',group:'sf',name:'硅基流动 · '+shortModelName(sfM2),base:'https://api.siliconflow.cn/v1',model:sfM2,key:sfKey},
+    {id:'step-37',role:'race',group:'step',name:'阶跃星辰 · '+shortModelName(stepM1),base:stepBase,model:stepM1,key:stepKey},
+    {id:'step-35',role:'race',group:'step',name:'阶跃星辰 · '+shortModelName(stepM2),base:stepBase,model:stepM2,key:stepKey},
+    {id:'mimo-25',role:'race',group:'mimo',name:'小米Mimo · '+shortModelName(mimoM1),base:mimoBase,model:mimoM1,key:mimoKey},
+    {id:'mimo-25-pro',role:'race',group:'mimo',name:'小米Mimo · '+shortModelName(mimoM2),base:mimoBase,model:mimoM2,key:mimoKey},
+    {id:'custom-race-1',role:'race',group:'custom',name:$('#cfg_c1_name').value.trim()||'自定义模型一',apiType:$('#cfg_c1_type').value,base:normalizeModelBase($('#cfg_c1_base').value),model:$('#cfg_c1_model').value.trim(),key:cleanKey($('#cfg_c1_key').value)},
+    {id:'custom-race-2',role:'race',group:'custom',name:$('#cfg_c2_name').value.trim()||'自定义模型二',apiType:$('#cfg_c2_type').value,base:normalizeModelBase($('#cfg_c2_base').value),model:$('#cfg_c2_model').value.trim(),key:cleanKey($('#cfg_c2_key').value)}
+  ];
+  save();closeModal();render();
+  toast((sfKey||stepKey||mimoKey)?'设置已保存，Key 仅存在本机浏览器':'已保存（尚未填写任何 API Key）');
+}
+
+function importFromWorkbench(){
+  let wb=null;try{wb=JSON.parse(localStorage.getItem(WORKBENCH_KEY)||'null');}catch(e){}
+  if(!wb||!Array.isArray(wb.aiModels)||!wb.aiModels.length){toast('未在班主任工作台里找到模型配置（需在同一浏览器打开过工作台）');return;}
+  db.aiModels=defaultsForModels(wb.aiModels);
+  save();closeModal();render();
+  toast('已从班主任工作台导入模型配置');
+}
+
+function exportConfig(){
+  const data=JSON.stringify({app:'模型赛马场',version:1,exportedAt:new Date().toISOString(),aiModels:db.aiModels},null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='模型赛马场配置_'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  toast('配置已导出（含 API Key，请妥善保管）');
+}
+
+function importConfig(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.style.display='none';
+  document.body.appendChild(inp);
+  inp.onchange=()=>{
+    const f=inp.files&&inp.files[0];if(!f){inp.remove();return;}
+    const r=new FileReader();
+    r.onload=()=>{try{
+      const j=JSON.parse(String(r.result||''));
+      if(!j||!Array.isArray(j.aiModels)||!j.aiModels.length)throw new Error('no models');
+      db.aiModels=defaultsForModels(j.aiModels);save();closeModal();render();toast('配置已导入');
+    }catch(e){toast('文件格式不正确：需要本页导出的配置文件');}finally{inp.remove();}};
+    r.readAsText(f,'utf-8');
+  };
+  inp.click();
+}
+
+function clearSessions(){
+  if(!confirm('确定清空全部赛马对话记录吗？模型配置与 API Key 不受影响。'))return;
+  db.raceSessions=[];db.raceCurrentId='';save();closeModal();render();toast('赛马记录已清空');
+}
+
+/* ===== 事件委托 ===== */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-action]');if(!el)return;
+  const a=el.dataset.action,id=el.dataset.id;
+  switch(a){
+    case 'llm-config':llmConfig();break;
+    case 'toggle-key':{
+      const inp=document.getElementById(el.dataset.target);
+      if(inp){const show=inp.type==='password';inp.type=show?'text':'password';el.textContent=show?'🙈 隐藏':'👁 显示';el.setAttribute('aria-label',show?'隐藏 Key':'显示 Key');}
+      break;
+    }
+    case 'save-llm':saveLLM();break;
+    case 'close-modal':closeModal();break;
+    case 'copy':copyText(decodeURIComponent(el.dataset.text));break;
+    case 'race-new':raceNewSession();break;
+    case 'race-load':raceLoadSession(id);break;
+    case 'race-delete':raceDeleteSession(id);break;
+    case 'race-toggle-history':{const b=$('#raceHistory');if(b)b.classList.toggle('hidden');break;}
+    case 'race-run':runRace();break;
+    case 'race-summary':summarizeRace();break;
+    case 'import-wb':importFromWorkbench();break;
+    case 'export-config':exportConfig();break;
+    case 'import-config':importConfig();break;
+    case 'clear-sessions':clearSessions();break;
+  }
+});
+// 选马：最多 3 匹，同步闸位、计数与开赛按钮
+document.addEventListener('input',e=>{
+  if(e.target.classList&&e.target.classList.contains('race-check')){
+    let checks=Array.from(document.querySelectorAll('.race-check:checked'));
+    if(checks.length>3){e.target.checked=false;toast('闸位已满！本场最多派出 3 匹赛马');checks=Array.from(document.querySelectorAll('.race-check:checked'));}
+    document.querySelectorAll('.race-pick').forEach(x=>x.classList.toggle('on',x.querySelector('input').checked));
+    const count=$('#raceSelectedCount');if(count)count.textContent=checks.length;
+    document.querySelectorAll('.race-slot').forEach((s,i)=>{s.classList.toggle('filled',i<checks.length);s.textContent=i<checks.length?'✓':String(i+1);});
+    const goBtn=$('.race-go');if(goBtn){goBtn.disabled=checks.length===0;goBtn.textContent=checks.length?'鸣枪开赛　🏁':'请先选马　🏇';}
+  }
+});
+
+function copyText(t){navigator.clipboard?.writeText(t).then(()=>toast('已复制'),()=>fallbackCopy(t));}
+function fallbackCopy(t){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('已复制');}catch(e){toast('复制失败，请手动选择');}document.body.removeChild(ta);}
+
+/* ===== 启动：恢复当前赛马对话，再渲染 ===== */
+(function init(){
+  const s=ensureRaceSession();
+  if(s&&Array.isArray(s.answers)&&s.answers.length){
+    raceState={question:s.question||'',answers:s.answers.map(a=>Object.assign({},a,{typing:false})),running:false,summary:s.summary||'',selectedIds:s.selectedIds||[]};
+  }
+  render();
+})();
+
+</script>
+</body>
+</html>
