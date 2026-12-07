@@ -2132,10 +2132,12 @@ function getAIWorker() {
     if (!g || !pk || !window.QUIZ_BANK) return;
     const groups = [];
     QUIZ_BANK.forEach(function (q) { if (groups.indexOf(q.group) < 0) groups.push(q.group); });
-    g.innerHTML = groups.map(function (x) {
-      const n = QUIZ_BANK.filter(function (q) { return q.group === x; }).length;
-      return '<option value="' + x + '">' + x + '（' + n + ' 题）</option>';
-    }).join("");
+    if (!g.options.length) {
+      g.innerHTML = groups.map(function (x) {
+        const n = QUIZ_BANK.filter(function (q) { return q.group === x; }).length;
+        return '<option value="' + x + '">' + x + '（' + n + ' 题）</option>';
+      }).join("");
+    }
     if (group) g.value = group;
     const cur = g.value;
     const idxs = [];
@@ -2462,7 +2464,12 @@ function getAIWorker() {
     if (!window.QUIZ_BANK) return;
     fillQuizPickers();
     const g = $("quizGroup"), pk = $("quizPick");
-    if (g) g.addEventListener("change", function () { fillQuizPickers(); loadQuiz(Number(pk && pk.value) || 0); });
+    if (g) g.addEventListener("change", function () {
+      const group = g.value;
+      fillQuizPickers(group);
+      const first = QUIZ_BANK.findIndex(function (q) { return q.group === group; });
+      if (first >= 0) loadQuiz(first);
+    });
     if (pk) pk.addEventListener("change", function () { loadQuiz(Number(pk.value) || 0); });
     const map = {
       quizPrev: function () { quizNav(-1); },
