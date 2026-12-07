@@ -566,10 +566,43 @@ body[data-mode="quiz"] .analysisActions,body[data-mode="quiz"] .routeLabel,body[
 
 @media(max-height:650px) and (min-width:581px){.card{padding:7px 10px}#pveControls h2,#pveControls .settingLabel,#pveControls .field label,#analysisHelp,.analysisCard .azPv,.analysisCard .routeLabel{display:none}#pveControls .field{margin:4px 0}#pveControls .seg button{padding:5px}#researchBtn{padding:6px}.analysisActions{margin-top:6px}.analyzer{padding:5px 7px;margin-top:5px}.recordCard{min-height:115px}.recordCard>.hint{font-size:9px}.modalBox .sliderField .hint{display:none}.modalBody h3{margin:8px 0}.sliderField{margin:12px 0}}
 </style>
+<style id="unclipped-workspace">
+/* Fit content instead of clipping it. Long records are explicitly paged. */
+html{overflow:auto}body{overflow:visible}aside,.recordCard,.moveList,.boardStage{overflow:visible}
+.recordCard{display:flex;min-height:170px;gap:4px;padding:10px 12px;justify-content:flex-start}.recordCard .cardHead{flex:none;gap:5px;margin:0;min-height:21px}.recordCard h2{font-size:13px}.recordCard .meta{margin-right:auto;white-space:nowrap}.recordPager{display:flex;align-items:center;gap:3px;font-size:10px;white-space:nowrap}.recordPager button{border:1px solid var(--line);background:#f5f8f7;color:#43665b;border-radius:4px;font-size:10px;padding:3px 4px;cursor:pointer}.recordPager button:disabled{opacity:.4;cursor:default}.recordCard .moveList{flex:none;min-height:22px;max-height:none;align-items:center;gap:4px}.moveToken{padding:3px 5px;font-size:11px}.recordCard .positionHead{margin:0;padding:4px 0 0;flex:none;min-height:22px}.recordCard input.codeBox{height:30px;min-height:30px;padding:4px 7px;font:12px/1.4 Consolas,monospace;flex:none;border-radius:6px;width:100%}.recordCard .codeBtns{margin:0;flex:none}.recordCard .codeBtns button{padding:6px 3px}.recordCard>.hint{margin:0;flex:none;font-size:10px;line-height:1.35}
+@media(max-height:700px) and (min-width:581px){
+aside{gap:6px}.card{padding:7px 10px}.recordCard{min-height:168px}#pveControls .settingLabel,#pveControls .field label,#pveControls h2,#ruleHint,#analysisHelp{display:none}#pveControls .field{margin:4px 0}#pveControls .seg button{font-size:11px;padding:5px}#researchBtn{padding:5px;font-size:11px}
+.analysisCard .cardHead{margin-bottom:3px}.winLabels b{font-size:22px}.probability{height:10px;margin-top:3px}.analysisCard .rateHint{font-size:10px;margin-top:3px}.analysisActions{margin-top:5px}.analysisActions .btn{padding:6px;font-size:12px}.analyzer{padding:5px 7px;margin-top:5px;gap:3px}.analyzer .azStat{font-size:10px;line-height:1.4}.analyzer .routeLabel{display:none}.analyzer .azPv{font-size:10px;line-height:1.25}
+#quizBox{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px}#quizBox h2{grid-column:1/-1;margin:0;font-size:12px}#quizBox .field{margin:0}#quizBox .field label{font-size:10px;margin:0 0 2px}#quizBox select{padding:4px;font-size:11px;height:26px}#quizBox .quizGrid{grid-column:1/-1;grid-template-columns:repeat(4,1fr);margin:0;gap:4px}#quizBox .quizGrid button{padding:5px 1px;font-size:10px}#quizInfo{grid-column:1/-1;margin:0;font-size:10px}
+}
+/* Narrow phones retain the record and all of its paging/copy controls. */
+@media(max-width:580px){
+main{grid-template-rows:minmax(100px,1fr) 320px}aside{grid-template-rows:auto minmax(0,1fr);height:320px}.recordCard{min-height:155px;padding:7px;gap:4px}.recordCard .cardHead{display:flex;min-height:18px}.recordCard h2{font-size:11px}.recordCard .meta{font-size:9px}.recordPager{font-size:9px;gap:2px}.recordPager button{font-size:9px;padding:2px 3px}.recordCard .moveList{display:flex;min-height:20px;gap:3px}.moveToken{font-size:10px;padding:3px 4px}.moveToken small{font-size:9px}.moveToken .chip{height:8px;width:8px}.recordCard .positionHead{min-height:16px;padding:0}.recordCard input.codeBox{height:27px;min-height:27px;font-size:11px;padding:3px 4px}.recordCard .codeBtns{gap:3px;flex-wrap:nowrap}.recordCard .codeBtns button{font-size:9px;padding:5px 1px}.recordCard>.hint{display:block;font-size:9px;line-height:1.2}
+}
+/* Phone landscape uses two sidebar columns, rather than stacking tall cards. */
+@media(max-height:500px) and (min-width:581px){
+body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}header .sub{display:none}h1{font-size:19px}.brandMark{width:30px;height:30px}main{grid-template-columns:minmax(180px,.8fr) minmax(370px,1.2fr);gap:9px}.boardTop{margin-bottom:3px}.boardTop .seg{width:100%}.boardTop .seg button{font-size:10px;padding:5px 2px}.statusbar{min-height:24px;margin:0;font-size:10px;flex-wrap:nowrap}.statusbar #status{min-width:0}.engineBadge,.boardCaption,.boardFoot{display:none}.iconBtn{width:23px;height:23px;font-size:12px}.boardControls{margin-top:4px}.boardControls .btn{font-size:11px;padding:5px}.card{padding:6px 7px}aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:5px;height:100%}.analysisCard{grid-column:1;grid-row:1/-1}.recordCard{grid-column:2;grid-row:2;min-height:160px}#pveControls,#quizBox,#freeBox{grid-column:2;grid-row:1}#pveControls .field{margin:3px 0}#pveControls .seg button{font-size:10px;padding:4px 2px}#researchBtn{font-size:10px;padding:4px}#quizBox{display:block}#quizBox h2,#quizBox .field label{display:none}#quizBox .field{margin:0 0 4px}#quizBox select{height:23px;font-size:10px}#quizBox .quizGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}#quizBox .quizGrid button{font-size:9px;padding:4px 1px}#quizInfo{display:none}
+.analysisCard .cardHead h2{font-size:12px}.analysisCard .meta{display:none}.winLabels>span{font-size:10px;gap:3px}.winLabels b{font-size:20px}.analysisActions{flex-direction:column;gap:4px}.analysisActions .btn{padding:6px}.recordCard{padding:6px;gap:3px}.recordCard h2{font-size:10px}.recordCard .meta{font-size:9px}.recordPager{font-size:9px;gap:2px}.recordPager button{padding:2px;font-size:9px}.recordCard .cardHead{min-height:17px;gap:3px}.recordCard .moveList{min-height:20px;gap:3px}.moveToken{padding:2px 3px;font-size:9px}.recordCard .positionHead{padding:0;min-height:16px}.positionHead label{font-size:10px}.textBtn{font-size:9px;padding:0}.recordCard input.codeBox{height:26px;min-height:26px;font-size:10px}.recordCard .codeBtns{gap:2px}.recordCard .codeBtns button{font-size:9px;padding:5px 1px}.recordCard>.hint{font-size:9px;line-height:1.2}footer{font-size:9px;line-height:12px}
+}
+</style>
+<style>
+@media(max-width:580px) and (max-height:700px){body{padding:6px}.app{grid-template-rows:34px minmax(0,1fr) 10px;gap:4px}.sub{display:none}h1{font-size:18px}.headerRight .btn{font-size:11px;padding:5px 10px}main{grid-template-rows:minmax(0,1fr) 294px;gap:5px}aside{height:294px}.boardTop .seg button{padding:4px 2px;font-size:11px}.statusbar{min-height:22px}.iconBtn{width:22px;height:22px;font-size:11px}.boardControls .btn{padding:4px;font-size:11px}.recordCard{min-height:149px;padding:5px;gap:3px}footer{font-size:9px;line-height:10px}}
+</style>
+<style>
+@media(max-height:700px) and (min-width:581px){.modalBox{width:min(600px,96vw);padding:14px 18px;max-height:calc(100dvh - 16px);overflow:visible}.modalHead{margin-bottom:12px}.modalHead h2{font-size:18px}.modalHead .hint,.modalBody>h3,.modalDivider,#engineHint{display:none}.modalBody{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}#pveBox,#diffBox{display:contents!important}.modalBody .sliderField{margin:0}.sliderField label{font-size:12px;margin-bottom:6px}.sliderField output{font-size:12px}.sliderField .hint{display:none}.rangeEnds{font-size:10px;margin-top:4px}.modalBody .field{margin:0}.modalBody .field label{font-size:12px;margin-bottom:5px}.doneBtn{margin:0;align-self:end;padding:8px}.modalHead button{height:29px;width:29px}}
+@media(max-width:580px) and (max-height:700px){.modalBox{padding:12px;width:96vw;max-height:calc(100dvh - 12px);overflow:visible}.modalHead{margin-bottom:8px}.modalHead h2{font-size:18px}.modalHead .hint,.modalBody>h3,.modalDivider,#engineHint{display:none}.modalBody .sliderField{margin:12px 0}.sliderField label{font-size:12px;margin-bottom:7px}.sliderField output{font-size:12px}.sliderField .hint{display:none}.rangeEnds{font-size:10px;margin-top:4px}.modalBody .field{margin:9px 0}.modalBody .field label{font-size:12px}.doneBtn{margin-top:8px;padding:8px}.modalHead button{height:28px;width:28px}}
+</style>
+<style id="side-mode-layout">
+/* Compact title strip and side mode navigation give height back to the board. */
+.app{grid-template-rows:30px minmax(0,1fr) 12px;gap:6px}header{min-height:0;height:30px}.brand{gap:8px}.brandMark{height:25px;width:25px;border-radius:7px}.brandMark i{width:12px;height:12px;top:3px;left:3px}.brandMark i+i{top:11px;left:11px}h1{font-size:18px;letter-spacing:.05em}.sub,.localBadge{display:none}.headerRight .btn{padding:5px 13px;font-size:12px}footer{line-height:12px;font-size:10px}.boardSection{display:grid;grid-template-columns:74px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:8px;row-gap:0}.modeRail{grid-column:1;grid-row:1/-1;align-self:center;min-width:0}.modeRail .seg{display:flex;flex-direction:column;gap:8px;background:transparent;padding:0;max-width:100%}.modeRail .seg button{flex:none;padding:12px 6px;font-size:12px;line-height:1.4;border:1px solid transparent;border-radius:9px;min-width:0;overflow-wrap:anywhere}.modeRail .seg button.on{border-color:#dce7e0;box-shadow:0 2px 8px #173d2910}.statusbar{grid-column:2;grid-row:1;margin-bottom:4px;flex-wrap:nowrap}.statusbar #status{min-width:0}.boardStage{grid-column:2;grid-row:2;min-height:0;min-width:0}.boardControls{grid-column:2;grid-row:3}.boardFoot{grid-column:2;grid-row:4}.engineBadge{font-size:10px}.engineRetry{font-size:9px;padding:2px 5px}.boardControls .btn{min-width:0}main{min-height:0}
+@media(max-width:860px){.app{grid-template-rows:28px minmax(0,1fr) 12px;gap:5px}.boardSection{grid-template-columns:54px minmax(0,1fr);column-gap:5px}.modeRail .seg button{font-size:11px;padding:11px 3px}.statusbar{flex-wrap:wrap}.brandMark{display:none}header{height:28px}h1{font-size:17px}}
+@media(max-width:580px){.app{grid-template-rows:26px minmax(0,1fr) 11px;gap:4px}.boardSection{grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:4px}.modeRail .seg{gap:5px}.modeRail .seg button{font-size:10px;padding:8px 4px;line-height:1.4;border-radius:6px;word-break:break-all}.statusbar{flex-wrap:nowrap;font-size:10px}.statusbar #status{font-size:10px}.headerRight .btn{padding:4px 10px;font-size:11px}header{height:26px}h1{font-size:16px}footer{font-size:9px;line-height:11px}.iconBtn{width:22px;height:22px;font-size:11px}.boardControls .btn{font-size:11px;padding:5px}.boardFoot{display:none}}
+@media(max-height:500px) and (min-width:581px){.app{grid-template-rows:24px minmax(0,1fr) 11px;gap:4px}.boardSection{grid-template-columns:38px minmax(0,1fr);column-gap:4px}.modeRail .seg button{padding:7px 5px;font-size:10px;word-break:break-all}.modeRail .seg{gap:5px}header{height:24px}h1{font-size:15px}.brandMark{display:none}.headerRight .btn{padding:3px 10px;font-size:11px}}
+</style>
 </head>
 <body>
 <div class="app">
-<header><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋室</h1><div class="sub">落子之间，见下一步。</div></div></div><div class="headerRight"><span class="localBadge">单机棋室 · 15 × 15</span><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection"><div class="boardTop"><div class="seg" id="modeSeg"><button data-mode="pve">人机对战</button><button data-mode="quiz">习题练习</button><button data-mode="free">打谱研究</button></div><span class="boardCaption">专注每一步</span></div>      <div class="statusbar">
+<header><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋室</h1><div class="sub">落子之间，见下一步。</div></div></div><div class="headerRight"><span class="localBadge">单机棋室 · 15 × 15</span><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection"><nav class="modeRail" aria-label="棋室模式"><div class="seg" id="modeSeg"><button data-mode="pve">人机对战</button><button data-mode="quiz">习题练习</button><button data-mode="free">打谱研究</button></div></nav>      <div class="statusbar">
         <span class="chip none" id="turnChip"></span>
         <span id="status">准备开始</span><span class="engineBadge" id="engineBadge">算法引擎加载中…</span><button class="engineRetry hidden" id="engineRetry" type="button">尝试加载超级引擎</button>
         <span class="live" id="addr"></span>
@@ -611,7 +644,7 @@ body[data-mode="quiz"] .analysisActions,body[data-mode="quiz"] .routeLabel,body[
         <button id="backBtn" class="wideBtn hidden">返回人机对战</button>
         <div class="hint" id="freeInfo">—</div>
       </div>
-<div class="card recordCard"><div class="cardHead"><h2>棋谱与局面</h2><span id="moveCount" class="meta">0 手</span></div><div id="moveList" class="moveList" aria-label="落子记录"></div><div class="positionHead"><label for="posCode">局面代码</label><button class="textBtn" id="codeGen" title="复制含棋子颜色和行棋方的完整代码">完整局面</button></div><textarea id="posCode" class="codeBox" spellcheck="false" aria-label="局面代码" placeholder="H8I7H7…"></textarea><div class="codeBtns"><button id="codeCopy">复制局面</button><button id="codeLoad">载入局面</button><button id="copyRecord">复制棋谱</button></div><div class="hint">连续坐标按黑白交替载入；任意摆子请复制「完整局面」。</div></div>      <div class="card" id="scoreCard">
+<div class="card recordCard"><div class="cardHead"><h2>棋谱</h2><span id="moveCount" class="meta">0 手</span><div class="recordPager"><button id="recordPrev" aria-label="上一页棋谱">上页</button><span id="recordPage"></span><button id="recordNext" aria-label="下一页棋谱">下页</button></div></div><div id="moveList" class="moveList" aria-label="落子记录"></div><div class="positionHead"><label for="posCode">局面代码</label><button class="textBtn" id="codeGen" title="复制含棋子颜色和行棋方的完整代码">完整局面</button></div><input type="text" id="posCode" class="codeBox" spellcheck="false" aria-label="局面代码" placeholder="H8I7H7…"><div class="codeBtns"><button id="codeCopy">复制局面</button><button id="codeLoad">载入局面</button><button id="copyRecord">复制棋谱</button></div><div class="hint">连续坐标按黑白交替载入；任意摆子请复制「完整局面」。</div></div>      <div class="card" id="scoreCard">
         <h2>比分</h2>
         <div class="score">
           <div class="side"><span class="chip b"></span>黑 <b id="scoreBlack">0</b></div>
@@ -1586,7 +1619,7 @@ function getAIWorker() {
     const wNow = stage.clientWidth, hNow = stage.clientHeight;
     if (wNow === lastWrapW && hNow === lastWinH && geo.size) return;
     lastWrapW = wNow; lastWinH = hNow;
-    const size = Math.max(80, Math.floor(Math.min(wNow, hNow) - 14));
+    const size = Math.max(20, Math.floor(Math.min(wNow, hNow) - 14));
     const dpr = window.devicePixelRatio || 1;
     canvas.width = Math.round(size * dpr);
     canvas.height = Math.round(size * dpr);
@@ -3389,10 +3422,24 @@ function renderAnalysis(info) {
     const values = { difficultyRange: levels.indexOf(state.difficulty), thinkRange:state.thinkMs/1000, depthRange:state.maxDepth, countRange:state.scanCount };
     Object.keys(values).forEach(function(id){ const e=$(id); if(!e)return; e.value=values[id]; e.disabled=state.thinking; $(id+'Value').textContent=id==='difficultyRange'?names[values[id]]:values[id]+(id==='thinkRange'?' 秒':id==='countRange'?' 个':' 层'); });
     $('scanFormat').value=state.scanFormat;
-    $('moveCount').textContent=state.history.length+' 手'+(state.history.length>10?' · 最近10手':'');
-    const list=$('moveList'), key=state.history.map(h=>h.i+':'+h.color).join(';');
-    if(list.dataset.key!==key || !list.innerHTML){list.dataset.key=key; list.innerHTML=state.history.length?state.history.slice(-10).map(function(h,j){const k=Math.max(0,state.history.length-10)+j;return '<span class="moveToken"><small>'+(k+1)+'</small><i class="chip '+(h.color===BLACK?'b':'w')+'"></i>'+String.fromCharCode(65+h.i%N)+(Math.floor(h.i/N)+1)+'</span>';}).join(''):'<span class="emptyRecord">棋盘空白，落下你的第一手。</span>'; list.scrollTop=list.scrollHeight;}
+    renderMoveList();
   }
+  let recordPage = -1, recordHistoryKey = '';
+  function renderMoveList() {
+    const perPage = document.documentElement.clientWidth <= 580 ? 2 : 4;
+    const key = state.history.map(h=>h.i+':'+h.color).join(';');
+    if (key !== recordHistoryKey) { recordHistoryKey=key; recordPage=-1; }
+    const pages=Math.max(1,Math.ceil(state.history.length/perPage));
+    const page=recordPage<0?pages-1:Math.min(recordPage,pages-1);
+    $('moveCount').textContent=state.history.length+' 手';
+    $('recordPage').textContent=(page+1)+'/'+pages;
+    $('recordPrev').disabled=page===0; $('recordNext').disabled=page===pages-1;
+    $('recordPrev').dataset.page=String(page); $('recordNext').dataset.page=String(page);
+    $('moveList').innerHTML=state.history.length?state.history.slice(page*perPage,(page+1)*perPage).map(function(h,j){return '<span class="moveToken"><small>'+(page*perPage+j+1)+'</small><i class="chip '+(h.color===BLACK?'b':'w')+'"></i>'+String.fromCharCode(65+h.i%N)+(Math.floor(h.i/N)+1)+'</span>';}).join(''):'<span class="emptyRecord">等待第一手</span>';
+  }
+  $('recordPrev').addEventListener('click',function(){recordPage=Math.max(0,Number(this.dataset.page)-1);renderMoveList();});
+  $('recordNext').addEventListener('click',function(){recordPage=Number(this.dataset.page)+1;renderMoveList();});
+  window.addEventListener('resize',renderMoveList);
   [['difficultyRange','difficulty',''],['thinkRange','thinkMs','gomoku_think_ms'],['depthRange','maxDepth','gomoku_depth'],['countRange','scanCount','gomoku_scan_n']].forEach(function(a){
     $(a[0]).addEventListener('input',function(){if(state.thinking)return; state[a[1]]=a[0]==='difficultyRange'?['easy','normal','hard','master'][+this.value]:+this.value*(a[0]==='thinkRange'?1000:1); if(a[2])try{localStorage.setItem(a[2],state[a[1]]);}catch(e){} syncUI();});
   });
