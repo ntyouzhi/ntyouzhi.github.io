@@ -120,7 +120,7 @@
   #status{flex:1}
   #status .em{color:var(--accent);font-weight:600}
   .live{font-size:12px;color:var(--muted)}
-  aside{display:flex;flex-direction:column;justify-content:space-between;gap:12px;align-self:stretch;min-height:0;
+  aside{display:flex;flex-direction:column;justify-content:flex-start;gap:12px;align-self:stretch;min-height:0;
         overflow-y:auto;overflow-x:hidden;padding-right:2px;scrollbar-width:thin}
   aside::-webkit-scrollbar{width:8px}
   aside::-webkit-scrollbar-thumb{background:#3a3229;border-radius:4px}
@@ -199,6 +199,9 @@
   .quizGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
   .quizGrid button{padding:8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;font:inherit;font-size:12px}
   .quizGrid button:hover{border-color:var(--accent)}
+  .freeTools{display:flex;gap:8px;margin:8px 0}
+  .freeTools .toolBtn{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;font:inherit;font-size:13px}
+  .freeTools .toolBtn.on{border-color:var(--accent);background:rgba(216,232,142,.14);color:#e8f0c0}
   .wideBtn{width:100%;padding:10px;border-radius:9px;border:1px solid #b98d3a;background:linear-gradient(135deg,#d9a441,#b97c25);color:#1a1408;font-weight:700;cursor:pointer;font:inherit;font-size:13px;margin:8px 0}
   .winbar{position:relative;width:34px;flex:0 0 34px;border-radius:9px;border:1px solid var(--line);overflow:hidden;display:flex;align-items:flex-start;justify-content:center}
   .winbar.left{background:#efe9dd}
@@ -209,7 +212,8 @@
   .winbar span{position:relative;z-index:1;writing-mode:vertical-rl;font-size:10px;font-weight:700;padding:5px 0;letter-spacing:1px}
   .winbar.left span{color:#151515}
   .winbar.right span{color:#f5efe2}
-  .mateBadge{margin-bottom:10px;padding:8px 12px;border-radius:9px;text-align:center;font-size:12.5px;font-weight:700;letter-spacing:.4px}
+  .mateBadge{margin-bottom:10px;padding:8px 12px;border-radius:9px;text-align:center;font-size:12.5px;font-weight:700;letter-spacing:.4px;min-height:38px;display:flex;align-items:center;justify-content:center;visibility:hidden;opacity:0;transition:opacity .18s ease}
+  .mateBadge.show{visibility:visible;opacity:1}
   .mateBadge.black{background:linear-gradient(135deg,#242424,#3d3d3d);color:#f6dfa0;border:1px solid #6d5a2a}
   .mateBadge.white{background:linear-gradient(135deg,#f5f1e8,#ddd6c6);color:#2b2418;border:1px solid #b9a97a}
 </style>
@@ -536,7 +540,6 @@
         <span class="azStat" id="azStat">深度 — · 节点 —</span>
         <span class="azPv" id="azPv">—</span>
       </div>
-      <div class="mateBadge" id="mateBadge" hidden></div>
       <div class="boardWrap">
         <div class="winbar left" id="barBlack"><i id="barBlackFill"></i><span id="barBlackTxt">黑 50%</span></div>
         <canvas id="board" aria-label="五子棋棋盘"></canvas>
@@ -590,6 +593,7 @@
         </div>
       </div>
 
+      <div class="mateBadge" id="mateBadge"></div>
       <div class="card hidden" id="quizBox">
         <h2>习题库</h2>
         <div class="field"><label>题组</label><select id="quizGroup" class="sel" autocomplete="off"></select></div>
@@ -604,7 +608,11 @@
       </div>
       <div class="card hidden" id="freeBox">
         <h2>打谱</h2>
-        <p class="hint">自由落子，不计输赢；随时可让引擎算后续最优。</p>
+        <p class="hint">自由落子；可开关手数序号，随时让引擎算最优。</p>
+        <div class="freeTools">
+          <button class="toolBtn" id="numberBtn" title="显示 / 隐藏手数序号">①②③</button>
+          <button class="toolBtn" id="clearBoardBtn" title="清空盘面">🗑️</button>
+        </div>
         <button id="freeAnalyze" class="wideBtn">引擎算最优解</button>
         <button id="backBtn" class="wideBtn hidden">返回人机对战</button>
         <div class="hint" id="freeInfo">—</div>
@@ -1449,6 +1457,7 @@ function getAIWorker() {
     sound: true,          // 落子音效
     score: { black: 0, white: 0 },
     version: 0,
+    showNumbers: false,
     quizIndex: 0,
     quizBase: 0
   };
@@ -1755,6 +1764,19 @@ function getAIWorker() {
       ctx.restore();
     }
 
+    // 手数序号（打谱可开关）
+    if (state.showNumbers && state.mode === "free" && state.history.length) {
+      ctx.save();
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.font = "700 " + Math.round(geo.cell * 0.38) + "px system-ui,sans-serif";
+      state.history.forEach(function (h, k) {
+        const cx = px(h.i % N), cy = px(Math.floor(h.i / N));
+        ctx.fillStyle = h.color === BLACK ? "rgba(255,255,255,.92)" : "rgba(18,18,18,.85)";
+        ctx.fillText(String(k + 1), cx, cy + 1);
+      });
+      ctx.restore();
+    }
+
     // 引擎实时最佳点
     if (window.engineBest) {
       const bx = px(window.engineBest.x), by = px(window.engineBest.y);
@@ -1975,13 +1997,13 @@ function getAIWorker() {
     try { playStone(color); } catch (e) { /* 无音频设备时静默 */ }
 
     const x = i % N, y = Math.floor(i / N);
-    if (state.rule === "renju" && color === BLACK) {
+    if (state.mode !== "free" && state.rule === "renju" && color === BLACK) {
       const bad = forbiddenReason(state.board, x, y);
       if (bad) { endGame(WHITE, bad.msg); toast(bad.msg + "，本局白方胜", 3200); return; }
     }
 
     const line = winLineAt(state.board, i, color);
-    if (line) {
+    if (line && state.mode !== "free") {
       state.over = true;
       state.winner = color;
       state.winLine = line;
@@ -2007,8 +2029,7 @@ function getAIWorker() {
     state.turn = other(color);
     syncUI();
     maybeAI();
-    if (state.mode === "free") scheduleAnalyze(700);
-    else if (state.mode === "quiz") scheduleAnalyze(1000);
+    if (state.mode === "quiz") scheduleAnalyze(1000);
   }
 
   /* ---------------- 交互 ---------------- */
@@ -2094,11 +2115,13 @@ function getAIWorker() {
     const backBtn = $("backBtn"), researchBtn = $("researchBtn");
     if (backBtn) backBtn.classList.toggle("hidden", !researchSnapshot);
     if (researchBtn) researchBtn.classList.toggle("hidden", !!researchSnapshot);
-    const isQuiz = state.mode === "quiz";
+    const hidePanels = state.mode === "quiz" || state.mode === "free";
     const ruleField = $("ruleField"), scoreCard = $("scoreCard"), actionCard = $("actionCard");
-    if (ruleField) ruleField.classList.toggle("hidden", isQuiz);
-    if (scoreCard) scoreCard.classList.toggle("hidden", isQuiz);
-    if (actionCard) actionCard.classList.toggle("hidden", isQuiz);
+    if (ruleField) ruleField.classList.toggle("hidden", hidePanels);
+    if (scoreCard) scoreCard.classList.toggle("hidden", hidePanels);
+    if (actionCard) actionCard.classList.toggle("hidden", hidePanels);
+    const numberBtnSync = $("numberBtn");
+    if (numberBtnSync) numberBtnSync.classList.toggle("on", !!state.showNumbers);
     const quizBox = $("quizBox"), freeBox = $("freeBox");
     if (quizBox) quizBox.classList.toggle("hidden", state.mode !== "quiz");
     if (freeBox) freeBox.classList.toggle("hidden", state.mode !== "free");
@@ -2262,6 +2285,30 @@ function getAIWorker() {
   }
 
   /* ---------------- 打谱分析 ---------------- */
+  function clearBoard() {
+    if (state.mode !== "free") return;
+    aiSeq++;
+    state.version++;
+    state.board = new Uint8Array(N * N);
+    state.history = [];
+    state.turn = BLACK;
+    state.over = false;
+    state.winner = EMPTY;
+    state.winLine = null;
+    state.reason = "";
+    state.thinking = false;
+    hover = null;
+    hintCell = null;
+    analysisRoute = null;
+    window.engineBest = null;
+    hideWinBanner();
+    resetAnalyzer();
+    hideMate();
+    resetBars();
+    syncUI();
+    if (!researchSnapshot) toast("盘面已清空");
+  }
+
   function startResearch() {
     if (state.mode !== "pve" || researchSnapshot) return;
     researchSnapshot = {
@@ -2472,7 +2519,7 @@ function getAIWorker() {
 
   function hideMate() {
     const el = $("mateBadge");
-    if (el) { el.hidden = true; el.className = "mateBadge"; el.textContent = ""; }
+    if (el) { el.classList.remove("show"); el.className = "mateBadge"; el.textContent = ""; }
   }
 
   function updateMate(info, side) {
@@ -2482,8 +2529,7 @@ function getAIWorker() {
     const m = /^([+-])M(\d+)$/.exec(text || "");
     if (!m) { if (info && info.depth > 0) hideMate(); return; }
     const blackWin = m[1] === "+";
-    el.hidden = false;
-    el.className = "mateBadge " + (blackWin ? "black" : "white");
+    el.className = "mateBadge " + (blackWin ? "black" : "white") + " show";
     el.textContent = (blackWin ? "黑方" : "白方") + "已必胜 · 约 " + m[2] + " 手（按引擎路线）";
     el.title = "引擎已算出必胜路线；按推荐着法走才能在该手数内取胜。";
   }
@@ -2716,8 +2762,10 @@ function renderAnalysis(info) {
   let evalText = evalForBlack(show.eval, side);
   const mateM = /^([+-])M(\d+)$/.exec(evalText || "");
   if (mateM) {
-    const far = Number(mateM[2]) > 10;
-    if (far) { evalText += "（远杀未采信）"; blackRate = mateM[1] === "+" ? 0.99 : 0.01; }
+    const mn = Number(mateM[2]);
+    const cleared = mn <= 10 && Math.max(show.depth || 0, show.seldepth || 0) >= mn;
+    if (mn > 10) { evalText += "（远杀未采信）"; blackRate = mateM[1] === "+" ? 0.99 : 0.01; }
+    else if (!cleared) evalText += "（未算清）";
     else blackRate = mateM[1] === "+" ? 1 : 0;
   }
   box.classList.toggle("idle", !(show.depth > 0));
@@ -2731,8 +2779,7 @@ function renderAnalysis(info) {
   updateBars(blackRate);
   if (info.done && show.depth > 0) {
     const mateN = /^[+-]M(\d+)$/.exec(evalForBlack(show.eval, side));
-    if (mateN && show.depth >= Number(mateN[1]) && Number(mateN[1]) <= 10) updateMate(show, side);
-    else hideMate();
+    if (mateN && Number(mateN[1]) <= 10 && Math.max(show.depth || 0, show.seldepth || 0) >= Number(mateN[1])) updateMate(show, side);
   }
   const best = (state.mode !== "quiz" && info.depth > 0 && info.bestline && info.bestline.length) ? info.bestline[0] : null;
   const next = best ? { x: best[0], y: best[1] } : null;
@@ -2916,6 +2963,7 @@ function renderAnalysis(info) {
     if (targetMode === "pve" && researchSnapshot) { endResearch(); return; }
     if (researchSnapshot) researchSnapshot = null;
     state.mode = targetMode;
+    if (state.mode === "free") state.rule = "renju";
     if (state.mode === "quiz") { loadQuiz(state.quizIndex || 0); return; }
     newGame(true);
   });
@@ -2952,6 +3000,15 @@ function renderAnalysis(info) {
   });
 
   els.winOverlay.addEventListener("click", hideWinBanner);
+
+  const numberBtnEl = $("numberBtn");
+  if (numberBtnEl) numberBtnEl.addEventListener("click", function () {
+    state.showNumbers = !state.showNumbers;
+    numberBtnEl.classList.toggle("on", state.showNumbers);
+    draw();
+  });
+  const clearBoardEl = $("clearBoardBtn");
+  if (clearBoardEl) clearBoardEl.addEventListener("click", clearBoard);
 
   const researchBtnEl = $("researchBtn");
   if (researchBtnEl) researchBtnEl.addEventListener("click", startResearch);
