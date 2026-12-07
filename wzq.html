@@ -128,6 +128,8 @@
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px}
   .card h2{font-size:12.5px;margin:0 0 10px;color:var(--muted);font-weight:600;letter-spacing:.12em}
   .seg{display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+  .seg.wrap{flex-wrap:wrap}
+  #engineCard .seg.wrap button{flex:0 0 calc(25% - 3px);font-size:11px;padding:5px 0}
   .seg button{
     flex:1;border:0;background:transparent;color:var(--muted);
     font:inherit;font-size:13px;padding:7px 4px;border-radius:8px;cursor:pointer;transition:.15s;
@@ -596,6 +598,22 @@
       </div>
 
       <div class="mateBadge" id="mateBadge"></div>
+      <div class="card" id="engineCard">
+        <h2>引擎设置</h2>
+        <div class="field">
+          <label>思考时间</label>
+          <div class="seg wrap" id="timeSeg">
+            <button data-ms="1000">1s</button>
+            <button data-ms="2000">2s</button>
+            <button data-ms="3000">3s</button>
+            <button data-ms="5000">5s</button>
+            <button data-ms="8000">8s</button>
+            <button data-ms="12000">12s</button>
+            <button data-ms="20000">20s</button>
+          </div>
+        </div>
+        <div class="hint" id="engineHint">用于题库分析、提示一手、打谱算最优；上限 20 秒。</div>
+      </div>
       <div class="card hidden" id="quizBox">
         <h2>习题库</h2>
         <div class="field"><label>题组</label><select id="quizGroup" class="sel" autocomplete="off"></select></div>
@@ -614,6 +632,8 @@
         <div class="freeTools">
           <button class="toolBtn" id="numberBtn" title="显示 / 隐藏手数序号">①②③</button>
           <button class="toolBtn" id="clearBoardBtn" title="清空盘面">🗑️</button>
+          <button class="toolBtn" id="copyPosBtn" title="复制局面代码">📋</button>
+          <button class="toolBtn" id="pastePosBtn" title="粘贴局面代码">📥</button>
         </div>
         <button id="freeAnalyze" class="wideBtn">引擎算最优解</button>
         <button id="backBtn" class="wideBtn hidden">返回人机对战</button>
@@ -1459,6 +1479,7 @@ function getAIWorker() {
     sound: true,          // 落子音效
     score: { black: 0, white: 0 },
     version: 0,
+    thinkMs: 3000,
     showNumbers: false,
     quizIndex: 0,
     quizBase: 0
@@ -2122,6 +2143,12 @@ function getAIWorker() {
     if (ruleField) ruleField.classList.toggle("hidden", hidePanels);
     if (scoreCard) scoreCard.classList.toggle("hidden", hidePanels);
     if (actionCard) actionCard.classList.toggle("hidden", hidePanels);
+    const timeSegSync = $("timeSeg");
+    if (timeSegSync) {
+      timeSegSync.querySelectorAll("button[data-ms]").forEach(function (b) {
+        b.classList.toggle("on", Number(b.dataset.ms) === state.thinkMs);
+      });
+    }
     const numberBtnSync = $("numberBtn");
     if (numberBtnSync) numberBtnSync.classList.toggle("on", !!state.showNumbers);
     const quizBox = $("quizBox"), freeBox = $("freeBox");
@@ -2226,7 +2253,7 @@ function getAIWorker() {
     toast(q.group + " · " + q.title, 1800);
     maybeAI();
     if (window.RAPFI && RAPFI.ready) {
-      setTimeout(function () { analyzePosition(2500, false); }, 300);
+      setTimeout(function () { analyzePosition(state.thinkMs, false); }, 300);
     }
   }
 
@@ -2252,16 +2279,18 @@ function getAIWorker() {
     state.thinking = true;
     syncUI();
     toast("引擎计算提示中…", 1200);
+    startCountdown(state.thinkMs, "计算中");
     RAPFI.think({
       cells: state.board,
       history: state.history.map(function (h) { return { x: h.i % N, y: Math.floor(h.i / N), c: h.color }; }),
       side: side,
       rule: state.rule === "renju" ? 2 : 0,
-      timeMs: 1800,
+      timeMs: state.thinkMs,
       depth: 20,
       strength: 100,
       tag: state.version
     }).then(function (mv) {
+      stopCountdown();
       state.thinking = false;
       syncUI();
       if (!mv || !inb(mv.x, mv.y)) { toast("引擎没给出可用着法", 2000); return; }
@@ -2269,6 +2298,7 @@ function getAIWorker() {
       draw();
       toast("提示：" + String.fromCharCode(65 + mv.x) + (mv.y + 1));
     }, function () {
+      stopCountdown();
       state.thinking = false;
       syncUI();
       toast("引擎没算出来，可稍后再试", 2200);
@@ -2309,6 +2339,63 @@ function getAIWorker() {
     resetBars();
     syncUI();
     if (!researchSnapshot) toast("盘面已清空");
+  }
+
+  function encodePositionCode() {
+    const parts = [];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const v = state.board[y * N + x];
+      if (v) parts.push((v === BLACK ? "b" : "w") + x + "," + y);
+    }
+    return "WZQ1:" + parts.join(";") + ":" + (state.turn === BLACK ? "b" : "w");
+  }
+
+  function copyPositionCode() {
+    const code = encodePositionCode();
+    const fallback = function () { window.prompt("局面代码（手动复制）", code); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(function () { toast("局面代码已复制", 2400); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function pastePositionCode() {
+    const code = window.prompt("粘贴局面代码（WZQ1:...）", "");
+    if (!code) return;
+    const m = /^WZQ1:([^:]*):?([bw])?$/.exec(code.trim());
+    if (!m) { toast("局面代码格式不对", 2200); return; }
+    const board = new Uint8Array(N * N);
+    const history = [];
+    (m[1] ? m[1].split(";") : []).forEach(function (one) {
+      const c = one.charAt(0) === "b" ? BLACK : WHITE;
+      const xy = one.slice(1).split(",");
+      const x = Number(xy[0]), y = Number(xy[1]);
+      if (!inb(x, y)) return;
+      board[y * N + x] = c;
+      history.push({ i: y * N + x, color: c });
+    });
+    aiSeq++;
+    state.version++;
+    state.mode = "free";
+    state.board = board;
+    state.history = history;
+    state.turn = m[2] === "w" ? WHITE : BLACK;
+    state.over = false;
+    state.winner = EMPTY;
+    state.winLine = null;
+    state.reason = "";
+    state.thinking = false;
+    hover = null;
+    hintCell = null;
+    analysisRoute = null;
+    window.engineBest = null;
+    hideWinBanner();
+    resetAnalyzer();
+    hideMate();
+    resetBars();
+    syncUI();
+    toast("局面已载入（打谱）", 2400);
   }
 
   function startResearch() {
@@ -2376,35 +2463,63 @@ function getAIWorker() {
     maybeAI();
   }
 
+  try {
+    const savedMs = Number(localStorage.getItem("gomoku_think_ms"));
+    if (savedMs >= 1000 && savedMs <= 20000) state.thinkMs = savedMs;
+  } catch (e) { /* 忽略 */ }
+
+  let cdTimer = null, cdStart = 0, cdTotal = 0;
+  function startCountdown(ms, label) {
+    stopCountdown();
+    cdStart = Date.now();
+    cdTotal = Math.max(0, ms || 0);
+    const el = $("anaTime");
+    const tick = function () {
+      const left = Math.max(0, cdTotal - (Date.now() - cdStart));
+      if (el && cdTotal) el.textContent = (label || "计算中") + " " + (left / 1000).toFixed(1) + "s / " + (cdTotal / 1000).toFixed(0) + "s";
+      if (left <= 0) stopCountdown();
+    };
+    cdTimer = setInterval(tick, 100);
+    tick();
+  }
+  function stopCountdown() {
+    if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+  }
+
   function scheduleAnalyze(delay) {
     clearTimeout(analyzeTimer);
     analyzeTimer = setTimeout(function () {
       if (window.RAPFI && RAPFI.pending) { scheduleAnalyze(500); return; }
-      analyzePosition(800, false);
+      analyzePosition(state.thinkMs, false);
     }, Math.max(120, delay || 400));
   }
 
   function analyzePosition(timeMs, showRoute) {
     if (!window.RAPFI || !RAPFI.ready) { toast("引擎还没就绪", 1800); return; }
     if (state.thinking || RAPFI.pending) return;
+    const wait = Math.max(1000, Math.min(20000, Number(timeMs) || state.thinkMs || 3000));
     const side = state.turn;
     anaColor = side;
+    startCountdown(wait, "计算中");
     RAPFI.think({
       cells: state.board,
+      history: state.history.map(function (h) { return { x: h.i % N, y: Math.floor(h.i / N), c: h.color }; }),
       side: side,
       rule: state.rule === "renju" ? 2 : 0,
-      timeMs: Math.max(300, timeMs || 900),
+      timeMs: wait,
       strength: 100,
       depth: 20,
-      tag: state.version,
-      history: state.history.map(function (h) { return { x: h.i % N, y: Math.floor(h.i / N), c: h.color }; })
+      tag: state.version
     }).then(function (mv) {
+      stopCountdown();
       if (showRoute) {
         const line = (RAPFI.info && RAPFI.info.bestline) || [];
         analysisRoute = line.length ? line.slice(0, 8) : [{ x: mv.x, y: mv.y }];
         draw();
       }
-    }, function () {});
+    }, function () {
+      stopCountdown();
+    });
   }
 
   /* ---------------- 截图保存 ---------------- */
@@ -2558,7 +2673,7 @@ function getAIWorker() {
       quizHint: quizHint,
       quizReset: quizReset,
       quizAnswer: quizAnswer,
-      freeAnalyze: function () { toast("引擎算最优中…", 1200); analyzePosition(2500, true); }
+      freeAnalyze: function () { toast("引擎算最优中…", 1200); analyzePosition(state.thinkMs, true); }
     };
     Object.keys(map).forEach(function (id) { const b = $(id); if (b) b.addEventListener("click", map[id]); });
   }
@@ -2842,13 +2957,16 @@ function renderAnalysis(info) {
     // 有 Rapfi 时四档统一走真引擎（后台线程，不冻结界面）
     if (window.RAPFI && RAPFI.ready) {
       const lv = RAPFI_LEVELS[state.difficulty] || RAPFI_LEVELS.normal;
+      startCountdown(lv.timeMs, "AI 思考");
       rapfiThink(color, lv).then(function (mv) {
+        stopCountdown();
         if (seq !== aiSeq) return;
         const i0 = idx(mv.x, mv.y);
         state.thinking = false;
         if (state.over || state.board[i0]) { syncUI(); return; }
         placeStone(i0);
       }, function () {
+        stopCountdown();
         if (seq !== aiSeq) return;
         const mv = localMove(color);
         const i0 = idx(mv.x, mv.y);
@@ -3012,6 +3130,16 @@ function renderAnalysis(info) {
 
   els.winOverlay.addEventListener("click", hideWinBanner);
 
+  const timeSegEl = $("timeSeg");
+  if (timeSegEl) timeSegEl.addEventListener("click", function (e) {
+    const b = e.target.closest("button[data-ms]");
+    if (!b) return;
+    state.thinkMs = Math.max(1000, Math.min(20000, Number(b.dataset.ms) || 3000));
+    try { localStorage.setItem("gomoku_think_ms", String(state.thinkMs)); } catch (err) { /* 忽略 */ }
+    syncUI();
+    toast("思考时间设为 " + (state.thinkMs / 1000) + " 秒");
+  });
+
   const numberBtnEl = $("numberBtn");
   if (numberBtnEl) numberBtnEl.addEventListener("click", function () {
     state.showNumbers = !state.showNumbers;
@@ -3020,6 +3148,10 @@ function renderAnalysis(info) {
   });
   const clearBoardEl = $("clearBoardBtn");
   if (clearBoardEl) clearBoardEl.addEventListener("click", clearBoard);
+  const copyPosEl = $("copyPosBtn");
+  if (copyPosEl) copyPosEl.addEventListener("click", copyPositionCode);
+  const pastePosEl = $("pastePosBtn");
+  if (pastePosEl) pastePosEl.addEventListener("click", pastePositionCode);
 
   function retryEngine() {
     if (!window.RAPFI || window.RAPFI.retrying) return;
