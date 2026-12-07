@@ -232,9 +232,14 @@
     'function runOne(d){',
     '  try {',
     '    var cmd = "YXBOARD";',
-    '    for (var y = 0; y < 15; y++) for (var x = 0; x < 15; x++) {',
-    '      var v = d.cells[y * 15 + x];',
-    '      if (v) cmd += " " + x + "," + y + "," + v;',
+    '    var h = d.history || [];',
+    '    if (h.length) {',
+    '      for (var hi = 0; hi < h.length; hi++) cmd += " " + h[hi].x + "," + h[hi].y + "," + h[hi].c;',
+    '    } else {',
+    '      for (var hy = 0; hy < 15; hy++) for (var hx = 0; hx < 15; hx++) {',
+    '        var hv = d.cells[hy * 15 + hx];',
+    '        if (hv) cmd += " " + hx + "," + hy + "," + hv;',
+    '      }',
     '    }',
     '    cmd += " DONE";',
     '    ENG.sendCommand("INFO RULE " + d.rule);',
@@ -490,6 +495,7 @@
         client.worker.postMessage({
           type: 'go',
           cells: req.cells,
+          history: req.history || [],
           rule: req.rule == null ? 2 : req.rule,
           strength: req.strength == null ? 100 : req.strength,
           timeMs: timeMs,
@@ -2231,7 +2237,8 @@ function getAIWorker() {
       timeMs: Math.max(300, timeMs || 900),
       strength: 100,
       depth: 20,
-      tag: state.version
+      tag: state.version,
+      history: state.history.map(function (h) { return { x: h.i % N, y: Math.floor(h.i / N), c: h.color }; })
     }).then(function (mv) {
       if (showRoute) {
         const line = (RAPFI.info && RAPFI.info.bestline) || [];
@@ -2527,7 +2534,8 @@ function renderAnalysis(info) {
       timeMs: level.timeMs,
       strength: level.strength,
       depth: level.depth,
-      tag: state.version
+      tag: state.version,
+      history: state.history.map(function (h) { return { x: h.i % N, y: Math.floor(h.i / N), c: h.color }; })
     });
   }
   var RAPFI_BADGE = document.getElementById("engineBadge");

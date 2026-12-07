@@ -190,9 +190,14 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
     'function runOne(d){',
     '  try {',
     '    var cmd = "YXBOARD";',
-    '    for (var y = 0; y < 15; y++) for (var x = 0; x < 15; x++) {',
-    '      var v = d.cells[y * 15 + x];',
-    '      if (v) cmd += " " + x + "," + y + "," + v;',
+    '    var h = d.history || [];',
+    '    if (h.length) {',
+    '      for (var hi = 0; hi < h.length; hi++) cmd += " " + h[hi].x + "," + h[hi].y + "," + h[hi].c;',
+    '    } else {',
+    '      for (var hy = 0; hy < 15; hy++) for (var hx = 0; hx < 15; hx++) {',
+    '        var hv = d.cells[hy * 15 + hx];',
+    '        if (hv) cmd += " " + hx + "," + hy + "," + hv;',
+    '      }',
     '    }',
     '    cmd += " DONE";',
     '    ENG.sendCommand("INFO RULE " + d.rule);',
@@ -448,6 +453,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
         client.worker.postMessage({
           type: 'go',
           cells: req.cells,
+          history: req.history || [],
           rule: req.rule == null ? 2 : req.rule,
           strength: req.strength == null ? 100 : req.strength,
           timeMs: timeMs,
@@ -1928,7 +1934,15 @@ function rapfiThink(side, timeMs) {
     const c = board[y][x];
     cells[y * 15 + x] = c === 'b' ? 1 : (c === 'w' ? 2 : 0);
   }
-  return window.RAPFI.think({ cells: cells, side: side === 'b' ? 1 : 2, rule: 2, timeMs: timeMs, depth: 20, strength: 100 });
+  return window.RAPFI.think({
+    cells: cells,
+    side: side === 'b' ? 1 : 2,
+    rule: 2,
+    timeMs: timeMs,
+    depth: 20,
+    strength: 100,
+    history: hist.map(function (m) { return { x: m.x, y: m.y, c: m.c === 'b' ? 1 : 2 }; })
+  });
 }
 
 function fmtAnaN(n) {
