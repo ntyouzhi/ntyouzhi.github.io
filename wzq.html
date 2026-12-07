@@ -1987,10 +1987,11 @@ function getAIWorker() {
   }
 
   function placeStone(i) {
+    if (state.over) return;
     state.version++;
+    resetAnalyzer();
     window.engineBest = null;
     scanMarks = null;
-    if (state.over) return;
     analysisRoute = null;
     hideMate();
     hintCell = null;
@@ -2242,9 +2243,7 @@ function getAIWorker() {
     updateQuizInfo();
     toast(q.group + " · " + q.title, 1800);
     maybeAI();
-    if (window.RAPFI && RAPFI.ready) {
-      setTimeout(function () { analyzePosition(state.thinkMs, false); }, 300);
-    }
+    if (window.RAPFI && RAPFI.ready) scheduleAnalyze(300);
   }
 
   function quizReset() { loadQuiz(state.quizIndex); }
@@ -2281,6 +2280,7 @@ function getAIWorker() {
       strength: 100,
       tag: state.version
     }).then(function (mv) {
+      if (state.version !== version || state.mode !== "quiz") return;
       stopCountdown();
       state.thinking = false;
       syncUI();
@@ -2289,6 +2289,7 @@ function getAIWorker() {
       draw();
       toast("提示：" + String.fromCharCode(65 + mv.x) + (mv.y + 1));
     }, function () {
+      if (state.version !== version || state.mode !== "quiz") return;
       stopCountdown();
       state.thinking = false;
       syncUI();
@@ -2533,10 +2534,12 @@ function getAIWorker() {
     if (el && el.textContent.indexOf("/") > 0) el.textContent = "完成";
   }
 
-  function scheduleAnalyze(delay) {
+  function scheduleAnalyze(delay, version) {
+    if (version == null) version = state.version;
     clearTimeout(analyzeTimer);
     analyzeTimer = setTimeout(function () {
-      if (window.RAPFI && RAPFI.pending) { scheduleAnalyze(500); return; }
+      if (state.version !== version || state.over) return;
+      if (window.RAPFI && RAPFI.pending) { scheduleAnalyze(500, version); return; }
       analyzePosition(state.thinkMs, false);
     }, Math.max(120, delay || 400));
   }
@@ -2559,14 +2562,15 @@ function getAIWorker() {
       depth: state.maxDepth,
       tag: state.version
     }).then(function (mv) {
-      stopCountdown();
       if (state.version !== version) return;
+      stopCountdown();
       if (showRoute) {
         const line = (RAPFI.info && RAPFI.info.bestline) || [];
         analysisRoute = line.length ? line.slice(0, 8).map(p => ({x:p[0], y:p[1]})) : [{ x: mv.x, y: mv.y }];
         draw();
       }
     }, function () {
+      if (state.version !== version) return;
       stopCountdown();
     });
   }
@@ -2685,9 +2689,10 @@ function getAIWorker() {
     }).then(function () {
       if (state.version !== version || state.mode === "quiz") return;
       stopCountdown();
+      const result = RAPFI.info;
       setTimeout(function () {
         if (state.version !== version || state.mode === "quiz") return;
-        const pvs = (RAPFI.info && RAPFI.info.pvs) || [];
+        const pvs = (result && result.pvs) || [];
         const marks = [];
         pvs.forEach(function (pv) {
           if (!pv || !pv.bestline || !pv.bestline.length) return;
@@ -2729,7 +2734,11 @@ function getAIWorker() {
     clearTimeout(analyzeTimer);
     stopCountdown();
     scanMarks = null;
+    analysisRoute = null;
+    hintCell = null;
     window.engineBest = null;
+    resetBars();
+    hideMate();
     const st = $("azStat"), pv = $("azPv"), box = $("analyzer");
     if (st) st.innerHTML = "深度 — · 节点 —";
     if (pv) pv.textContent = "—";
@@ -2785,6 +2794,7 @@ function getAIWorker() {
 
   /* ---------------- 新局 / 悔棋 / 认输 ---------------- */
   function newGame(keepScore) {
+    if (state.mode === "quiz") { loadQuiz(state.quizIndex); return; }
     state.version++;
     aiSeq++;
     state.board = new Uint8Array(N * N);
@@ -2977,6 +2987,7 @@ var anaRoute = '';
 function renderAnalysis(info) {
   const box = document.getElementById("analyzer");
   if (!box || !info) return;
+  if (info.tag !== state.version) return;
   const cur = (info.tag == null || info.tag === state.version);
   if (info.depth > 0 && cur) { anaLast = info; anaLast.side = anaColor; }
   const show = (info.depth > 0 && cur) ? info : ((anaLast && anaLast.tag === state.version) ? anaLast : (cur ? info : null));
@@ -3068,15 +3079,15 @@ function renderAnalysis(info) {
       const lv = RAPFI_LEVELS[state.difficulty] || RAPFI_LEVELS.normal;
       startCountdown(lv.timeMs, "AI 思考");
       rapfiThink(color, lv).then(function (mv) {
-        stopCountdown();
         if (seq !== aiSeq) return;
+        stopCountdown();
         const i0 = idx(mv.x, mv.y);
         state.thinking = false;
         if (state.over || state.board[i0]) { syncUI(); return; }
         placeStone(i0);
       }, function () {
-        stopCountdown();
         if (seq !== aiSeq) return;
+        stopCountdown();
         const mv = localMove(color);
         const i0 = idx(mv.x, mv.y);
         state.thinking = false;
