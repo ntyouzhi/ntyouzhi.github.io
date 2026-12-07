@@ -196,7 +196,7 @@
 .analyzer .azPv{font:11px Consolas,monospace;color:#9fb8a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%}
 
   .sel{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-size:12.5px}
-  .quizGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .quizGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
   .quizGrid button{padding:8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;font:inherit;font-size:12px}
   .quizGrid button:hover{border-color:var(--accent)}
   .wideBtn{width:100%;padding:10px;border-radius:9px;border:1px solid #b98d3a;background:linear-gradient(135deg,#d9a441,#b97c25);color:#1a1408;font-weight:700;cursor:pointer;font:inherit;font-size:13px;margin:8px 0}
@@ -518,7 +518,7 @@
 <div class="app">
   <header>
     <h1>五子棋<span class="dot">·</span>单机版</h1>
-    <span class="sub">15×15 · 人机对战 / 试题解答 / 打谱</span>
+    <span class="sub">15×15 · 人机对战 / 习题库 / 打谱</span>
   </header>
 
   <main>
@@ -527,6 +527,7 @@
         <span class="chip none" id="turnChip"></span>
         <span id="status">准备开始</span><span class="engineBadge" id="engineBadge">引擎加载中</span>
         <span class="live" id="addr"></span>
+        <button class="iconBtn" id="shotBtn" title="截图保存（含当前局面）" aria-label="截图保存">📷</button>
         <button class="iconBtn" id="soundBtn" title="落子音效开关" aria-label="落子音效开关">🔊</button>
       </div>
       <div class="analyzer idle" id="analyzer">
@@ -555,7 +556,7 @@
         <h2>对局模式</h2>
         <div class="seg" id="modeSeg">
           <button data-mode="pve" class="on">人机对战</button>
-          <button data-mode="quiz">试题解答</button>
+          <button data-mode="quiz">习题库</button>
           <button data-mode="free">打谱</button>
         </div>
         <div class="field">
@@ -583,18 +584,20 @@
               <button data-diff="master">极强</button>
             </div>
           </div>
+          <div class="field">
+            <button id="researchBtn" class="wideBtn">打谱研究（保留当前局面）</button>
+          </div>
         </div>
       </div>
 
       <div class="card hidden" id="quizBox">
-        <h2>试题解答</h2>
+        <h2>习题库</h2>
         <div class="field"><label>题组</label><select id="quizGroup" class="sel"></select></div>
         <div class="field"><label>题目</label><select id="quizPick" class="sel"></select></div>
         <div class="quizGrid">
           <button id="quizPrev">上一题</button>
           <button id="quizNext">下一题</button>
           <button id="quizHint">提示一手</button>
-          <button id="quizAnswer">显示答案</button>
         </div>
         <div class="hint" id="quizInfo">—</div>
       </div>
@@ -602,6 +605,7 @@
         <h2>打谱</h2>
         <p class="hint">自由落子，不计输赢；随时可让引擎算后续最优。</p>
         <button id="freeAnalyze" class="wideBtn">引擎算最优解</button>
+        <button id="backBtn" class="wideBtn hidden">返回人机对战</button>
         <div class="hint" id="freeInfo">—</div>
       </div>
       <div class="card">
@@ -1454,6 +1458,7 @@ function getAIWorker() {
   let hintCell = null;     // 试题提示点
   let analysisRoute = null; // 引擎/答案路线
   let analyzeTimer = null;
+  let researchSnapshot = null;
   let quizSolved = new Set();
   try { quizSolved = new Set(JSON.parse(localStorage.getItem("gomoku_quiz_solved_v1") || "[]")); } catch (e) { quizSolved = new Set(); }
   let geo = { size: 0, pad: 0, cell: 0 };
@@ -2002,6 +2007,7 @@ function getAIWorker() {
     syncUI();
     maybeAI();
     if (state.mode === "free") scheduleAnalyze(700);
+    else if (state.mode === "quiz") scheduleAnalyze(1000);
   }
 
   /* ---------------- 交互 ---------------- */
@@ -2084,6 +2090,9 @@ function getAIWorker() {
 
     // 模式相关显隐
     els.pveBox.classList.toggle("hidden", state.mode !== "pve");
+    const backBtn = $("backBtn"), researchBtn = $("researchBtn");
+    if (backBtn) backBtn.classList.toggle("hidden", !researchSnapshot);
+    if (researchBtn) researchBtn.classList.toggle("hidden", !!researchSnapshot);
     const quizBox = $("quizBox"), freeBox = $("freeBox");
     if (quizBox) quizBox.classList.toggle("hidden", state.mode !== "quiz");
     if (freeBox) freeBox.classList.toggle("hidden", state.mode !== "free");
@@ -2185,6 +2194,9 @@ function getAIWorker() {
     updateQuizInfo();
     toast(q.group + " · " + q.title, 1800);
     maybeAI();
+    if (window.RAPFI && RAPFI.ready) {
+      setTimeout(function () { analyzePosition(2500, false); }, 300);
+    }
   }
 
   function quizNav(d) {
@@ -2220,9 +2232,77 @@ function getAIWorker() {
   }
 
   /* ---------------- 打谱分析 ---------------- */
+  function startResearch() {
+    if (state.mode !== "pve" || researchSnapshot) return;
+    researchSnapshot = {
+      board: state.board.slice(),
+      history: state.history.slice(),
+      turn: state.turn,
+      over: state.over,
+      winner: state.winner,
+      winLine: state.winLine,
+      reason: state.reason,
+      score: { black: state.score.black, white: state.score.white },
+      humanColor: state.humanColor,
+      difficulty: state.difficulty
+    };
+    aiSeq++;
+    state.version++;
+    state.mode = "free";
+    state.over = false;
+    state.winner = EMPTY;
+    state.winLine = null;
+    state.reason = "";
+    state.thinking = false;
+    hover = null;
+    hintCell = null;
+    analysisRoute = null;
+    window.engineBest = null;
+    hideWinBanner();
+    resetAnalyzer();
+    hideMate();
+    syncUI();
+    toast("已进入打谱研究，原对局已保留", 2800);
+    scheduleAnalyze(300);
+  }
+
+  function endResearch() {
+    if (!researchSnapshot) return;
+    const snap = researchSnapshot;
+    researchSnapshot = null;
+    aiSeq++;
+    state.version++;
+    state.mode = "pve";
+    state.board = snap.board;
+    state.history = snap.history;
+    state.turn = snap.turn;
+    state.over = snap.over;
+    state.winner = snap.winner;
+    state.winLine = snap.winLine;
+    state.reason = snap.reason;
+    state.score = snap.score;
+    state.humanColor = snap.humanColor;
+    state.difficulty = snap.difficulty;
+    state.thinking = false;
+    hover = null;
+    hintCell = null;
+    analysisRoute = null;
+    window.engineBest = null;
+    resetAnalyzer();
+    hideMate();
+    resetBars();
+    syncUI();
+    if (state.over) showWinBanner(); else hideWinBanner();
+    toast("已返回对局，研究中的着法未保留", 2800);
+    maybeAI();
+  }
+
   function scheduleAnalyze(delay) {
     clearTimeout(analyzeTimer);
-    analyzeTimer = setTimeout(function () { analyzePosition(800, false); }, Math.max(120, delay || 400));
+    analyzeTimer = setTimeout(function () {
+      if (window.RAPFI && RAPFI.pending) { scheduleAnalyze(500); return; }
+      analyzePosition(800, false);
+    }, Math.max(120, delay || 400));
   }
 
   function analyzePosition(timeMs, showRoute) {
@@ -2246,6 +2326,97 @@ function getAIWorker() {
         draw();
       }
     }, function () {});
+  }
+
+  /* ---------------- 截图保存 ---------------- */
+  function shotRoundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  function captureShot() {
+    try {
+      const W = 1000, H = 1160, k = 2;
+      const cv = document.createElement("canvas");
+      cv.width = W * k; cv.height = H * k;
+      const g = cv.getContext("2d");
+      g.scale(k, k);
+
+      const bg = g.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#f8fbfc"); bg.addColorStop(1, "#e7edf2");
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      g.save();
+      g.shadowColor = "rgba(18,40,58,.16)"; g.shadowBlur = 30; g.shadowOffsetY = 10;
+      shotRoundRect(g, 24, 24, W - 48, H - 48, 24);
+      g.fillStyle = "#ffffff"; g.fill();
+      g.restore();
+
+      g.save();
+      shotRoundRect(g, 24, 24, W - 48, H - 48, 24); g.clip();
+      const bar = g.createLinearGradient(24, 0, W - 24, 0);
+      bar.addColorStop(0, "#b07c25"); bar.addColorStop(1, "#e3b75c");
+      g.fillStyle = bar; g.fillRect(24, 24, W - 48, 7);
+      g.restore();
+
+      const q = state.mode === "quiz" ? QUIZ_BANK[state.quizIndex] : null;
+      const title = q ? q.title : (state.mode === "free" ? (researchSnapshot ? "打谱研究" : "打谱") : "人机对战");
+      let sub = "";
+      if (q) {
+        sub = q.group + " · 题面 " + q.setup.length + " 子" + (quizSolved.has(q.id) ? " · 已解开" : "");
+      } else if (state.mode === "free") {
+        sub = "第 " + (state.history.length + 1) + " 手" + (researchSnapshot ? " · 研究态（原对局已保留）" : "");
+      } else {
+        const lv = { easy: "入门", normal: "普通", hard: "较强", master: "极强" }[state.difficulty] || "";
+        sub = "难度 " + lv + " · 你执" + (state.humanColor === BLACK ? "黑" : "白") + " · 第 " + (state.history.length + 1) + " 手";
+        if (state.over) sub += " · 对局结束";
+      }
+
+      g.fillStyle = "#8a5a12"; g.font = '700 15px "Microsoft YaHei","PingFang SC",sans-serif';
+      g.fillText("五子棋 · 局 面 记 录", 64, 84);
+      g.fillStyle = "#16232c"; g.font = '800 34px "Microsoft YaHei","PingFang SC",sans-serif';
+      g.fillText(title, 64, 130);
+      g.fillStyle = "#697985"; g.font = '500 16px "Microsoft YaHei","PingFang SC",sans-serif';
+      g.fillText(sub, 64, 165);
+
+      const board = document.getElementById("board");
+      g.save();
+      shotRoundRect(g, 64, 186, 872, 872, 14); g.clip();
+      g.drawImage(board, 64, 186, 872, 872);
+      g.restore();
+      g.strokeStyle = "rgba(160,132,86,.55)"; g.lineWidth = 2;
+      shotRoundRect(g, 64, 186, 872, 872, 14); g.stroke();
+
+      const bt = (document.getElementById("barBlackTxt") || {}).textContent || "";
+      const wt = (document.getElementById("barWhiteTxt") || {}).textContent || "";
+      const ana = ((document.getElementById("analyzer") || {}).innerText || "").replace(/\n+/g, " ").trim();
+      g.fillStyle = "#16232c"; g.font = '700 20px "Microsoft YaHei","PingFang SC",sans-serif';
+      g.fillText(bt + " · " + wt, 64, 1082);
+      g.fillStyle = "#7b8b97"; g.font = '500 14px "Microsoft YaHei","PingFang SC",sans-serif';
+      g.fillText(ana.slice(0, 56), 64, 1110);
+      g.textAlign = "right"; g.fillStyle = "#9aabb6";
+      g.fillText("南通陈有志 制作 · ntcyz@126.com", W - 64, 1110);
+      g.textAlign = "left";
+
+      const d = new Date();
+      const pad2 = function (n) { return String(n).padStart(2, "0"); };
+      const stamp = String(d.getFullYear()).slice(2) + pad2(d.getMonth() + 1) + pad2(d.getDate());
+      const name = stamp + "01_五子棋_" + title + "_" + (state.history.length + 1) + "手.png";
+      cv.toBlob(function (blob) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+        toast("已保存截图：" + name, 2600);
+      }, "image/png");
+    } catch (e) {
+      toast("截图失败，可换用系统截图", 2600);
+    }
   }
 
   /* ---------------- 胜率条 / 必胜徽章 ---------------- */
@@ -2700,7 +2871,10 @@ function renderAnalysis(info) {
   els.modeSeg.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-mode]");
     if (!b || state.thinking) return;
-    state.mode = b.dataset.mode;
+    const targetMode = b.dataset.mode;
+    if (targetMode === "pve" && researchSnapshot) { endResearch(); return; }
+    if (researchSnapshot) researchSnapshot = null;
+    state.mode = targetMode;
     if (state.mode === "quiz") { loadQuiz(state.quizIndex || 0); return; }
     newGame(true);
   });
@@ -2737,6 +2911,13 @@ function renderAnalysis(info) {
   });
 
   els.winOverlay.addEventListener("click", hideWinBanner);
+
+  const researchBtnEl = $("researchBtn");
+  if (researchBtnEl) researchBtnEl.addEventListener("click", startResearch);
+  const backBtnEl = $("backBtn");
+  if (backBtnEl) backBtnEl.addEventListener("click", endResearch);
+  const shotBtnEl = $("shotBtn");
+  if (shotBtnEl) shotBtnEl.addEventListener("click", captureShot);
 
   els.undoBtn.addEventListener("click", undo);
   els.resignBtn.addEventListener("click", resign);
