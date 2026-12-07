@@ -2283,7 +2283,8 @@ function getAIWorker() {
     const blackWin = m[1] === "+";
     el.hidden = false;
     el.className = "mateBadge " + (blackWin ? "black" : "white");
-    el.textContent = (blackWin ? "黑方" : "白方") + "已必胜 · 约 " + m[2] + " 步杀（引擎已算清）";
+    el.textContent = (blackWin ? "黑方" : "白方") + "已必胜 · 约 " + m[2] + " 手（按引擎路线）";
+    el.title = "引擎已算出必胜路线；按推荐着法走才能在该手数内取胜。";
   }
 
   function initQuizUI() {
@@ -2500,19 +2501,27 @@ function renderAnalysis(info) {
   const side = show.side || anaColor;
   const wr = Math.max(0, Math.min(1, +show.winrate || 0.5));
   let blackRate = side === BLACK ? wr : 1 - wr;
-  const mateText = evalForBlack(show.eval, side);
-  const mateM = /^([+-])M\d+$/.exec(mateText || "");
-  if (mateM) blackRate = mateM[1] === "+" ? 1 : 0;
+  let evalText = evalForBlack(show.eval, side);
+  const mateM = /^([+-])M(\d+)$/.exec(evalText || "");
+  if (mateM) {
+    const far = Number(mateM[2]) > 10;
+    if (far) { evalText += "（远杀未采信）"; blackRate = mateM[1] === "+" ? 0.99 : 0.01; }
+    else blackRate = mateM[1] === "+" ? 1 : 0;
+  }
   box.classList.toggle("idle", !(show.depth > 0));
   document.getElementById("azBlack").style.flexBasis = (blackRate * 100).toFixed(1) + "%";
   document.getElementById("azWhite").style.flexBasis = ((1 - blackRate) * 100).toFixed(1) + "%";
   const nodes = show.totalnodes || show.nodes || 0;
-  document.getElementById("azStat").innerHTML = "深度 <b>" + (show.depth || "—") + "</b> · 评估·黑 <b>" + evalForBlack(show.eval, side) + "</b> · 胜率 <b>" + Math.round(blackRate * 100) + "%</b> · <b>" + (nodes >= 1e6 ? (nodes / 1e6).toFixed(1) + "M" : nodes >= 1e3 ? Math.round(nodes / 1e3) + "K" : nodes) + "</b> 节点";
+  document.getElementById("azStat").innerHTML = "深度 <b>" + (show.depth || "—") + "</b> · 评估·黑 <b>" + evalText + "</b> · 胜率 <b>" + Math.round(blackRate * 100) + "%</b> · <b>" + (nodes >= 1e6 ? (nodes / 1e6).toFixed(1) + "M" : nodes >= 1e3 ? Math.round(nodes / 1e3) + "K" : nodes) + "</b> 节点";
   let route = (show.bestline || []).slice(0, 5).map(function (p) { return String.fromCharCode(65 + p[0]) + (p[1] + 1); }).join(" ");
   if (route) anaRoute = route;
   document.getElementById("azPv").textContent = route || anaRoute || "—";
   updateBars(blackRate);
-  if (info.done && show.depth > 0) updateMate(show, side);
+  if (info.done && show.depth > 0) {
+    const mateN = /^[+-]M(\d+)$/.exec(evalForBlack(show.eval, side));
+    if (mateN && show.depth >= Number(mateN[1]) && Number(mateN[1]) <= 10) updateMate(show, side);
+    else hideMate();
+  }
   const best = (info.depth > 0 && info.bestline && info.bestline.length) ? info.bestline[0] : null;
   const next = best ? { x: best[0], y: best[1] } : null;
   const changed = (!next && window.engineBest) || (next && (!window.engineBest || next.x !== window.engineBest.x || next.y !== window.engineBest.y));
