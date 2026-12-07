@@ -1747,7 +1747,7 @@ function getAIWorker() {
     }
 
     // 扫描分析标记
-    if (scanMarks && scanMarks.length) {
+    if (state.mode !== "quiz" && scanMarks && scanMarks.length) {
       scanMarks.forEach(function (m) {
         const cx = px(m.x), cy = px(m.y);
         const s = geo.cell * 0.9;
@@ -2663,6 +2663,7 @@ function getAIWorker() {
   }
 
   function scanAnalysis() {
+    if (state.mode === "quiz") { toast("习题模式请使用题目提示；进入打谱可完整分析"); return; }
     if (!window.RAPFI || !RAPFI.ready) { toast("引擎还没就绪", 1800); return; }
     if (state.thinking || RAPFI.pending) { toast("引擎正在计算，稍等一下再扫描", 2000); return; }
     analysisRoute = null; scanMarks = null; draw();
@@ -2682,9 +2683,10 @@ function getAIWorker() {
       multipv: n,
       tag: state.version
     }).then(function () {
+      if (state.version !== version || state.mode === "quiz") return;
       stopCountdown();
       setTimeout(function () {
-        if (state.version !== version) return;
+        if (state.version !== version || state.mode === "quiz") return;
         const pvs = (RAPFI.info && RAPFI.info.pvs) || [];
         const marks = [];
         pvs.forEach(function (pv) {
@@ -2699,6 +2701,7 @@ function getAIWorker() {
         toast(marks.length ? ("扫描完成：" + marks.length + " 个点") : "扫描没有返回有效路线", 2600);
       }, 250);
     }, function () {
+      if (state.version !== version || state.mode === "quiz") return;
       stopCountdown();
       toast("扫描失败，可稍后再试", 2400);
     });
@@ -2721,6 +2724,12 @@ function getAIWorker() {
   function resetBars() { updateBars(0.5); if($("rateHint")) $("rateHint").textContent="等待引擎评估 · 胜率为引擎估计"; }
 
   function resetAnalyzer() {
+    // Analysis belongs to one position. Switching a puzzle or starting over
+    // must clear the canvas overlays as well as the sidebar statistics.
+    clearTimeout(analyzeTimer);
+    stopCountdown();
+    scanMarks = null;
+    window.engineBest = null;
     const st = $("azStat"), pv = $("azPv"), box = $("analyzer");
     if (st) st.innerHTML = "深度 — · 节点 —";
     if (pv) pv.textContent = "—";
