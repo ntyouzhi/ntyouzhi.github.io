@@ -196,7 +196,7 @@
 .analyzer .azPv{font:11px Consolas,monospace;color:#9fb8a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%}
 
   .sel{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);font:inherit;font-size:12.5px}
-  .quizGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+  .quizGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
   .quizGrid button{padding:8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;font:inherit;font-size:12px}
   .quizGrid button:hover{border-color:var(--accent)}
   .wideBtn{width:100%;padding:10px;border-radius:9px;border:1px solid #b98d3a;background:linear-gradient(135deg,#d9a441,#b97c25);color:#1a1408;font-weight:700;cursor:pointer;font:inherit;font-size:13px;margin:8px 0}
@@ -559,7 +559,7 @@
           <button data-mode="quiz">习题库</button>
           <button data-mode="free">打谱</button>
         </div>
-        <div class="field">
+        <div class="field" id="ruleField">
           <label>规则</label>
           <div class="seg" id="ruleSeg">
             <button data-rule="renju" class="on">禁手（连珠）</button>
@@ -592,12 +592,13 @@
 
       <div class="card hidden" id="quizBox">
         <h2>习题库</h2>
-        <div class="field"><label>题组</label><select id="quizGroup" class="sel"></select></div>
-        <div class="field"><label>题目</label><select id="quizPick" class="sel"></select></div>
+        <div class="field"><label>题组</label><select id="quizGroup" class="sel" autocomplete="off"></select></div>
+        <div class="field"><label>题目</label><select id="quizPick" class="sel" autocomplete="off"></select></div>
         <div class="quizGrid">
           <button id="quizPrev">上一题</button>
           <button id="quizNext">下一题</button>
           <button id="quizHint">提示一手</button>
+          <button id="quizReset">重新开始</button>
         </div>
         <div class="hint" id="quizInfo">—</div>
       </div>
@@ -608,7 +609,7 @@
         <button id="backBtn" class="wideBtn hidden">返回人机对战</button>
         <div class="hint" id="freeInfo">—</div>
       </div>
-      <div class="card">
+      <div class="card" id="scoreCard">
         <h2>比分</h2>
         <div class="score">
           <div class="side"><span class="chip b"></span>黑 <b id="scoreBlack">0</b></div>
@@ -617,7 +618,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="actionCard">
         <div class="row">
           <button class="btn" id="undoBtn">悔棋</button>
           <button class="btn" id="resignBtn">认输</button>
@@ -2093,6 +2094,11 @@ function getAIWorker() {
     const backBtn = $("backBtn"), researchBtn = $("researchBtn");
     if (backBtn) backBtn.classList.toggle("hidden", !researchSnapshot);
     if (researchBtn) researchBtn.classList.toggle("hidden", !!researchSnapshot);
+    const isQuiz = state.mode === "quiz";
+    const ruleField = $("ruleField"), scoreCard = $("scoreCard"), actionCard = $("actionCard");
+    if (ruleField) ruleField.classList.toggle("hidden", isQuiz);
+    if (scoreCard) scoreCard.classList.toggle("hidden", isQuiz);
+    if (actionCard) actionCard.classList.toggle("hidden", isQuiz);
     const quizBox = $("quizBox"), freeBox = $("freeBox");
     if (quizBox) quizBox.classList.toggle("hidden", state.mode !== "quiz");
     if (freeBox) freeBox.classList.toggle("hidden", state.mode !== "free");
@@ -2198,6 +2204,8 @@ function getAIWorker() {
       setTimeout(function () { analyzePosition(2500, false); }, 300);
     }
   }
+
+  function quizReset() { loadQuiz(state.quizIndex); }
 
   function quizNav(d) {
     const q = QUIZ_BANK[state.quizIndex];
@@ -2483,6 +2491,11 @@ function getAIWorker() {
   function initQuizUI() {
     if (!window.QUIZ_BANK) return;
     fillQuizPickers();
+    const gInit = $("quizGroup");
+    if (gInit && gInit.options.length) {
+      gInit.value = gInit.options[0].value;
+      fillQuizPickers(gInit.value);
+    }
     const g = $("quizGroup"), pk = $("quizPick");
     if (g) g.addEventListener("change", function () {
       const group = g.value;
@@ -2495,6 +2508,7 @@ function getAIWorker() {
       quizPrev: function () { quizNav(-1); },
       quizNext: function () { quizNav(1); },
       quizHint: quizHint,
+      quizReset: quizReset,
       quizAnswer: quizAnswer,
       freeAnalyze: function () { toast("引擎算最优中…", 1200); analyzePosition(2500, true); }
     };
