@@ -273,7 +273,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
       failAll(new Error('engine reset'));
     }
 
-    function startWorker(jsText, wasm, data, label) {
+    function startWorker(jsText, wasm, data, label, mode) {
       return new Promise(function (resolve, reject) {
         var blob = new Blob([jsText, '\n', GLUE], { type: 'text/javascript' });
         var url = URL.createObjectURL(blob);
@@ -295,7 +295,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
               clearTimeout(timer);
               client.worker = w;
               client.ready = true;
-              status('Rapfi 引擎就绪（' + label + '）', label);
+              status('Rapfi 引擎就绪（' + label + '）', mode || label);
               resolve(client);
             }
           } else if (d.t === 'out') {
@@ -324,7 +324,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
           if (!settled) { settled = true; clearTimeout(timer); reject(err); }
           else failAll(err);
         };
-        w.postMessage({ type: 'init', wasm: wasm, data: data }, [wasm]);
+        w.postMessage({ type: 'init', wasm: wasm, data: data }, [wasm, data]);
       });
     }
 
@@ -336,7 +336,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
         readWithProgress(FULL.wasm, function (p) { status('正在加载引擎核心 ' + Math.round(p * 100) + '%', 'loading'); }),
         readWithProgress(FULL.data, function (p) { status('正在加载 NNUE 权重 ' + Math.round(p * 100) + '%', 'loading'); })
       ]).then(function (parts) {
-        return startWorker(parts[0], parts[1], parts[2], 'NNUE');
+        return startWorker(parts[0], parts[1], parts[2], 'NNUE', 'nnue');
       }).then(function () {
         status('完整版引擎已就绪 · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's', 'nnue');
         return { mode: 'nnue' };
@@ -346,7 +346,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
           new TextDecoder().decode(b64ToBuffer(INLINE.js)),
           b64ToBuffer(INLINE.wasm),
           b64ToBuffer(INLINE.data),
-          '轻量'
+          '轻量', 'inline'
         ).then(function () {
           return { mode: 'inline', error: String(err && err.message || err) };
         });
