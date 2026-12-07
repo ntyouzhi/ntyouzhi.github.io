@@ -199,6 +199,8 @@
   .quizGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
   .quizGrid button{padding:8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;font:inherit;font-size:12px}
   .quizGrid button:hover{border-color:var(--accent)}
+  .engineRetry{font-size:10.5px;padding:2px 8px;border-radius:20px;border:1px solid #6b5a2a;background:transparent;color:#e0c07a;cursor:pointer;white-space:nowrap}
+  .engineRetry:hover{background:rgba(224,192,122,.12)}
   .freeTools{display:flex;gap:8px;margin:8px 0}
   .freeTools .toolBtn{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);cursor:pointer;font:inherit;font-size:13px}
   .freeTools .toolBtn.on{border-color:var(--accent);background:rgba(216,232,142,.14);color:#e8f0c0}
@@ -529,7 +531,7 @@
     <section>
       <div class="statusbar">
         <span class="chip none" id="turnChip"></span>
-        <span id="status">准备开始</span><span class="engineBadge" id="engineBadge">引擎加载中</span>
+        <span id="status">准备开始</span><span class="engineBadge" id="engineBadge">算法引擎加载中…</span><button class="engineRetry hidden" id="engineRetry" type="button">尝试加载超级引擎</button>
         <span class="live" id="addr"></span>
         <button class="iconBtn" id="shotBtn" title="截图保存（含当前局面）" aria-label="截图保存">📷</button>
         <button class="iconBtn" id="soundBtn" title="落子音效开关" aria-label="落子音效开关">🔊</button>
@@ -2807,10 +2809,19 @@ function renderAnalysis(info) {
     });
   }
   var RAPFI_BADGE = document.getElementById("engineBadge");
+  function engineLabel(mode) {
+    if (mode === "nnue") return "超级算法引擎已加载";
+    if (mode === "inline") return "轻量级算法引擎已加载";
+    if (mode === "local") return "内置算法引擎";
+    return "算法引擎加载中…";
+  }
+  var RETRY_BTN = $("engineRetry");
   window.RAPFI = RapfiKit.create({ onInfo: renderAnalysis, onStatus: function (text, mode) {
-    if (!RAPFI_BADGE) return;
-    RAPFI_BADGE.textContent = mode === "nnue" ? "Rapfi · NNUE" : (mode === "inline" ? "Rapfi · 轻量" : "引擎加载中");
-    RAPFI_BADGE.className = "engineBadge " + (mode || "");
+    if (RAPFI_BADGE) {
+      RAPFI_BADGE.textContent = engineLabel(mode);
+      RAPFI_BADGE.className = "engineBadge " + (mode || "");
+    }
+    if (RETRY_BTN) RETRY_BTN.classList.toggle("hidden", mode !== "inline");
   } });
   RAPFI.init().then(function (r) {
     if (r.mode === "inline" && typeof toast === "function") toast("完整版引擎不可用，已启用内置轻量引擎", 3200);
@@ -3009,6 +3020,23 @@ function renderAnalysis(info) {
   });
   const clearBoardEl = $("clearBoardBtn");
   if (clearBoardEl) clearBoardEl.addEventListener("click", clearBoard);
+
+  function retryEngine() {
+    if (!window.RAPFI || window.RAPFI.retrying) return;
+    window.RAPFI.retrying = true;
+    toast("正在尝试加载超级算法引擎…", 2200);
+    try { window.RAPFI.destroy(); } catch (e) { /* 忽略 */ }
+    window.RAPFI.init().then(function (r) {
+      window.RAPFI.retrying = false;
+      if (r && r.mode === "nnue") toast("超级算法引擎已加载", 2600);
+      else toast("当前环境无法加载超级引擎（需联网或从站点打开）", 3400);
+    }, function () {
+      window.RAPFI.retrying = false;
+      toast("加载失败，继续使用轻量级引擎", 3000);
+    });
+  }
+  var retryBtnEl = $("engineRetry");
+  if (retryBtnEl) retryBtnEl.addEventListener("click", retryEngine);
 
   const researchBtnEl = $("researchBtn");
   if (researchBtnEl) researchBtnEl.addEventListener("click", startResearch);

@@ -89,6 +89,8 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
 .engineState.nnue{background:#e6f6f2;color:#0b5f59}
 .engineState.inline{background:#fff7e8;color:#8a5a12}
 .engineState.local{background:#f3f4f6;color:#6b7280}
+.engineRetry{font-size:10px;padding:2px 8px;border-radius:20px;border:1px solid #b08a3a;background:transparent;color:#8a5a12;cursor:pointer;white-space:nowrap}
+.engineRetry:hover{background:rgba(176,138,58,.12)}
 .statusRight{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .analysis{background:linear-gradient(160deg,#102d25,#173c31);border:1px solid #24584a;border-radius:14px;padding:11px 13px 12px;color:#d7e7e0;box-shadow:0 14px 30px -24px rgba(0,0,0,.9);overflow:hidden}
 .analysis .anaHead{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#8fc3b2;letter-spacing:.4px}
@@ -135,7 +137,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
         <div class="status">
           <div class="statusTop">
             <div class="turn"><span class="stone b" id="turnStone"></span><span id="turnText">黑先</span></div>
-            <div class="statusRight"><span class="moveNo" id="moveNo">第 0 手</span><span class="engineState" id="engineState">引擎加载中</span></div>
+            <div class="statusRight"><span class="moveNo" id="moveNo">第 0 手</span><span class="engineState" id="engineState">算法引擎加载中…</span><button class="engineRetry hidden" id="engineRetry" type="button">尝试加载超级引擎</button></div>
           </div>
           <div class="msg" id="msg"></div>
         </div>
@@ -1987,11 +1989,35 @@ function renderAnalysis(info) {
   if (changed) { engineBest = next; drawBoard(); }
 }
 var RAPFI_BADGE = document.getElementById('engineState');
+function engineLabel(mode) {
+  if (mode === 'nnue') return '超级算法引擎已加载';
+  if (mode === 'inline') return '轻量级算法引擎已加载';
+  if (mode === 'local') return '内置算法引擎';
+  return '算法引擎加载中…';
+}
+var ENGINE_RETRY = document.getElementById('engineRetry');
 window.RAPFI = RapfiKit.create({ onInfo: renderAnalysis, onStatus: function (text, mode) {
-  if (!RAPFI_BADGE) return;
-  RAPFI_BADGE.textContent = mode === 'nnue' ? 'Rapfi · NNUE' : (mode === 'inline' ? 'Rapfi · 轻量' : '引擎加载中');
-  RAPFI_BADGE.className = 'engineState ' + (mode || '');
+  if (RAPFI_BADGE) {
+    RAPFI_BADGE.textContent = engineLabel(mode);
+    RAPFI_BADGE.className = 'engineState ' + (mode || '');
+  }
+  if (ENGINE_RETRY) ENGINE_RETRY.classList.toggle('hidden', mode !== 'inline');
 } });
+if (ENGINE_RETRY) ENGINE_RETRY.addEventListener('click', function () {
+  if (!window.RAPFI || window.RAPFI.retrying) return;
+  window.RAPFI.retrying = true;
+  setMsg('正在尝试加载超级算法引擎…', '');
+  try { window.RAPFI.destroy(); } catch (e) { /* 忽略 */ }
+  window.RAPFI.init().then(function (r) {
+    window.RAPFI.retrying = false;
+    if (r && r.mode === 'nnue') setMsg('超级算法引擎已加载', 'ok');
+    else setMsg('当前环境无法加载超级引擎（需联网或从站点打开）', 'hint');
+  }, function () {
+    window.RAPFI.retrying = false;
+    setMsg('加载失败，继续使用轻量级引擎', 'hint');
+  });
+});
+
 RAPFI.init().then(function (r) {
   if (r.mode === 'inline') setMsg('完整版引擎不可用，已启用内置轻量引擎', 'hint');
 }, function () {
