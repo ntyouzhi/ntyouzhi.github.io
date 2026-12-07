@@ -435,7 +435,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
         return Promise.reject(new Error('引擎正在思考'));
       }
       var timeMs = Math.max(100, +req.timeMs || 1000);
-      client.info = { depth: 0, seldepth: 0, nodes: 0, totalnodes: 0, time: 0, speed: 0, eval: '-', winrate: 0.5, bestline: [], pv: 0, done: false };
+      client.info = { depth: 0, seldepth: 0, nodes: 0, totalnodes: 0, time: 0, speed: 0, eval: '-', winrate: 0.5, bestline: [], pv: 0, done: false, tag: req.tag == null ? 0 : req.tag };
       emitInfo(true);
       return new Promise(function (resolve, reject) {
         var timer = setTimeout(function () {
