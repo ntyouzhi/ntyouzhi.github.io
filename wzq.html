@@ -2212,14 +2212,6 @@ function getAIWorker() {
   function quizHint() {
     const q = QUIZ_BANK[state.quizIndex];
     if (!q) return;
-    const k = state.history.length - state.quizBase;
-    const step = q.answer[k];
-    if (step) {
-      hintCell = { x: step.x, y: step.y };
-      draw();
-      toast("提示：" + String.fromCharCode(65 + step.x) + (step.y + 1));
-      return;
-    }
     if (!window.RAPFI || !RAPFI.ready) { toast("引擎还没就绪", 1800); return; }
     if (RAPFI.pending) { toast("引擎正在计算，稍等一下", 1800); return; }
     const side = state.turn;
