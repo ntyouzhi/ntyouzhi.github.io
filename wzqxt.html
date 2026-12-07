@@ -209,7 +209,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
     '    ENG.sendCommand("INFO SHOW_DETAIL 3");',
     '    ENG.sendCommand("START 15");',
     '    ENG.sendCommand(cmd);',
-    '    ENG.sendCommand("YXNBEST 1");',
+    '    ENG.sendCommand("YXNBEST " + (d.multipv || 1));',
     '  } catch (e) { self.postMessage({ t: "fail", d: String(e && e.stack || e) }); }',
     '}',
     'self.onmessage = function (e) {',
@@ -310,21 +310,33 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
       var val = sp < 0 ? '' : rest.slice(sp + 1);
       var info = client.info;
       if (!info) return false;
-      if (key === 'PV') info.pv = val === 'DONE' ? 0 : (+val || 0);
+      if (key === 'PV') {
+        if (val === 'DONE') { info.pv = 0; }
+        else {
+          info.pv = +val || 0;
+          if (!info.pvs[info.pv]) info.pvs[info.pv] = { eval: '-', winrate: 0.5, bestline: [], depth: 0 };
+        }
+      }
       else if (key === 'NUMPV') info.numpv = +val;
-      else if (key === 'DEPTH') info.depth = +val;
-      else if (key === 'SELDEPTH') info.seldepth = +val;
+      else if (key === 'DEPTH') { if (!info.pv) info.depth = +val; if (info.pvs[info.pv]) info.pvs[info.pv].depth = +val; }
+      else if (key === 'SELDEPTH') { if (!info.pv) info.seldepth = +val; }
       else if (key === 'NODES') info.nodes = +val;
       else if (key === 'TOTALNODES') info.totalnodes = +val;
       else if (key === 'TOTALTIME') info.time = +val;
       else if (key === 'SPEED') info.speed = +val;
-      else if (key === 'EVAL') info.eval = val;
-      else if (key === 'WINRATE') info.winrate = parseFloat(val) || 0.5;
+      else if (key === 'EVAL') { if (!info.pv) info.eval = val; if (info.pvs[info.pv]) info.pvs[info.pv].eval = val; }
+      else if (key === 'WINRATE') {
+        var wr = parseFloat(val) || 0.5;
+        if (!info.pv) info.winrate = wr;
+        if (info.pvs[info.pv]) info.pvs[info.pv].winrate = wr;
+      }
       else if (key === 'BESTLINE') {
-        info.bestline = (val.match(/\d+,\d+/g) || []).map(function (one) {
+        var line = (val.match(/\d+,\d+/g) || []).map(function (one) {
           var xy = one.split(',');
           return [+xy[0], +xy[1]];
         });
+        if (!info.pv) info.bestline = line;
+        if (info.pvs[info.pv]) info.pvs[info.pv].bestline = line;
       }
       else return false;
       emitInfo(false);
@@ -442,7 +454,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
         return Promise.reject(new Error('引擎正在思考'));
       }
       var timeMs = Math.max(100, +req.timeMs || 1000);
-      client.info = { depth: 0, seldepth: 0, nodes: 0, totalnodes: 0, time: 0, speed: 0, eval: '-', winrate: 0.5, bestline: [], pv: 0, done: false, tag: req.tag == null ? 0 : req.tag };
+      client.info = { depth: 0, seldepth: 0, nodes: 0, totalnodes: 0, time: 0, speed: 0, eval: '-', winrate: 0.5, bestline: [], pvs: [], pv: 0, done: false, tag: req.tag == null ? 0 : req.tag };
       emitInfo(true);
       return new Promise(function (resolve, reject) {
         var timer = setTimeout(function () {
@@ -456,6 +468,7 @@ button:disabled{opacity:.42;cursor:not-allowed;transform:none;box-shadow:none}
           type: 'go',
           cells: req.cells,
           history: req.history || [],
+          multipv: req.multipv || 1,
           rule: req.rule == null ? 2 : req.rule,
           strength: req.strength == null ? 100 : req.strength,
           timeMs: timeMs,
