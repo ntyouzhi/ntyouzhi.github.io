@@ -2153,9 +2153,7 @@ function getAIWorker() {
     const el = $("quizInfo");
     if (!q || !el) return;
     const done = quizSolved.has(q.id) ? "✓ 已解开 · " : "";
-    el.innerHTML = done + q.group + " · " + q.title + "　题面 " + q.setup.length + " 子" +
-      (q.answer.length ? "　原书答案 " + q.answer.length + " 手" : "　无原书答案") +
-      (q.note ? "<br>" + q.note : "");
+    el.innerHTML = done + q.group + " · " + q.title + "　题面 " + q.setup.length + " 子";
   }
 
   function loadQuiz(index) {
@@ -2219,7 +2217,7 @@ function getAIWorker() {
     if (!step) { toast("没有更多原书答案了", 2200); return; }
     hintCell = { x: step.x, y: step.y };
     draw();
-    toast("原书第 " + (k + 1) + " 手：" + String.fromCharCode(65 + step.x) + (step.y + 1));
+    toast("提示：" + String.fromCharCode(65 + step.x) + (step.y + 1));
   }
 
   function quizAnswer() {
@@ -2693,14 +2691,14 @@ function renderAnalysis(info) {
   document.getElementById("azStat").innerHTML = "深度 <b>" + (show.depth || "—") + "</b> · 评估·黑 <b>" + evalText + "</b> · 胜率 <b>" + Math.round(blackRate * 100) + "%</b> · <b>" + (nodes >= 1e6 ? (nodes / 1e6).toFixed(1) + "M" : nodes >= 1e3 ? Math.round(nodes / 1e3) + "K" : nodes) + "</b> 节点";
   let route = (show.bestline || []).slice(0, 5).map(function (p) { return String.fromCharCode(65 + p[0]) + (p[1] + 1); }).join(" ");
   if (route) anaRoute = route;
-  document.getElementById("azPv").textContent = route || anaRoute || "—";
+  document.getElementById("azPv").textContent = state.mode === "quiz" ? "—" : (route || anaRoute || "—");
   updateBars(blackRate);
   if (info.done && show.depth > 0) {
     const mateN = /^[+-]M(\d+)$/.exec(evalForBlack(show.eval, side));
     if (mateN && show.depth >= Number(mateN[1]) && Number(mateN[1]) <= 10) updateMate(show, side);
     else hideMate();
   }
-  const best = (info.depth > 0 && info.bestline && info.bestline.length) ? info.bestline[0] : null;
+  const best = (state.mode !== "quiz" && info.depth > 0 && info.bestline && info.bestline.length) ? info.bestline[0] : null;
   const next = best ? { x: best[0], y: best[1] } : null;
   const changed = (!next && window.engineBest) || (next && (!window.engineBest || next.x !== window.engineBest.x || next.y !== window.engineBest.y));
   if (changed) { window.engineBest = next; draw(); }
