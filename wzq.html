@@ -2214,10 +2214,40 @@ function getAIWorker() {
     if (!q) return;
     const k = state.history.length - state.quizBase;
     const step = q.answer[k];
-    if (!step) { toast("没有更多原书答案了", 2200); return; }
-    hintCell = { x: step.x, y: step.y };
-    draw();
-    toast("提示：" + String.fromCharCode(65 + step.x) + (step.y + 1));
+    if (step) {
+      hintCell = { x: step.x, y: step.y };
+      draw();
+      toast("提示：" + String.fromCharCode(65 + step.x) + (step.y + 1));
+      return;
+    }
+    if (!window.RAPFI || !RAPFI.ready) { toast("引擎还没就绪", 1800); return; }
+    if (RAPFI.pending) { toast("引擎正在计算，稍等一下", 1800); return; }
+    const side = state.turn;
+    anaColor = side;
+    state.thinking = true;
+    syncUI();
+    toast("引擎计算提示中…", 1200);
+    RAPFI.think({
+      cells: state.board,
+      history: state.history.map(function (h) { return { x: h.i % N, y: Math.floor(h.i / N), c: h.color }; }),
+      side: side,
+      rule: state.rule === "renju" ? 2 : 0,
+      timeMs: 1800,
+      depth: 20,
+      strength: 100,
+      tag: state.version
+    }).then(function (mv) {
+      state.thinking = false;
+      syncUI();
+      if (!mv || !inb(mv.x, mv.y)) { toast("引擎没给出可用着法", 2000); return; }
+      hintCell = { x: mv.x, y: mv.y };
+      draw();
+      toast("提示：" + String.fromCharCode(65 + mv.x) + (mv.y + 1));
+    }, function () {
+      state.thinking = false;
+      syncUI();
+      toast("引擎没算出来，可稍后再试", 2200);
+    });
   }
 
   function quizAnswer() {
