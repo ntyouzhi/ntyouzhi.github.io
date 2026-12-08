@@ -1847,7 +1847,7 @@ function getAIWorker() {
     renderRouteStudy();
   }
   function selectStudyRoute(key,preview) {
-    if(interactiveJob?.kind==='step')return;
+    if(state.thinking||interactiveJob?.kind==='step')return;
     const line=routeLines.find(r=>r.key===key); if(!line)return;
     routeSelectedKey=key;routeOffset=0;
     routePreview=preview?{line:{...line,line:line.line.map(p=>p.slice())},step:Math.min(5,line.line.length)}:null;
@@ -1860,17 +1860,17 @@ function getAIWorker() {
     const lines=preview?[r]:routeLines;
     $('routeSelect').innerHTML=lines.map((p,k)=>'<option value="'+p.key+'">'+(preview?'预览':(k+1)+'.')+' '+coordinate(p.line[0])+' · '+p.score+' · d'+p.depth+'</option>').join('')||'<option value="">暂无候选路线</option>';
     if(r)$('routeSelect').value=r.key;
-    $('routeSelect').disabled=preview||!r||interactiveJob?.kind==='step';
+    $('routeSelect').disabled=preview||!r||state.thinking||interactiveJob?.kind==='step';
     $('routePreviewBtn').textContent=preview?'退出预览':'预览变化';
-    $('routePreviewBtn').disabled=!r||interactiveJob?.kind==='step';
+    $('routePreviewBtn').disabled=!r||state.thinking||interactiveJob?.kind==='step';
     $('routePreviewBtn').setAttribute('aria-pressed',String(preview));
     const step=preview?routePreview.step:0;
     if(preview)routeOffset=Math.floor(Math.max(0,step-1)/3)*3;
     const max=r?Math.max(0,Math.floor((r.line.length-1)/3)*3):0;
     routeOffset=Math.max(0,Math.min(routeOffset,max));
-    $('routeMoves').innerHTML=r?r.line.slice(routeOffset,routeOffset+3).map((p,k)=>'<button data-route-step="'+(routeOffset+k+1)+'" class="'+(step===routeOffset+k+1?'on':'')+'" aria-label="预览到第 '+(routeOffset+k+1)+' 手 '+coordinate(p)+'"><small>'+(routeOffset+k+1)+'</small>'+coordinate(p)+'</button>').join(''):'<span>计算后可点选候选点</span>';
-    $('routePagePrev').disabled=!r||(preview?step===0:routeOffset===0);
-    $('routePageNext').disabled=!r||(preview?step===r.line.length:routeOffset===max);
+    $('routeMoves').innerHTML=r?r.line.slice(routeOffset,routeOffset+3).map((p,k)=>'<button '+(state.thinking||interactiveJob?.kind==='step'?'disabled ':'')+'data-route-step="'+(routeOffset+k+1)+'" class="'+(step===routeOffset+k+1?'on':'')+'" aria-label="预览到第 '+(routeOffset+k+1)+' 手 '+coordinate(p)+'"><small>'+(routeOffset+k+1)+'</small>'+coordinate(p)+'</button>').join(''):'<span>计算后可点选候选点</span>';
+    $('routePagePrev').disabled=state.thinking||!r||(preview?step===0:routeOffset===0);
+    $('routePageNext').disabled=state.thinking||!r||(preview?step===r.line.length:routeOffset===max);
     $('routeProgress').textContent=r?(preview?'预览 '+step+' / '+r.line.length+' 手':(routeOffset+1)+'–'+Math.min(routeOffset+3,r.line.length)+' / '+r.line.length+' 手'):'路线 · —';
     $('previewSteps').classList.toggle('hidden',!preview);
     $('previewRange').max=r?r.line.length:0; $('previewRange').value=step;
@@ -1882,7 +1882,7 @@ function getAIWorker() {
     $('previewApply').disabled=state.over||state.thinking||(state.mode==='pve'?!manualTurn():state.mode==='quiz'&&state.turn!==state.humanColor);
   }
   function setPreviewStep(step) {
-    if(interactiveJob?.kind==='step')return;
+    if(state.thinking||interactiveJob?.kind==='step')return;
     const r=selectedRoute();if(!r)return;
     if(!routePreview)routePreview={line:{...r,line:r.line.map(p=>p.slice())},step:0};
     routePreview.step=Math.max(0,Math.min(r.line.length,Number(step)||0));
