@@ -3734,14 +3734,15 @@ function renderAnalysis(info) {
   };
   function rapfiThink(color, level) {
     anaColor = color;
+    const ponder=state.mode==='pve'&&!state.aiPaused&&(state.aiMask===1||state.aiMask===2)&&document.visibilityState!=='hidden';
     return window.RAPFI.think({
-      ponder:state.mode==='pve'&&!state.aiPaused&&(state.aiMask===1||state.aiMask===2)&&document.visibilityState!=='hidden',
+      ponder:ponder,
       cells: state.board,
       side: color,
       rule: state.rule === "renju" ? 2 : 0,
       timeMs: level.timeMs,
       strength: level.strength,
-      depth: level.depth,
+      depth: ponder&&state.ponderEnabled&&window.RAPFI.multi ? state.maxDepth : level.depth,
       tag: state.version,
       history: state.history.map(function (h) { return { x: h.i % N, y: Math.floor(h.i / N), c: h.color }; })
     });
