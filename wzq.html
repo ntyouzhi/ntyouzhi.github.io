@@ -636,6 +636,11 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
 @media(max-width:580px){.analysisActions .btn{padding:5px 3px;font-size:10px}.analysisActions{gap:4px}.analyzer{padding:5px;margin-top:5px;gap:3px}.analyzer .azStat{font-size:9px;line-height:1.45}.routeStudy{margin-top:4px;padding-top:4px}.routeHeading{margin-bottom:3px}}
 @media(max-width:580px) and (max-height:700px){.analysisCard{padding:6px}.analysisCard .cardHead h2{font-size:11px}.analysisCard .cardHead{margin-bottom:3px}.winLabels b{font-size:18px}.analysisActions .btn{padding:4px 3px}.analysisActions{margin-top:5px;gap:3px}.analyzer .azLabel,.analyzer .azTime{font-size:9px}.analyzer .azStat{font-size:9px}.routeChoice select{font-size:9px}.routeLine #routeMoves button{font-size:9px}}
 #previewSteps{display:flex;align-items:center;gap:5px;margin-top:3px}#previewSteps input{flex:1;min-width:0;margin:0}#previewSteps button{padding:2px 5px;font-size:10px;white-space:nowrap}
+</style><style id="position-transform-layout">
+.positionTools{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:flex-end;padding:12px;padding-right:max(12px,calc((100vw - 1400px)/2 + 18px));background:#193a3022}.transformDialog{width:min(340px,100%);padding:16px;background:#fff;border:1px solid #e2eae5;border-radius:15px;box-shadow:0 20px 70px #183e3033;color:#334b40}.transformHead{display:flex;align-items:center;justify-content:space-between;gap:8px}.transformHead h2{font-size:17px;margin:0}.transformHead button{border:0;background:#eff4f1;border-radius:7px;width:27px;height:27px;color:#557668;font-size:19px;cursor:pointer}.transformDialog p{font-size:11px;line-height:1.5;margin:8px 0;color:#74877c}.transformStatus{display:flex;justify-content:space-between;gap:6px;font-size:10px;margin:8px 0;color:#678574}.transformStatus span:last-child{white-space:nowrap}.transformGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.transformDialog .transformGrid button{border:1px solid #d9e7de;background:#f4f8f5;color:#37644f;border-radius:8px;padding:5px 3px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;min-height:47px;font-size:11px;cursor:pointer}.transformGrid b{font-size:20px;line-height:21px;font-weight:500}.transformGrid button:hover:not(:disabled){background:#e2eee5;border-color:#7ead8f}.transformDialog button:disabled{opacity:.36;cursor:default}.transformDialog .transformHint{font-size:10px;min-height:15px;margin:7px 0}.transformExtras,.transformFooter{display:flex;align-items:center;gap:7px}.transformExtras button,.transformFooter button{flex:1;border:1px solid #dce7df;border-radius:7px;padding:6px;font:11px system-ui;background:#f6f9f7;color:#557363;cursor:pointer}.transformExtras button.on{background:#e0eee3;border-color:#80ab8d;color:#276341}.transformFooter{margin-top:8px}.transformFooter #positionToolsDone{background:#377c61;border-color:#377c61;color:#fff}.studyHead #positionToolsBtn{margin-left:2px;white-space:nowrap;font-size:11px;padding:2px}#positionToolsBtn:focus-visible{outline:2px solid #73a98a}
+@media(max-width:580px){.positionTools{align-items:flex-end;justify-content:center;padding:10px;background:#193a3033}.studyHead #positionToolsBtn{font-size:9px;padding:1px;margin-left:1px}.transformDialog{width:min(320px,100%);padding:14px}.transformHead h2{font-size:16px}}
+@media(max-height:500px),(max-width:580px) and (max-height:700px){.transformDialog{padding:10px 14px;border-radius:11px;width:min(340px,100%)}.transformHead h2{font-size:15px}.transformHead button{height:23px;width:23px;font-size:17px}.transformDialog p{margin:5px 0;font-size:10px}.transformStatus{margin:5px 0}.transformGrid{gap:4px}.transformDialog .transformGrid button{min-height:38px;font-size:10px;padding:3px}.transformGrid b{font-size:17px;line-height:18px}.transformDialog .transformHint{margin:5px 0}.transformExtras button,.transformFooter button{padding:4px}.transformFooter{margin-top:5px}}
+@media(max-width:580px){.app,main,aside,.boardSection,.card{min-width:0}main{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:repeat(2,minmax(0,1fr))}.recordCard .cardHead{flex-wrap:wrap;row-gap:2px}.recordCard .recordPager{margin-left:auto}}
 </style></head>
 <body>
 <div class="app">
@@ -671,7 +676,7 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
         <div class="hint" id="quizInfo">—</div>
       </div>
       <div class="card hidden" id="freeBox">
-<div class="studyHead"><h2>打谱回放</h2><span id="replayPosition">0 / 0 手</span><button class="textBtn" id="numberBtn" title="显示 / 隐藏手数序号">编号</button><button class="textBtn" id="clearBoardBtn">清空</button></div>
+<div class="studyHead"><h2>回放</h2><span id="replayPosition">0 / 0 手</span><button class="textBtn" id="positionToolsBtn" aria-haspopup="dialog" aria-controls="positionTools">局面工具</button></div>
 <div class="replayNav"><button id="replayFirst" aria-label="回到开头">⏮</button><button id="replayPrev" aria-label="上一步">‹</button><input type="range" id="replayRange" min="0" max="0" value="0" step="1" aria-label="棋谱回放进度"><button id="replayNext" aria-label="下一步">›</button><button id="replayLast" aria-label="跳到最后">⏭</button></div>
 <div class="studyFoot"><span id="replayHint">自由落子 · 可点棋谱回看</span><button id="backBtn" class="textBtn hidden">返回对局</button></div><button id="freeAnalyze" class="hidden">引擎算最优解</button><span id="freeInfo" class="hidden"></span></div>
 <div class="card recordCard"><div class="cardHead"><h2>棋谱</h2><span id="moveCount" class="meta">0 手</span><div class="recordPager"><button id="recordPrev" aria-label="上一页棋谱">上页</button><span id="recordPage"></span><button id="recordNext" aria-label="下一页棋谱">下页</button></div></div><div id="moveList" class="moveList" aria-label="落子记录"></div><div class="positionHead"><label for="posCode">局面代码</label><button class="textBtn" id="codeGen" title="复制含棋子颜色和行棋方的完整代码">完整局面</button></div><textarea id="posCode" rows="3" class="codeBox" spellcheck="false" aria-label="局面代码" placeholder="H8I7H7…"></textarea><div class="codeBtns"><button id="codeCopy">复制局面</button><button id="codeLoad">载入局面</button><button id="copyRecord">复制棋谱</button></div><div class="hint">连续坐标按黑白交替载入；任意摆子请复制「完整局面」。</div></div>      <div class="card" id="scoreCard">
@@ -690,6 +695,26 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
   </footer>
 </div>
 <div class="toast" id="toast"></div>
+<div id="positionTools" class="positionTools hidden" role="dialog" aria-modal="true" aria-labelledby="positionToolsTitle" aria-describedby="transformScope">
+<div class="transformDialog">
+<div class="transformHead"><h2 id="positionToolsTitle">局面工具</h2><button id="positionToolsClose" aria-label="关闭局面工具">×</button></div>
+<p id="transformScope">保留手数与执子；作用于整份棋谱，含回放后续。</p>
+<div class="transformStatus"><span id="transformState">空棋盘</span><span>平移每次一格</span></div>
+<div class="transformGrid" aria-label="旋转、镜像和平移">
+<button id="xfRotate" data-transform="rotate"><b>↻</b><span>旋转 90°</span></button>
+<button id="xfMirrorX" data-transform="mirrorX"><b>↔</b><span>左右镜像</span></button>
+<button id="xfMirrorY" data-transform="mirrorY"><b>↕</b><span>上下镜像</span></button>
+<button id="xfMain" data-transform="main"><b>⤡</b><span>主对角镜像</span></button>
+<button id="xfUp" data-transform="up"><b>↑</b><span>上移</span></button>
+<button id="xfAnti" data-transform="anti"><b>⤢</b><span>副对角镜像</span></button>
+<button id="xfLeft" data-transform="left"><b>←</b><span>左移</span></button>
+<button id="xfDown" data-transform="down"><b>↓</b><span>下移</span></button>
+<button id="xfRight" data-transform="right"><b>→</b><span>右移</span></button>
+</div>
+<p class="transformHint" id="transformHint" role="status">变换后清除旧分析；到边界时禁用对应方向。</p>
+<div class="transformExtras"><button id="numberBtn" aria-pressed="false">手数编号</button><button id="clearBoardBtn">清空棋盘</button></div>
+<div class="transformFooter"><button id="transformUndo" disabled>撤销变换</button><button id="positionToolsDone">完成</button></div>
+</div></div>
 
 <script id="engine-src" type="text/plain">
 /*!
@@ -1530,7 +1555,86 @@ function getAIWorker() {
   let replayRecord = null, replayEndTurn = BLACK;
   let routeLines = [], routeSelectedKey = '', routePreview = null, routeOffset = 0;
   const coordinate = p => String.fromCharCode(65 + p[0]) + (p[1] + 1);
-  function resetReplay() { replayRecord = null; }
+  let transformUndoStack = [];
+  const positionTransforms = {
+    rotate: {id:'xfRotate',label:'顺时针旋转 90°',map:(x,y)=>[N-1-y,x]},
+    mirrorX: {id:'xfMirrorX',label:'左右镜像',map:(x,y)=>[N-1-x,y]},
+    mirrorY: {id:'xfMirrorY',label:'上下镜像',map:(x,y)=>[x,N-1-y]},
+    main: {id:'xfMain',label:'主对角镜像',map:(x,y)=>[y,x]},
+    anti: {id:'xfAnti',label:'副对角镜像',map:(x,y)=>[N-1-y,N-1-x]},
+    up: {id:'xfUp',label:'上移一格',map:(x,y)=>[x,y-1]},
+    down: {id:'xfDown',label:'下移一格',map:(x,y)=>[x,y+1]},
+    left: {id:'xfLeft',label:'左移一格',map:(x,y)=>[x-1,y]},
+    right: {id:'xfRight',label:'右移一格',map:(x,y)=>[x+1,y]}
+  };
+  function resetReplay() {
+    replayRecord = null; transformUndoStack=[]; closePositionTools(false);
+  }
+  function mapPositionRecord(kind,record) {
+    const transform=positionTransforms[kind];if(!transform)return null;
+    const mapped=[];
+    for(const h of record){
+      const [x,y]=transform.map(h.i%N,Math.floor(h.i/N));
+      if(!inb(x,y))return null;
+      mapped.push({...h,i:idx(x,y)});
+    }
+    return mapped;
+  }
+  function syncPositionTools() {
+    if(!$('positionTools'))return;
+    const record=studyRecord(),locked=state.mode!=='free'||state.thinking;
+    Object.keys(positionTransforms).forEach(kind=>{
+      const t=positionTransforms[kind],b=$(t.id),boundary=record.length&&!mapPositionRecord(kind,record);
+      if(!b)return;
+      b.disabled=locked||!record.length||!!boundary;
+      b.title=boundary?'整份棋谱已到边界，不能继续'+t.label:t.label;
+    });
+    $('transformState').textContent=record.length?'当前 '+state.history.length+' / 共 '+record.length+' 手':'空棋盘 · 请先摆子或载入棋谱';
+    $('transformUndo').disabled=locked||!transformUndoStack.length;
+    $('numberBtn').setAttribute('aria-pressed',String(!!state.showNumbers));
+    $('numberBtn').classList.toggle('on',!!state.showNumbers);
+    $('clearBoardBtn').disabled=locked||!record.length;
+  }
+  function openPositionTools() {
+    if(state.mode!=='free'||state.thinking)return;
+    syncPositionTools();
+    $('transformHint').textContent='变换后清除旧分析；到边界时禁用对应方向。';
+    $('positionTools').classList.remove('hidden');
+    $('positionToolsClose').focus();
+  }
+  function closePositionTools(restoreFocus) {
+    if(!$('positionTools'))return;
+    $('positionTools').classList.add('hidden');
+    if(restoreFocus)$('positionToolsBtn')?.focus();
+  }
+  function commitPositionTransform(record) {
+    const cursor=state.history.length;
+    aiSeq++;state.version++;resetAnalyzer();
+    if(replayRecord)replayRecord=record.map(h=>({...h}));
+    state.history=record.slice(0,cursor).map(h=>({...h}));
+    state.board=new Uint8Array(N*N);state.history.forEach(h=>{state.board[h.i]=h.color;});
+    state.over=false;state.winner=EMPTY;state.winLine=null;state.reason='';hover=null;codeDirty=false;
+    hideWinBanner();syncUI();updateCodeBox(true);
+    recordPage=Math.floor(Math.max(0,cursor-1)/(document.documentElement.clientWidth<=580?2:4));renderMoveList();
+    syncPositionTools();
+  }
+  function transformPosition(kind) {
+    if(state.mode!=='free'||state.thinking||!positionTransforms[kind])return false;
+    const record=studyRecord();
+    if(!record.length){$('transformHint').textContent='请先摆子或载入棋谱。';return false;}
+    const mapped=mapPositionRecord(kind,record);
+    if(!mapped){$('transformHint').textContent='完整棋谱已到边界，无法'+positionTransforms[kind].label+'。';return false;}
+    transformUndoStack.push(record.map(h=>({...h})));
+    if(transformUndoStack.length>32)transformUndoStack.shift();
+    commitPositionTransform(mapped);
+    $('transformHint').textContent='已'+positionTransforms[kind].label+' · 旧分析已清除';
+    return true;
+  }
+  function undoPositionTransform() {
+    if(state.mode!=='free'||state.thinking||!transformUndoStack.length)return;
+    commitPositionTransform(transformUndoStack.pop());
+    $('transformHint').textContent='已撤销上次变换 · 旧分析已清除';
+  }
   function studyRecord() { return state.mode === 'free' && replayRecord ? replayRecord : state.history; }
   function jumpReplay(cursor) {
     if (state.mode !== 'free' || state.thinking) return;
@@ -1555,6 +1659,7 @@ function getAIWorker() {
     ['replayFirst','replayPrev'].forEach(id=>{$(id).disabled=state.thinking||n===0;});
     ['replayNext','replayLast'].forEach(id=>{$(id).disabled=state.thinking||n===total;});
     $('replayHint').textContent=n<total?'回放中 · 落子将改写后续':'自由落子 · 可点棋谱回看';
+    syncPositionTools();
   }
   function clearRouteStudy() {
     routeLines=[]; routeSelectedKey=''; routePreview=null; routeOffset=0;
@@ -3554,6 +3659,7 @@ function renderAnalysis(info) {
   if (numberBtnEl) numberBtnEl.addEventListener("click", function () {
     state.showNumbers = !state.showNumbers;
     numberBtnEl.classList.toggle("on", state.showNumbers);
+    numberBtnEl.setAttribute("aria-pressed", String(state.showNumbers));
     draw();
   });
   const clearBoardEl = $("clearBoardBtn");
@@ -3669,11 +3775,25 @@ function renderAnalysis(info) {
   $('routePageNext').addEventListener('click',()=>{if(routePreview)setPreviewStep(routePreview.step+1);else{routeOffset+=3;renderRouteStudy();}});
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&routePreview){routePreview=null;renderRouteStudy();draw();return;}
-    if(e.target.closest('input,textarea,select,[contenteditable="true"]')||!$('settingsModal').classList.contains('hidden'))return;
+    if(e.target.closest('input,textarea,select,[contenteditable="true"]')||!$('settingsModal').classList.contains('hidden')||!$('positionTools').classList.contains('hidden'))return;
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
       if(routePreview){e.preventDefault();setPreviewStep(routePreview.step+(e.key==='ArrowRight'?1:-1));}
       else if(state.mode==='free'){e.preventDefault();jumpReplay(state.history.length+(e.key==='ArrowRight'?1:-1));}
     }
+  });
+  $('positionToolsBtn').addEventListener('click',openPositionTools);
+  $('positionToolsClose').addEventListener('click',()=>closePositionTools(true));
+  $('positionToolsDone').addEventListener('click',()=>closePositionTools(true));
+  $('positionTools').addEventListener('click',e=>{if(e.target===$('positionTools'))closePositionTools(true);});
+  $('positionTools').addEventListener('click',e=>{const b=e.target.closest('[data-transform]');if(b)transformPosition(b.dataset.transform);});
+  $('transformUndo').addEventListener('click',undoPositionTransform);
+  $('positionTools').addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePositionTools(true);return;}
+    if(e.key!=='Tab')return;
+    const focusable=Array.from($('positionTools').querySelectorAll('button')).filter(b=>!b.disabled&&b.getClientRects().length);
+    const first=focusable[0],last=focusable[focusable.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
   });
   /* ---------------- 启动 ---------------- */
   try { if (localStorage.getItem(SOUND_KEY) === "0") state.sound = false; } catch (e) { /* 忽略 */ }
