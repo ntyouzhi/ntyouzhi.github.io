@@ -319,24 +319,23 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
     return u.buffer;
   }
 
-  function readWithProgress(url, onProgress) {
-    return fetch(url, { cache: 'default' }).then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      var total = +res.headers.get('content-length') || 0;
-      if (!res.body || !res.body.getReader || !total) return res.arrayBuffer();
-      var reader = res.body.getReader(), got = 0, chunks = [];
-      return (function pump() {
-        return reader.read().then(function (r) {
-          if (r.done) {
-            var out = new Uint8Array(got), off = 0;
-            chunks.forEach(function (c) { out.set(c, off); off += c.length; });
-            return out.buffer;
-          }
-          chunks.push(r.value); got += r.value.length;
-          if (onProgress) onProgress(got / total);
-          return pump();
-        });
-      })();
+  // Fetch streams contain decoded bytes. A gzip Content-Length measures a
+  // different quantity, so use the known decoded sizes for these versioned assets.
+  function readWithProgress(url, onProgress, config) {
+    config=config||{};
+    return fetch(url, {cache:'default',signal:config.signal}).then(function(res){
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      var encoded=res.headers.get('content-encoding');
+      var total=config.expectedBytes||(!encoded?Number(res.headers.get('content-length')):0)||0;
+      function report(loaded,done){if(onProgress)onProgress({loaded:loaded,total:done?loaded:total?Math.max(total,loaded):0,done:!!done,connected:true});}
+      report(0,false);
+      if(!res.body||!res.body.getReader)return res.arrayBuffer().then(function(buffer){report(buffer.byteLength,true);return buffer;});
+      var reader=res.body.getReader(),got=0,chunks=[];
+      function pump(){return reader.read().then(function(r){
+        if(r.done){var out=new Uint8Array(got),offset=0;chunks.forEach(function(c){out.set(c,offset);offset+=c.byteLength;});report(got,true);return out.buffer;}
+        chunks.push(r.value);got+=r.value.byteLength;report(got,false);return pump();
+      });}
+      return pump();
     });
   }
 
@@ -354,10 +353,29 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
 
     function status(text, mode) {
       if (mode) client.mode = mode;
-      try { client.onStatus(text, client.mode); } catch (e) {}
+      try { client.onStatus(text, client.mode, client.loadInfo); } catch (e) {}
     }
 
     var infoTimer = null, cachedEngine = null, workerSerial = 0;
+    var loadSerial=0,loadController=null,loadWatch=null,cancelWorkerInit=null;
+    function abortedLoad(){var e=new Error('已取消旧的引擎加载');e.name='AbortError';return e;}
+    function cancelLoad(){
+      loadSerial++;
+      if(loadController){loadController.abort();loadController=null;}
+      if(loadWatch){clearInterval(loadWatch);loadWatch=null;}
+      client.loading=null;
+    }
+    function publishLoad(text,mode){
+      var info=client.loadInfo;
+      if(info){
+        info.elapsedMs=Date.now()-info.startedAt;
+        info.loaded=info.resources.reduce(function(n,r){return n+r.loaded;},0);
+        info.total=info.resources.reduce(function(n,r){return n+r.total;},0);
+        var complete=info.resources.every(function(r){return r.done;});
+        info.percent=complete?100:Math.min(99,Math.floor(info.loaded/Math.max(1,info.total)*100));
+      }
+      status(text,mode);
+    }
 
     function emitInfo(force) {
       if (force) {
@@ -423,6 +441,8 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
     }
 
     function destroy() {
+      cancelLoad();
+      if(cancelWorkerInit)cancelWorkerInit();
       workerSerial++;
       if (infoTimer) { clearTimeout(infoTimer); infoTimer=null; }
       if (client.worker) {
@@ -441,14 +461,18 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
         var blob = new Blob([jsText, '\n', GLUE], { type: 'text/javascript' });
         var url = URL.createObjectURL(blob);
         var w;
-        try { w = new Worker(url); } catch (e) { reject(e); return; }
+        try { w = new Worker(url); } catch (e) { URL.revokeObjectURL(url); reject(e); return; }
         var settled = false;
-        var timer = setTimeout(function () {
-          if (settled) return;
-          settled = true;
-          try { w.terminate(); } catch (e) {}
-          reject(new Error('engine init timeout'));
-        }, 45000);
+        function rejectInit(err){
+          if(settled)return;
+          settled=true;clearTimeout(timer);URL.revokeObjectURL(url);
+          try{w.terminate();}catch(e){}
+          if(cancelWorkerInit===cancelInit)cancelWorkerInit=null;
+          reject(err);
+        }
+        function cancelInit(){rejectInit(abortedLoad());}
+        cancelWorkerInit=cancelInit;
+        var timer=setTimeout(function(){rejectInit(new Error('engine init timeout'));},45000);
 
         w.onmessage = function (e) {
           if (serial !== workerSerial) return;
@@ -456,10 +480,12 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
           if (d.t === 'ready') {
             if (!settled) {
               settled = true;
+              if(cancelWorkerInit===cancelInit)cancelWorkerInit=null;
               clearTimeout(timer);
               URL.revokeObjectURL(url);
               client.worker = w;
               client.ready = true;
+              if(client.loadInfo&&client.loadInfo.phase==='recovering')client.loadInfo.phase=mode==='nnue'?'ready':'inline';
               status('Rapfi 引擎就绪（' + label + '）', mode || label);
               resolve(client);
             }
@@ -477,9 +503,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
             }
           } else if (d.t === 'fail') {
             if (!settled) {
-              settled = true;
-              clearTimeout(timer);
-              reject(new Error(d.d || 'engine failed'));
+              rejectInit(new Error(d.d || 'engine failed'));
             } else {
               failAll(new Error(d.d || 'engine failed'));
             }
@@ -490,7 +514,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
         w.onerror = function (ev) {
           if (serial !== workerSerial) return;
           var err = new Error('worker error: ' + (ev && ev.message || 'unknown'));
-          if (!settled) { settled = true; clearTimeout(timer); reject(err); }
+          if (!settled) rejectInit(err);
           else failAll(err);
         };
         var workerWasm=wasm.slice(0), workerData=data.slice(0);
@@ -498,29 +522,71 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
       });
     }
 
-    client.init = function () {
-      status('正在加载完整版引擎…', 'loading');
-      var t0 = Date.now();
-      return Promise.all([
-        fetch(FULL.js, { cache: 'default' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }),
-        readWithProgress(FULL.wasm, function (p) { status('正在加载引擎核心 ' + Math.round(p * 100) + '%', 'loading'); }),
-        readWithProgress(FULL.data, function (p) { status('正在加载 NNUE 权重 ' + Math.round(p * 100) + '%', 'loading'); })
-      ]).then(function (parts) {
-        return startWorker(parts[0], parts[1], parts[2], 'NNUE', 'nnue');
-      }).then(function () {
-        status('完整版引擎已就绪 · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's', 'nnue');
-        return { mode: 'nnue' };
-      }).catch(function (err) {
-        console.warn("Rapfi full engine initialization failed:", String(err && err.stack || err));
-        status('完整版不可用，改用内置轻量引擎', 'inline');
-        return startWorker(
-          new TextDecoder().decode(b64ToBuffer(INLINE.js)),
-          b64ToBuffer(INLINE.wasm),
-          b64ToBuffer(INLINE.data),
-          '轻量', 'inline'
-        ).then(function () {
-          return { mode: 'inline', error: String(err && err.message || err) };
-        });
+    client.init = function (force) {
+      if(client.loading&&!force)return client.loading;
+      cancelLoad();if(cancelWorkerInit)cancelWorkerInit();
+      var serial=loadSerial,controller=new AbortController();loadController=controller;
+      var now=Date.now(),lastEmit=0;
+      var resources=[
+        {key:'js',label:'引擎脚本',loaded:0,total:39563,done:false,connected:false},
+        {key:'wasm',label:'计算核心',loaded:0,total:1105309,done:false,connected:false},
+        {key:'data',label:'棋力权重',loaded:0,total:40306406,done:false,connected:false}
+      ];
+      var info=client.loadInfo={phase:'download',startedAt:now,lastProgressAt:now,resources:resources,slow:false,error:''};
+      publishLoad('正在连接引擎资源…','loading');
+      loadWatch=setInterval(function(){
+        if(serial!==loadSerial)return;
+        info.idleMs=Date.now()-info.lastProgressAt;
+        info.slow=info.phase==='download'&&info.idleMs>=(options.loadSlowAfterMs||10000);
+        if(info.phase==='download'&&info.idleMs>=(options.loadIdleTimeoutMs||60000)){
+          info.error='下载长时间没有进展';controller.abort();
+        }
+        publishLoad(info.phase==='download'?(info.slow?'下载暂无进展，可重新加载':'正在下载引擎资源…'):'正在初始化引擎…','loading');
+      },1000);
+      function progress(resource,p){
+        if(serial!==loadSerial||info.phase!=='download')return;
+        if(p.loaded>resource.loaded||!resource.connected)info.lastProgressAt=Date.now();
+        resource.loaded=p.loaded;resource.total=p.total||resource.total;resource.done=p.done;resource.connected=true;
+        info.slow=false;
+        if(p.done||Date.now()-lastEmit>=80){lastEmit=Date.now();publishLoad('正在下载'+resource.label+'…','loading');}
+      }
+      function fetchPart(resource){return readWithProgress(FULL[resource.key],function(p){progress(resource,p);},{signal:controller.signal,expectedBytes:resource.total});}
+      function finish(phase,text,mode){
+        if(serial!==loadSerial)throw abortedLoad();
+        if(loadWatch){clearInterval(loadWatch);loadWatch=null;}
+        loadController=null;info.phase=phase;info.slow=false;publishLoad(text,mode);
+      }
+      var promise=Promise.all(resources.map(fetchPart)).then(function(parts){
+        if(serial!==loadSerial)throw abortedLoad();
+        info.phase='initializing';publishLoad('资源已下载，正在初始化引擎…','loading');
+        return startWorker(new TextDecoder().decode(parts[0]),parts[1],parts[2],'NNUE','nnue');
+      }).then(function(){
+        finish('ready','超级算法引擎已就绪','nnue');return {mode:'nnue'};
+      }).catch(function(err){
+        if(serial!==loadSerial)throw abortedLoad();
+        controller.abort();
+        if(loadWatch){clearInterval(loadWatch);loadWatch=null;}
+        info.error=info.error||(err&&err.message?err.message:'资源加载失败');
+        if(options.fallbackInline===false){finish('error','超级引擎暂不可用，轻量引擎继续运行','local');throw err;}
+        info.phase='fallback';
+        publishLoad('完整版加载失败，正在启用轻量引擎…','loading');
+        return startWorker(new TextDecoder().decode(b64ToBuffer(INLINE.js)),b64ToBuffer(INLINE.wasm),b64ToBuffer(INLINE.data),'轻量','inline').then(function(){
+          finish('inline','轻量引擎已就绪，可重新加载超级引擎','inline');return {mode:'inline',error:info.error};
+        },function(error){finish('error','引擎启动失败，请重新加载','local');throw error;});
+      });
+      client.loading=promise;
+      promise.then(function(){if(serial===loadSerial)client.loading=null;},function(){if(serial===loadSerial)client.loading=null;});
+      return promise;
+    };
+
+    client.initInline=function(){
+      cancelLoad();if(cancelWorkerInit)cancelWorkerInit();
+      var serial=loadSerial,now=Date.now();
+      client.loadInfo={phase:'initializing',startedAt:now,resources:[],slow:false,error:''};
+      publishLoad('正在启用内置轻量引擎…','loading');
+      return startWorker(new TextDecoder().decode(b64ToBuffer(INLINE.js)),b64ToBuffer(INLINE.wasm),b64ToBuffer(INLINE.data),'轻量','inline').then(function(){
+        if(serial!==loadSerial)throw abortedLoad();
+        client.loadInfo.phase='inline';publishLoad('轻量引擎已就绪','inline');return {mode:'inline'};
       });
     };
 
@@ -564,6 +630,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
       destroy();
       client.info=null;
       if (!image) return Promise.resolve(client);
+      if(client.loadInfo)client.loadInfo.phase='recovering';
       status('引擎恢复中…', 'loading');
       client.restarting=startWorker(image.jsText,image.wasm,image.data,image.label,image.mode).finally(function(){client.restarting=null;});
       return client.restarting;
@@ -573,7 +640,66 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
     return client;
   }
 
-  global.RapfiKit = { create: create };
+  // Foreground searches and background downloads have independent workers.
+  // Never replace a worker that is still returning a move or showing a variation.
+  function createFast(options){
+    options=options||{};
+    var factory=options.createClient||create,active,light,full,generation=0,waiting=false,activationTimer=null,background=null,lightStarting=null;
+    var client={loadInfo:null,retrying:false};
+    function paint(text){
+      var raw=full&&full.loadInfo;
+      var info=Object.assign({},raw||{phase:'download',resources:[],percent:0,loaded:0,total:0,elapsedMs:0});
+      info.activeMode=active&&active.ready?active.mode:'local';
+      if(waiting&&active!==full&&full.ready)info.phase='awaiting';
+      if(info.phase==='error'&&light.ready)info.phase='inline';
+      client.loadInfo=info;
+      if(options.onStatus)options.onStatus(text||'',info.phase==='ready'?'nnue':info.phase==='inline'?'inline':'loading',info);
+    }
+    function scheduleActivation(){
+      if(!waiting||activationTimer)return;
+      var token=generation;
+      activationTimer=setTimeout(function(){
+        activationTimer=null;if(token!==generation||!waiting||!full.ready)return;
+        if((active&&((active.pending)||active.restarting))||(options.canActivate&&!options.canActivate())){scheduleActivation();return;}
+        active=full;waiting=false;
+        if(options.onActivated)options.onActivated();
+        light.destroy();paint('超级引擎已接管后续计算');
+      },100);
+    }
+    full=factory({fallbackInline:false,onInfo:function(info){if(active===full&&options.onInfo)options.onInfo(info);},onStatus:function(text){
+      if(full&&full.ready&&full.loadInfo?.phase==='ready'&&active!==full){waiting=true;scheduleActivation();}
+      paint(text);
+    }});
+    light=factory({onInfo:function(info){if(active===light&&options.onInfo)options.onInfo(info);},onStatus:function(text){
+      if(active===light){paint(text);scheduleActivation();}
+    }});
+    active=light;
+    ['ready','mode','worker','pending','info','started','restarting'].forEach(function(key){Object.defineProperty(client,key,{enumerable:true,get:function(){return active?active[key]:null;}});});
+    client.init=function(force){
+      if(background&&!force)return background;
+      if(active===full&&full.ready&&!force)return Promise.resolve({mode:'nnue'});
+      var token=++generation;waiting=false;clearTimeout(activationTimer);activationTimer=null;
+      if(active===full)active=light;
+      full.destroy();
+      if(!light.ready&&!lightStarting){
+        lightStarting=light.initInline().then(function(){if(token===generation)paint('轻量引擎已可使用，超级引擎后台加载');},function(err){if(err?.name!=='AbortError'&&token===generation)paint('内置棋力可用，超级引擎后台加载');}).finally(function(){lightStarting=null;});
+      }
+      var task=full.init().then(function(){
+        if(token!==generation)throw Object.assign(new Error('旧的后台加载已取消'),{name:'AbortError'});
+        waiting=true;paint('超级引擎已准备好');scheduleActivation();return {mode:'nnue',awaiting:true};
+      },function(err){
+        if(token!==generation)throw Object.assign(new Error('旧的后台加载已取消'),{name:'AbortError'});
+        waiting=false;paint('超级引擎暂不可用，轻量引擎继续运行');return {mode:light.ready?'inline':'local',error:err?.message};
+      });
+      background=task;task.then(function(){if(background===task)background=null;},function(){if(background===task)background=null;});
+      return task;
+    };
+    client.think=function(req){return active.think(req).finally(scheduleActivation);};
+    client.stop=function(){return active.stop().finally(scheduleActivation);};
+    client.destroy=function(){generation++;waiting=false;clearTimeout(activationTimer);activationTimer=null;full.destroy();light.destroy();active=light;background=null;};
+    return client;
+  }
+  global.RapfiKit = { create: create,createFast:createFast };
 })(window);
 
 </script>
@@ -641,17 +767,19 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
 @media(max-width:580px){.positionTools{align-items:flex-end;justify-content:center;padding:10px;background:#193a3033}.studyHead #positionToolsBtn{font-size:9px;padding:1px;margin-left:1px}.transformDialog{width:min(320px,100%);padding:14px}.transformHead h2{font-size:16px}}
 @media(max-height:500px),(max-width:580px) and (max-height:700px){.transformDialog{padding:10px 14px;border-radius:11px;width:min(340px,100%)}.transformHead h2{font-size:15px}.transformHead button{height:23px;width:23px;font-size:17px}.transformDialog p{margin:5px 0;font-size:10px}.transformStatus{margin:5px 0}.transformGrid{gap:4px}.transformDialog .transformGrid button{min-height:38px;font-size:10px;padding:3px}.transformGrid b{font-size:17px;line-height:18px}.transformDialog .transformHint{margin:5px 0}.transformExtras button,.transformFooter button{padding:4px}.transformFooter{margin-top:5px}}
 @media(max-width:580px){.app,main,aside,.boardSection,.card{min-width:0}main{grid-template-columns:minmax(0,1fr)}aside{grid-template-columns:repeat(2,minmax(0,1fr))}.recordCard .cardHead{flex-wrap:wrap;row-gap:2px}.recordCard .recordPager{margin-left:auto}}
+</style><style id="engine-loading-layout">
+.headerRight{gap:7px}.engineStatusBtn{border:1px solid #d9e6de;background:#eaf3ed;color:#41705a;border-radius:7px;padding:5px 8px;font:11px system-ui;white-space:nowrap;cursor:pointer}.engineStatusBtn::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#7aaf8c;margin-right:5px}.engineStatusBtn[data-phase=download]::before,.engineStatusBtn[data-phase=initializing]::before,.engineStatusBtn[data-phase=recovering]::before{animation:azPulse 1.4s ease-in-out infinite}.engineStatusBtn[data-phase=inline],.engineStatusBtn[data-phase=error]{background:#fff4df;color:#986e2e;border-color:#e7d2ab}.engineBadge{max-width:230px;overflow:hidden;text-overflow:ellipsis}.engineLoadPanel{position:fixed;right:max(12px,calc((100vw - 1400px)/2 + 18px));top:49px;width:min(350px,calc(100vw - 24px));z-index:75;border:1px solid #dbe6df;background:#fffffffa;border-radius:13px;padding:15px;box-shadow:0 12px 45px #234b342b;color:#344d40}.engineLoadHead{display:flex;align-items:center;justify-content:space-between;gap:8px}.engineLoadHead h2{margin:0;font-size:15px}.engineLoadHead button{border:0;border-radius:6px;background:#edf3ef;color:#678372;width:25px;height:25px;font-size:18px;cursor:pointer}.engineLoadStage{display:flex;justify-content:space-between;gap:8px;margin:11px 0 7px;font-size:11px;color:#6a8172}.engineLoadStage strong{color:#2c7553;font-variant-numeric:tabular-nums;white-space:nowrap}.engineLoadBar{height:7px;border-radius:6px;background:#eaf0ed;overflow:hidden}.engineLoadBar i{display:block;height:100%;width:0%;background:#458669;border-radius:6px;transition:width .15s ease}.engineLoadBar.working i{background:linear-gradient(90deg,#a2c7af,#3e8763)}.engineLoadFiles{margin-top:10px;display:grid;gap:5px;font-size:10px;color:#7c8f82}.engineLoadFiles>div{display:flex;justify-content:space-between;gap:8px}.engineLoadFiles>div span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}.engineLoadTime{font-size:10px;color:#6c8475;margin-top:9px}#engineLoadHint{margin:7px 0;font-size:11px;line-height:1.5;color:#607c6a}.engineLoadFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #eaf0eb;padding-top:8px;font-size:10px;color:#8a9c8f}.engineLoadFoot button{border:1px solid #b9d3c1;border-radius:6px;background:#edf6ef;padding:4px 8px;color:#39734e;font-size:11px;cursor:pointer}.engineLoadFoot button:disabled{opacity:.45}
+@media(max-width:580px){.headerRight{gap:5px}.engineStatusBtn{font-size:10px;padding:4px 6px}.engineLoadPanel{top:43px;right:10px;width:calc(100vw - 20px);max-width:350px;padding:12px}.engineLoadHead h2{font-size:14px}.engineLoadFiles{font-size:10px}.engineLoadStage{margin-top:8px}#engineLoadHint{font-size:10px}}
+@media(max-height:500px){.engineLoadPanel{top:38px;padding:10px 12px}.engineLoadHead h2{font-size:13px}.engineLoadStage{margin:6px 0}.engineLoadFiles{margin-top:7px;gap:3px}.engineLoadTime{margin-top:6px}#engineLoadHint{margin:5px 0;font-size:10px}.engineLoadFoot{padding-top:5px}}
+</style><style id="larger-board-layout">
+.app{grid-template-rows:32px minmax(0,1fr) 12px}.appHeader{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;height:32px}.appHeader .brand{justify-self:start;min-width:0}.appHeader .headerRight{justify-self:end}.topModeNav{min-width:0}#modeSeg{width:360px;max-width:100%;display:flex;padding:3px;gap:3px}#modeSeg button{flex:1;padding:5px 9px;font-size:12px;white-space:nowrap}.boardTop,.boardFoot{display:none!important}.boardControls{align-items:center;margin-top:6px;gap:7px}.boardControls .statusbar{min-width:0;flex:1;display:flex;align-items:center;flex-wrap:nowrap;min-height:28px;margin:0;padding:0;gap:6px}.boardControls .statusbar #status{min-width:0;flex:1;font-size:12px;white-space:nowrap}.boardControls .statusbar #compactStatus{display:none}.boardControls .statusbar .iconBtn{flex:none;width:27px;height:27px;font-size:13px}.boardControls>.btn{flex:none;width:auto;min-width:0;padding:7px 13px;font-size:12px}.boardControls #engineBadge,.boardControls #engineRetry{display:none!important}.boardControls .statusbar .chip{flex:none}body[data-mode=quiz] .boardControls{margin-top:4px}
+@media(max-width:1100px){.appHeader{gap:8px}.appHeader h1{font-size:16px}.appHeader .brandMark{display:none}#modeSeg{width:300px}#modeSeg button{font-size:11px;padding:5px 6px}.boardControls .statusbar #status{display:none}.boardControls .statusbar #compactStatus{display:block;flex:1;white-space:nowrap;font-size:11px}.boardControls>.btn{padding:6px 8px;font-size:11px}.boardControls .statusbar{gap:4px}.boardControls .statusbar .iconBtn{width:24px;height:24px;font-size:12px}}
+@media(max-width:580px){.app{grid-template-rows:56px minmax(0,1fr) 11px}.appHeader{height:56px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:26px 26px;gap:4px 7px}.appHeader .brand{grid-column:1;grid-row:1}.appHeader .headerRight{grid-column:2;grid-row:1}.appHeader .topModeNav{grid-column:1/-1;grid-row:2;justify-self:stretch}.topModeNav #modeSeg{width:100%;padding:2px}#modeSeg button{padding:4px 2px;font-size:11px}.boardControls{gap:4px;margin-top:4px}.boardControls>.btn{padding:5px 6px;font-size:10px}.boardControls .statusbar{gap:3px;min-height:25px}.boardControls .statusbar #compactStatus{font-size:10px}.boardControls .statusbar .chip{width:10px;height:10px}.boardControls .statusbar .iconBtn{width:22px;height:22px;font-size:11px}.engineLoadPanel{top:auto;bottom:22px}}
+@media(max-height:500px) and (min-width:581px){.app{grid-template-rows:27px minmax(0,1fr) 11px}.appHeader{height:27px}.appHeader h1{font-size:15px}#modeSeg{width:290px}#modeSeg button{font-size:10px;padding:4px}.boardControls>.btn{padding:4px 6px;font-size:10px}.boardControls{gap:4px;margin-top:4px}.boardControls .statusbar #compactStatus{font-size:10px}.boardControls .statusbar .iconBtn{height:21px;width:21px}.boardControls .statusbar{min-height:23px}}
 </style></head>
 <body>
 <div class="app">
-<header><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋室</h1><div class="sub">落子之间，见下一步。</div></div></div><div class="headerRight"><span class="localBadge">单机棋室 · 15 × 15</span><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection"><div class="boardTop"><div class="seg" id="modeSeg"><button data-mode="pve">人机对战</button><button data-mode="quiz">习题练习</button><button data-mode="free">打谱研究</button></div></div>      <div class="statusbar">
-        <span class="chip none" id="turnChip"></span>
-        <span id="status">准备开始</span><span class="engineBadge" id="engineBadge">算法引擎加载中…</span><button class="engineRetry hidden" id="engineRetry" type="button">尝试加载超级引擎</button>
-        <span class="live" id="addr"></span>
-        <button class="iconBtn" id="shotBtn" title="截图保存（含当前局面）" aria-label="截图保存">📷</button>
-        <button class="iconBtn" id="soundBtn" title="落子音效开关" aria-label="落子音效开关">🔊</button>
-      </div>
-      <div class="boardStage"><div class="boardWrap">
+<header class="appHeader"><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋室</h1><div class="sub">落子之间，见下一步。</div></div></div><nav class="topModeNav" aria-label="游戏模式"><div class="seg" id="modeSeg"><button data-mode="pve">人机对战</button><button data-mode="quiz">习题练习</button><button data-mode="free">打谱研究</button></div></nav><div class="headerRight"><span class="localBadge">单机棋室 · 15 × 15</span><button id="engineStatusBtn" class="engineStatusBtn" aria-controls="engineLoadPanel" aria-expanded="true">引擎连接中</button><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection">      <div class="boardStage"><div class="boardWrap">
         <div class="winbar left" id="barBlack"><i id="barBlackFill"></i><span id="barBlackTxt">黑 50%</span></div>
         <canvas id="board" aria-label="五子棋棋盘"></canvas>
         <div class="winbar right" id="barWhite"><i id="barWhiteFill"></i><span id="barWhiteTxt">白 50%</span></div>
@@ -663,7 +791,13 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
           </div>
         </div>
       </div>
-<div id="previewNotice" class="hidden">变化预览中 · 棋谱未改变 · 点击「退出预览」返回</div></div><div class="boardControls"><button class="btn" id="undoBtn">悔棋</button><button class="btn" id="resignBtn">认输</button><button class="btn primary" id="newBtn">新开一局</button></div><div class="boardFoot"><span>右键棋盘可悔棋</span><span>本机计算 · 安心对弈</span></div></section><aside><div class="card" id="pveControls"><h2>对局</h2><div id="ruleField"><label class="settingLabel">对局规则</label><div class="seg" id="ruleSeg"><button data-rule="renju">连珠禁手</button><button data-rule="free">自由规则</button></div><div class="hint" id="ruleHint"></div></div><div class="field"><label>我的执子</label><div class="seg" id="colorSeg"><button data-color="1">执黑 · 先手</button><button data-color="2">执白 · 后手</button></div></div><button class="btn" id="researchBtn">保留当前局面，进入研究</button></div><div class="card analysisCard"><div class="cardHead"><h2>局面分析</h2><span class="meta">RAPFI ENGINE</span></div><div class="winLabels"><span><i class="chip b"></i>黑方 <b id="blackPercent">50<span>%</span></b></span><span><b id="whitePercent">50<span>%</span></b>白方 <i class="chip w"></i></span></div><div class="probability" role="img" aria-label="黑白预估胜率各 50%" id="probability"><i id="probBlack" style="width:50%"></i></div><div class="hint rateHint" id="rateHint">等待引擎评估 · 胜率为引擎估计</div><div class="analysisActions"><button class="btn primary" id="analyzeBtn">计算分析</button><button class="btn" id="scanBtn">扫描分析</button><button class="btn" id="balanceBtn">平衡点</button></div><div class="hint" id="analysisHelp">候选点实时显示数值；再次点击停止。</div><div class="analyzer idle" id="analyzer"><span class="azLabel"><i class="azDot"></i>搜索统计</span><span class="azBar hidden"><i id="azBlack"></i><i id="azWhite"></i></span><span class="azTime" id="anaTime">—</span><span class="azStat" id="azStat">深度 — · 节点 —</span><span class="azPv hidden" id="azPv"></span></div><div id="routeStudy" class="routeStudy"><div class="routeHeading"><label for="routeSelect">候选路线</label><span id="routeProgress">路线 · —</span></div><div class="routeChoice"><select id="routeSelect" aria-label="候选路线"><option>暂无候选路线</option></select><button id="routePreviewBtn" aria-pressed="false" disabled>预览变化</button></div><div class="routeLine"><button id="routePagePrev" aria-label="上一段路线或上一步预览">‹</button><div id="routeMoves"></div><button id="routePageNext" aria-label="下一段路线或下一步预览">›</button></div><div id="previewSteps" class="hidden"><input id="previewRange" type="range" min="0" max="0" value="0" step="1" aria-label="变化预览进度"><button id="previewApply" title="将此路线的第一手正式落到棋盘上">落此点</button></div></div><div class="mateBadge" id="mateBadge"></div></div>      <div class="card hidden" id="quizBox">
+<div id="previewNotice" class="hidden">变化预览中 · 棋谱未改变 · 点击「退出预览」返回</div></div><div class="boardControls"><div class="statusbar">
+        <span class="chip none" id="turnChip"></span>
+        <span id="status">准备开始</span><span id="compactStatus">黑方 · 1手</span><span class="engineBadge" id="engineBadge">算法引擎加载中…</span><button class="engineRetry hidden" id="engineRetry" type="button">尝试加载超级引擎</button>
+        <span class="live" id="addr"></span>
+        <button class="iconBtn" id="shotBtn" title="截图保存（含当前局面）" aria-label="截图保存">📷</button>
+        <button class="iconBtn" id="soundBtn" title="落子音效开关" aria-label="落子音效开关">🔊</button>
+      </div><button class="btn" id="undoBtn">悔棋</button><button class="btn" id="resignBtn">认输</button><button class="btn primary" id="newBtn">新开一局</button></div><div class="boardFoot"><span>右键棋盘可悔棋</span><span>本机计算 · 安心对弈</span></div></section><aside><div class="card" id="pveControls"><h2>对局</h2><div id="ruleField"><label class="settingLabel">对局规则</label><div class="seg" id="ruleSeg"><button data-rule="renju">连珠禁手</button><button data-rule="free">自由规则</button></div><div class="hint" id="ruleHint"></div></div><div class="field"><label>我的执子</label><div class="seg" id="colorSeg"><button data-color="1">执黑 · 先手</button><button data-color="2">执白 · 后手</button></div></div><button class="btn" id="researchBtn">保留当前局面，进入研究</button></div><div class="card analysisCard"><div class="cardHead"><h2>局面分析</h2><span class="meta">RAPFI ENGINE</span></div><div class="winLabels"><span><i class="chip b"></i>黑方 <b id="blackPercent">50<span>%</span></b></span><span><b id="whitePercent">50<span>%</span></b>白方 <i class="chip w"></i></span></div><div class="probability" role="img" aria-label="黑白预估胜率各 50%" id="probability"><i id="probBlack" style="width:50%"></i></div><div class="hint rateHint" id="rateHint">等待引擎评估 · 胜率为引擎估计</div><div class="analysisActions"><button class="btn primary" id="analyzeBtn">计算分析</button><button class="btn" id="scanBtn">扫描分析</button><button class="btn" id="balanceBtn">平衡点</button></div><div class="hint" id="analysisHelp">候选点实时显示数值；再次点击停止。</div><div class="analyzer idle" id="analyzer"><span class="azLabel"><i class="azDot"></i>搜索统计</span><span class="azBar hidden"><i id="azBlack"></i><i id="azWhite"></i></span><span class="azTime" id="anaTime">—</span><span class="azStat" id="azStat">深度 — · 节点 —</span><span class="azPv hidden" id="azPv"></span></div><div id="routeStudy" class="routeStudy"><div class="routeHeading"><label for="routeSelect">候选路线</label><span id="routeProgress">路线 · —</span></div><div class="routeChoice"><select id="routeSelect" aria-label="候选路线"><option>暂无候选路线</option></select><button id="routePreviewBtn" aria-pressed="false" disabled>预览变化</button></div><div class="routeLine"><button id="routePagePrev" aria-label="上一段路线或上一步预览">‹</button><div id="routeMoves"></div><button id="routePageNext" aria-label="下一段路线或下一步预览">›</button></div><div id="previewSteps" class="hidden"><input id="previewRange" type="range" min="0" max="0" value="0" step="1" aria-label="变化预览进度"><button id="previewApply" title="将此路线的第一手正式落到棋盘上">落此点</button></div></div><div class="mateBadge" id="mateBadge"></div></div>      <div class="card hidden" id="quizBox">
         <h2>习题库</h2>
         <div class="field"><label>题组</label><select id="quizGroup" class="sel" autocomplete="off"></select></div>
         <div class="field"><label>题目</label><select id="quizPick" class="sel" autocomplete="off"></select></div>
@@ -695,6 +829,15 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
   </footer>
 </div>
 <div class="toast" id="toast"></div>
+<section id="engineLoadPanel" class="engineLoadPanel hidden" aria-label="引擎加载详情">
+<div class="engineLoadHead"><h2 id="engineLoadTitle">正在准备棋力引擎</h2><button id="engineLoadClose" aria-label="收起引擎加载详情">×</button></div>
+<div class="engineLoadStage"><span id="engineLoadStage">连接资源服务器</span><strong id="engineLoadPercent">0%</strong></div>
+<div id="engineLoadBar" class="engineLoadBar" role="progressbar" aria-label="引擎资源下载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="engineLoadFill"></i></div>
+<div id="engineLoadFiles" class="engineLoadFiles"></div>
+<div id="engineLoadTime" class="engineLoadTime">首次加载约 40 MB，完成前可以先摆棋。</div>
+<p id="engineLoadHint" role="status" aria-live="polite">进度按实际收到的资源计算。</p>
+<div class="engineLoadFoot"><span>全部计算在本机完成</span><button id="engineLoadRetry">重新加载</button></div>
+</section>
 <div id="positionTools" class="positionTools hidden" role="dialog" aria-modal="true" aria-labelledby="positionToolsTitle" aria-describedby="transformScope">
 <div class="transformDialog">
 <div class="transformHead"><h2 id="positionToolsTitle">局面工具</h2><button id="positionToolsClose" aria-label="关闭局面工具">×</button></div>
@@ -2392,6 +2535,8 @@ function getAIWorker() {
       els.status.innerHTML = (isHuman ? "轮到你（" + colorName(state.turn) + "）" : "AI（" + colorName(state.turn) + "）要下了") +
         "　第 " + (state.history.length + 1) + " 手";
     }
+    const compactStatus=$('compactStatus');
+    if(compactStatus)compactStatus.textContent=state.thinking?'电脑思考…':state.over?(state.winner?colorName(state.winner)+'胜':'和棋'):colorName(state.turn)+' · '+(state.history.length+1)+'手';
     els.addr.textContent = "";
 
     // 模式相关显隐
@@ -3356,28 +3501,68 @@ function renderAnalysis(info) {
       history: state.history.map(function (h) { return { x: h.i % N, y: Math.floor(h.i / N), c: h.color }; })
     });
   }
-  var RAPFI_BADGE = document.getElementById("engineBadge");
-  function engineLabel(mode) {
-    if (mode === "nnue") return "超级算法引擎已加载";
-    if (mode === "inline") return "轻量级算法引擎已加载";
-    if (mode === "local") return "内置算法引擎";
-    return "算法引擎加载中…";
+  /* ---------------- 引擎加载进度界面 ---------------- */
+  var RAPFI_BADGE=$('engineBadge'),RETRY_BTN=$('engineRetry');
+  var engineRequestSerial=0,enginePanelDismissed=false,enginePanelManual=false,enginePanelAttempt=0,enginePanelTimer=null;
+  function loadMegabytes(n){return (n/1048576).toFixed(n<1048576?2:1)+' MB';}
+  function toggleEngineLoadPanel(open,manual){
+    $('engineLoadPanel').classList.toggle('hidden',!open);
+    $('engineStatusBtn').setAttribute('aria-expanded',String(open));
+    if(manual){enginePanelDismissed=!open;enginePanelManual=open;}
   }
-  var RETRY_BTN = $("engineRetry");
-  window.RAPFI = RapfiKit.create({ onInfo: renderAnalysis, onStatus: function (text, mode) {
-    if (RAPFI_BADGE) {
-      RAPFI_BADGE.textContent = engineLabel(mode);
-      syncAnalysisButtons();
-      RAPFI_BADGE.className = "engineBadge " + (mode || "");
-    }
-    if (RETRY_BTN) RETRY_BTN.classList.toggle("hidden", mode !== "inline");
+  function renderEngineLoad(text,mode,info){
+    info=info||{phase:'download',resources:[],percent:0,loaded:0,total:0,elapsedMs:0};
+    const phase=info.phase,ready=phase==='ready',light=phase==='inline',failed=phase==='error',liteAvailable=info.activeMode==='inline',awaiting=phase==='awaiting';
+    const loading=!ready&&!light&&!failed;
+    const percent=Number(info.percent)||0;
+    let label=ready?'超级引擎':light?'轻量引擎':failed?'加载失败':awaiting?'轻量 · 待切换':phase==='recovering'?'引擎恢复':phase==='initializing'?(liteAvailable?'轻量 · 初始化':'初始化中'):info.slow?'轻量 · 下载慢':liteAvailable?'轻量 · '+percent+'%':info.loaded?'加载 '+percent+'%':'启用轻量';
+    $('engineStatusBtn').textContent=label;$('engineStatusBtn').dataset.phase=phase;
+    $('engineStatusBtn').setAttribute('aria-label',label+'，查看引擎加载详情');
+    if(RAPFI_BADGE){RAPFI_BADGE.textContent=ready?'超级算法引擎已加载':light?'轻量级算法引擎已加载':failed?'引擎加载失败':text;RAPFI_BADGE.className='engineBadge '+(mode||'');RAPFI_BADGE.title=text;}
+    if(RETRY_BTN)RETRY_BTN.classList.toggle('hidden',!light&&!failed);
+    if(info.startedAt&&info.startedAt!==enginePanelAttempt){enginePanelAttempt=info.startedAt;enginePanelDismissed=false;enginePanelManual=false;clearTimeout(enginePanelTimer);toggleEngineLoadPanel(true,false);}
+    $('engineLoadTitle').textContent=ready?'超级引擎已就绪':awaiting?'超级引擎准备完成':phase==='recovering'?'正在恢复当前引擎':light||liteAvailable?'轻量引擎运行中':failed?'引擎暂未就绪':'正在启用轻量引擎';
+    $('engineLoadStage').textContent=ready?'下载与初始化已完成':awaiting?'当前计算结束后自动切换':light?'超级引擎暂不可用':failed?'可以重新加载':phase==='initializing'?'后台初始化超级引擎':phase==='recovering'?'从内存恢复 · 无需重新下载':phase==='fallback'?'正在启用内置轻量引擎':info.slow?'正在等待资源继续传输':info.loaded?'后台下载超级引擎':'后台连接资源服务器';
+    $('engineLoadPercent').textContent=ready?'100%':light||failed?'':phase==='initializing'?'资源 100%':percent+'%';
+    $('engineLoadFill').style.width=(ready?100:percent)+'%';
+    $('engineLoadBar').classList.toggle('working',loading);
+    $('engineLoadBar').setAttribute('aria-valuenow',String(ready?100:percent));
+    $('engineLoadBar').setAttribute('aria-valuetext',phase==='initializing'?'资源下载完成，正在初始化引擎':ready?'引擎已就绪':percent+'%');
+    $('engineLoadFiles').innerHTML=info.resources.map(r=>'<div><span>'+r.label+'</span><span>'+(r.done?'✓ ':r.connected?'':'等待响应 · ')+loadMegabytes(r.loaded)+' / '+loadMegabytes(r.total)+'</span></div>').join('');
+    const seconds=Math.floor((info.elapsedMs||0)/1000);
+    $('engineLoadTime').textContent=(info.total?loadMegabytes(info.loaded)+' / '+loadMegabytes(info.total)+' · ':'')+(loading?'已用 ':'用时 ')+seconds+' 秒';
+    let hint=ready?'现在可以使用超级引擎对弈和分析。':awaiting?'轻量引擎继续完成当前计算或预览，随后自动切换。':light?'已启用轻量引擎继续使用，可稍后重新加载超级引擎。':failed?'请检查网络后重新加载。':phase==='initializing'?'下载已完成。正在初始化棋力权重，请稍候。':phase==='recovering'?'正在恢复计算线程，已有资源保留在内存中。':phase==='fallback'?'正在使用内置资源启动轻量引擎。':info.slow?'已有 '+Math.floor((info.idleMs||0)/1000)+' 秒未收到新数据；可以继续等待或重新加载。':info.loaded?(liteAvailable?'轻量引擎已可对弈和分析；超级引擎正在后台加载。':'进度按实际下载量更新；可以收起面板继续摆棋。'):(liteAvailable?'轻量引擎已可使用；首次后台下载约 40 MB。':'正在启动轻量引擎；超级引擎同时在后台加载。');
+    if(info.error&&(light||failed))hint+=' 原因：'+(/HTTP \d+/.test(info.error)?info.error:/timeout|超时|没有进展/i.test(info.error)?'网络等待超时':/fetch|network|Failed/i.test(info.error)?'网络连接失败':'引擎启动失败');
+    if($('engineLoadHint').textContent!==hint)$('engineLoadHint').textContent=hint;
+    $('engineLoadRetry').classList.toggle('hidden',ready||awaiting||phase==='recovering');
+    $('engineLoadRetry').disabled=state.thinking||!!(window.RAPFI&&RAPFI.pending);
+    if(ready&&!enginePanelManual){clearTimeout(enginePanelTimer);enginePanelTimer=setTimeout(()=>{if(!enginePanelManual&&!$('engineLoadPanel').contains(document.activeElement))toggleEngineLoadPanel(false,false);},1400);}
     syncAnalysisButtons();
-  } });
-  RAPFI.init().then(function (r) {
-    if (r.mode === "inline" && typeof toast === "function") toast("完整版引擎不可用，已启用内置轻量引擎", 3200);
-  }, function () {
-    if (RAPFI_BADGE) { RAPFI_BADGE.textContent = "内置引擎"; RAPFI_BADGE.className = "engineBadge local"; }
+  }
+  window.RAPFI=RapfiKit.createFast({onInfo:renderAnalysis,onStatus:renderEngineLoad,
+    canActivate:()=>!state.thinking&&!interactiveJob&&!routePreview,
+    onActivated:()=>{state.version++;resetAnalyzer();syncUI();if(state.history.length)toast('超级引擎已接管，当前棋谱已保留',2200);}
   });
+  function beginEngineLoad(retry){
+    const serial=++engineRequestSerial;
+    if(retry){state.version++;resetAnalyzer();}
+    RAPFI.retrying=true;
+    return RAPFI.init(retry).then(function(r){
+      if(serial!==engineRequestSerial)return;
+      RAPFI.retrying=false;
+      if(retry)toast(r.mode==='nnue'?(RAPFI.mode==='nnue'?'超级算法引擎已加载':'超级引擎已准备，将在当前计算或预览结束后切换'):'轻量引擎继续运行，可稍后重试',3000);
+    },function(err){
+      if(serial!==engineRequestSerial||err?.name==='AbortError')return;
+      RAPFI.retrying=false;
+      renderEngineLoad('引擎加载失败','local',RAPFI.loadInfo);
+    });
+  }
+  $('engineStatusBtn').addEventListener('click',()=>toggleEngineLoadPanel($('engineLoadPanel').classList.contains('hidden'),true));
+  $('engineLoadClose').addEventListener('click',()=>{toggleEngineLoadPanel(false,true);$('engineStatusBtn').focus();});
+  $('engineLoadPanel').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();toggleEngineLoadPanel(false,true);$('engineStatusBtn').focus();}});
+  $('engineLoadRetry').addEventListener('click',retryEngine);
+  document.addEventListener('pointerdown',e=>{if(!$('engineLoadPanel').classList.contains('hidden')&&!$('engineLoadPanel').contains(e.target)&&!$('engineStatusBtn').contains(e.target))toggleEngineLoadPanel(false,true);});
+  beginEngineLoad(false);
 
   function maybeAI() {
     if(window.RAPFI&&RAPFI.restarting){const version=state.version;RAPFI.restarting.then(function(){if(state.version===version)maybeAI();},function(){});return;}
@@ -3669,19 +3854,11 @@ function renderAnalysis(info) {
   const pastePosEl = $("pastePosBtn");
   if (pastePosEl) pastePosEl.addEventListener("click", pastePositionCode);
 
-  function retryEngine() {
-    if (!window.RAPFI || window.RAPFI.retrying) return;
-    window.RAPFI.retrying = true;
-    toast("正在尝试加载超级算法引擎…", 2200);
-    try { window.RAPFI.destroy(); } catch (e) { /* 忽略 */ }
-    window.RAPFI.init().then(function (r) {
-      window.RAPFI.retrying = false;
-      if (r && r.mode === "nnue") toast("超级算法引擎已加载", 2600);
-      else toast("当前环境无法加载超级引擎（需联网或从站点打开）", 3400);
-    }, function () {
-      window.RAPFI.retrying = false;
-      toast("加载失败，继续使用轻量级引擎", 3000);
-    });
+  function retryEngine(){
+    if(!window.RAPFI)return;
+    if(state.thinking||RAPFI.pending||interactiveJob){toast('请先停止当前计算，再重新加载引擎');return;}
+    enginePanelDismissed=false;enginePanelManual=true;toggleEngineLoadPanel(true,false);
+    beginEngineLoad(true);
   }
   var retryBtnEl = $("engineRetry");
   if (retryBtnEl) retryBtnEl.addEventListener("click", retryEngine);
@@ -3708,6 +3885,7 @@ function renderAnalysis(info) {
   function syncWorkspace() {
     document.body.dataset.mode = state.mode;
     $('pveControls').classList.toggle('hidden',state.mode!=='pve');
+    els.newBtn.classList.toggle('hidden',state.mode==='quiz');
     els.undoBtn.classList.toggle('hidden',state.mode!=='pve');
     els.resignBtn.classList.toggle('hidden',state.mode!=='pve');
     $('analyzeBtn').classList.toggle('hidden',state.mode==='quiz');
