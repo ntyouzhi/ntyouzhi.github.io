@@ -2378,12 +2378,13 @@ function getAIWorker() {
       });
     }
 
-    // 手数序号（打谱可开关）
+    // 习题只编号题面之后的解题落子，从 1 开始。
     if (state.showNumbers && state.history.length) {
       ctx.save();
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.font = "700 " + Math.round(geo.cell * 0.38) + "px system-ui,sans-serif";
-      state.history.forEach(function (h, k) {
+      const numberedMoves=state.mode==='quiz'?state.history.slice(state.quizBase):state.history;
+      numberedMoves.forEach(function (h, k) {
         const cx = px(h.i % N), cy = px(Math.floor(h.i / N));
         ctx.fillStyle = h.color === BLACK ? "rgba(255,255,255,.92)" : "rgba(18,18,18,.85)";
         ctx.fillText(String(k + 1), cx, cy + 1);
