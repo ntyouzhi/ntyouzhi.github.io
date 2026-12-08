@@ -3734,7 +3734,7 @@ function renderAnalysis(info) {
   };
   function rapfiThink(color, level) {
     anaColor = color;
-    const ponder=state.mode==='pve'&&!state.aiPaused&&(state.aiMask===1||state.aiMask===2)&&document.visibilityState!=='hidden';
+    const ponder=level.strength===100&&state.mode==='pve'&&!state.aiPaused&&(state.aiMask===1||state.aiMask===2)&&document.visibilityState!=='hidden';
     return window.RAPFI.think({
       ponder:ponder,
       cells: state.board,
@@ -3997,7 +3997,7 @@ function renderAnalysis(info) {
     $('threadRange').max=threadLimit();$('threadLimitLabel').textContent='最多 '+threadLimit()+' 线程';
     $('threadRange').disabled=!multi;$('ponderSwitch').disabled=!multi;
     $('threadSettingHint').textContent=multi?'按可用核心限制上限；下次计算生效。':'当前使用单线程，预设会保留。';
-    $('ponderSettingHint').textContent=multi?'AI落子后继续思考；页面隐藏时自动停止。':'多线程就绪后可启用；单线程自动关闭预读。';
+    $('ponderSettingHint').textContent=multi?'极强难度下，AI落子后继续思考；隐藏页面自动停止。':'多线程就绪后可启用；单线程自动关闭预读。';
   }
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&window.RAPFI&&RAPFI.pondering){state.version++;resetAnalyzer();syncUI();}});
   let settingsDraft=null;
