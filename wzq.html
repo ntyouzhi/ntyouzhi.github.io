@@ -899,10 +899,43 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
 
 .searchSettings .ponderControl input{width:32px;height:18px;margin:0;accent-color:#227b67}.searchSettings .ponderControl label{min-height:25px}.searchSettings .capability b{font-size:12px}
 </style>
+<style id="merged-workspace-layout">
+.app{max-width:1600px}main{grid-template-columns:minmax(240px,1fr) minmax(480px,.82fr);gap:16px}
+aside{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;height:auto;align-content:start;align-items:start;gap:10px}
+.workspaceColumn{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}.workspaceColumn>.card{flex:none;min-height:0;width:100%;margin:0;padding:12px;grid-column:auto;grid-row:auto}
+#modeSeg{width:270px}.analysisActions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.analysisActions .btn{width:100%;min-width:0;padding:7px 3px}.analysisActions .balanceAction{min-width:0}.analysisCard .cardHead{margin-bottom:6px}.analysisCard .routeStudy{margin-top:8px}
+#pveControls .field{margin:7px 0}#pveControls h2{display:block;margin:0 0 8px}#pveControls .settingLabel,#pveControls .field label{display:flex;font-size:11px}#pveControls #ruleHint{display:none}
+.recordCard{gap:6px}.recordCard .cardHead{display:flex}.recordCard .moveList{display:flex;flex:none;min-height:24px}.recordCard .replayPanel{padding:6px 0;border-top:1px solid #e6eee9;border-bottom:1px solid #e6eee9}.studyHead h2{font-size:12px}.studyFoot{margin-top:5px}.replayNav{margin-top:5px}.recordCard textarea.codeBox{height:64px;min-height:64px;max-height:64px}.recordCard .positionHead{padding-top:0}.recordCard .codeBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.recordCard .codeBtns button{font-size:11px;padding:7px 1px}.recordCard>.hint{display:block}
+#positionTools.positionTools{position:static;inset:auto;z-index:auto;display:block;background:#fff;box-shadow:none;align-items:stretch;justify-content:normal;padding:12px}
+#positionTools .transformDialog{width:100%;max-width:none;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}.transformHead h2{font-size:13px}.transformDialog p{font-size:10px;line-height:1.4;margin:6px 0}.transformStatus{margin:6px 0;font-size:10px;flex-wrap:wrap}.transformGrid{gap:5px}.transformDialog .transformGrid button{min-height:45px;font-size:10px;padding:4px 1px}.transformGrid b{font-size:19px;line-height:20px}.transformExtras{margin-top:6px}.transformFooter{margin-top:5px}.transformExtras button,.transformFooter button{font-size:10px;padding:6px 2px}.transformDialog .transformHint{min-height:14px;margin:5px 0;font-size:10px}.transformExtras #numberBtn{position:relative}.transformExtras #numberBtn[aria-pressed="true"]::before{content:'✓ ';color:#217454}
+body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .analysisCard .rateHint{display:none}
+@media(max-width:1100px){main{grid-template-columns:minmax(170px,1fr) minmax(390px,1.05fr);gap:9px}aside,.workspaceColumn{gap:7px}.workspaceColumn>.card,#positionTools.positionTools{padding:8px}#modeSeg{width:230px}.transformStatus{font-size:9px}.transformDialog .transformGrid button{min-height:40px;font-size:9px}.transformGrid b{font-size:17px}.recordCard .codeBtns button{font-size:9px}.studyFoot{font-size:9px}}
+@media(max-height:820px){.workspaceColumn>.card,#positionTools.positionTools{padding:8px}.workspaceColumn,aside{gap:7px}.analysisCard .cardHead{margin-bottom:3px}.analysisActions{gap:4px;margin-top:5px}.analysisActions .btn{padding:5px 1px;font-size:11px}.analysisCard .rateHint{font-size:9px}.analyzer{padding:5px;margin-top:5px}.routeStudy{margin-top:5px!important;padding-top:5px}.routeChoice select{height:24px;font-size:10px}.routeChoice button{font-size:10px;padding:4px 2px}.routeLine #routeMoves button{font-size:10px}.transformDialog .transformGrid button{min-height:35px;padding:3px 1px}.transformGrid b{font-size:16px;line-height:17px}.transformDialog p{margin:4px 0;font-size:9px}.transformStatus{margin:4px 0;font-size:9px}.transformExtras button,.transformFooter button{padding:5px 2px}.recordCard{gap:4px}.recordCard textarea.codeBox{height:58px;min-height:58px;max-height:58px}.recordCard .codeBtns button{padding:6px 1px}#pveControls h2{display:none}#pveControls .field{margin:5px 0}.recordCard>.hint{font-size:9px}}
+@media(max-width:580px){main{grid-template-columns:1fr;grid-template-rows:minmax(100px,1fr) auto;gap:6px}aside{height:auto;grid-template-rows:auto;gap:6px}.workspaceColumn{gap:6px}.workspaceColumn>.card,#positionTools.positionTools{padding:7px}.appHeader #modeSeg{width:100%}.analysisCard{grid-column:auto;grid-row:auto}.recordCard{grid-column:auto;grid-row:auto}.recordCard .cardHead{min-height:17px}.recordCard .moveList{min-height:20px}.recordCard h2{font-size:10px}.recordCard textarea.codeBox{height:56px;min-height:56px;max-height:56px;font-size:10px}.recordCard .codeBtns button{font-size:9px;padding:5px 1px}.recordCard>.hint{font-size:8px}.studyHead>span{font-size:9px}.studyFoot{font-size:8px}.replayNav{gap:2px}.replayNav button{font-size:10px;padding:3px}.recordCard .replayPanel{padding:4px 0}.recordCard .positionHead label{font-size:10px}#pveControls .settingLabel,#pveControls .field label{font-size:9px}#pveControls .seg button{font-size:9px;padding:4px 1px}.transformDialog #transformScope,.transformStatus,.transformDialog .transformHint{display:none}.transformHead{margin-bottom:5px}.transformHead h2{font-size:11px}.transformGrid{gap:3px}.transformDialog .transformGrid button{min-height:31px;font-size:9px;gap:0;padding:2px 0}.transformGrid b{font-size:15px;line-height:16px}.transformExtras,.transformFooter{margin-top:4px;gap:3px}.transformExtras button,.transformFooter button{font-size:9px;padding:4px 1px}.transformFooter{margin-top:3px}.winLabels b{font-size:19px}.analysisActions .btn{font-size:10px;padding:5px 1px}.analysisCard .rateHint{display:none}.analysisCard .analyzer{gap:3px;padding:4px;margin-top:5px}.analyzer .azStat{font-size:9px}.analyzer .azLabel,.analyzer .azTime{font-size:9px}.routeHeading{margin-bottom:3px}.routeChoice select{font-size:9px;height:23px}.routeChoice button{font-size:9px}.routeLine #routeMoves button{font-size:9px}.routeLine #routeMoves small{font-size:8px}}
+@media(max-width:580px) and (max-height:700px),(min-width:581px) and (max-height:500px){.workspaceColumn>.card,#positionTools.positionTools{padding:5px}.workspaceColumn,aside{gap:4px}.transformDialog #transformScope,.transformStatus,.transformDialog .transformHint{display:none}.transformHead{margin-bottom:4px}.transformHead h2{font-size:10px}.transformGrid{gap:3px}.transformDialog .transformGrid button{min-height:27px;font-size:8px;padding:2px 0;gap:0}.transformGrid b{font-size:13px;line-height:14px}.transformExtras,.transformFooter{margin-top:3px}.transformExtras button,.transformFooter button{font-size:9px;padding:3px 1px}.recordCard{gap:3px}.recordCard textarea.codeBox{height:52px;min-height:52px;max-height:52px;font-size:10px}.recordCard .codeBtns button{padding:4px 1px;font-size:8px}.recordCard>.hint{font-size:8px}.recordCard .replayPanel{padding:3px 0}.studyFoot{font-size:8px;margin-top:3px}.replayNav{margin-top:3px;gap:2px}.replayNav button{font-size:10px;padding:2px 3px}.studyHead h2{font-size:10px}.studyHead>span{font-size:8px}.analysisActions .btn{padding:4px 1px;font-size:10px}.analysisCard .rateHint{display:none}.analysisCard .analyzer{padding:4px;margin-top:4px}.analyzer .azStat{font-size:9px}.analyzer .azLabel,.analyzer .azTime{font-size:9px}#pveControls .field{margin:3px 0}#pveControls .settingLabel,#pveControls .field label{font-size:9px;margin-bottom:2px}#pveControls .seg button{font-size:9px;padding:3px 1px}.routeChoice select{font-size:9px;height:22px}.routeChoice button{font-size:9px;padding:3px 1px}.routeLine #routeMoves button{font-size:9px;padding:2px 1px}.routeHeading{font-size:9px}.routeHeading span{font-size:8px}.routeLine{margin-top:2px}}
+</style>
+<style id="compact-merged-workspace">
+.compactWorkspaceTabs{display:none}.boardControls #numberBtn.on{background:#e0eee3;border-color:#80ab8d;color:#276341}.boardControls #numberBtn{white-space:nowrap;padding-left:9px;padding-right:9px}
+@media(max-height:700px) and (min-width:581px){#positionTools #transformScope,#positionTools .transformStatus,#positionTools .transformHint{display:none}.transformHead{margin-bottom:5px}.transformDialog .transformGrid button{min-height:29px;line-height:1.1;padding:3px 0}.transformGrid b{font-size:14px;line-height:15px}.transformGrid span{line-height:11px}.transformExtras{margin-top:5px}}
+@media(max-width:580px){#pveControls h2{display:none}.analysisCard .probability{height:8px;margin-top:3px}.analysisCard .winLabels{margin-top:0}.analysisCard .cardHead{margin-bottom:2px}.analysisActions{margin-top:5px}.analysisActions .btn{line-height:1.25;padding:4px 1px}.transformDialog .transformGrid button{line-height:1.1;min-height:29px;padding:2px 0}.transformGrid b{line-height:14px}.transformGrid span{line-height:10px}.boardControls #numberBtn{padding:4px 5px;font-size:9px}.transformHead{margin-bottom:4px}.transformExtras button{padding:4px 1px}.analyzer .azStat{line-height:1.25}.routeLine{margin-top:2px}}
+@media(min-width:581px) and (max-height:500px){main{grid-template-columns:minmax(160px,.65fr) minmax(450px,1.35fr)}aside{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.analysisColumn{display:contents}.analysisCard{grid-column:1;grid-row:1}#positionTools.positionTools{grid-column:3;grid-row:1}.playColumn{grid-column:2;grid-row:1}.analysisCard .cardHead{margin-bottom:2px}.analysisCard .probability{height:7px;margin-top:2px}.analysisCard .winLabels b{font-size:18px}.analysisCard .winLabels>span{font-size:9px}.analysisActions{gap:3px;margin-top:4px}.analysisActions .btn{font-size:9px;line-height:1.1;padding:4px 0}.analysisCard .analyzer{padding:4px;margin-top:4px}.analysisCard .azStat{font-size:8px;line-height:1.2}.analysisCard .azLabel,.analysisCard .azTime{font-size:8px}.analysisCard .routeHeading{font-size:9px}.analysisCard .routeHeading span{font-size:8px}.routeChoice{flex-wrap:wrap;gap:3px}.routeChoice select{height:21px;width:100%;font-size:8px}.routeChoice button{font-size:8px;padding:3px;flex:1}.routeLine #routeMoves button{font-size:8px}.routeLine #routeMoves small{font-size:7px}.recordCard .cardHead{flex-wrap:wrap;gap:2px}.recordCard .meta{font-size:8px}.recordPager{font-size:8px}.recordPager button{font-size:8px;padding:1px}.recordCard .moveList{min-height:18px}.recordCard .codeBtns button{font-size:8px;padding:4px 0}.recordCard>.hint{font-size:8px;line-height:1.2}.recordCard .positionHead label{font-size:9px}.positionHead .textBtn{font-size:8px}.studyFoot{font-size:7px;white-space:normal}.studyFoot>span{white-space:normal}#pveControls .settingLabel,#pveControls .field label{font-size:8px}.aiLabel span{font-size:7px}.studyHead h2{font-size:9px}.studyHead>span{font-size:8px}.boardControls #numberBtn{padding:4px;font-size:9px}}
+@media(max-width:580px){aside{display:block}.compactWorkspaceTabs{display:flex;gap:3px;padding:3px;border:1px solid #e0e9e3;border-radius:8px;background:#eef4f0;margin-bottom:4px}.compactWorkspaceTabs button{flex:1;border:0;border-radius:5px;background:transparent;color:#71877a;font:10px system-ui;padding:4px 0;cursor:pointer}.compactWorkspaceTabs button[aria-pressed="true"]{background:#fff;color:#276450;font-weight:600}.workspaceColumn{display:contents}.analysisColumn>.analysisCard,#positionTools.positionTools,.playColumn>.card{display:none}aside[data-panel=analysis] .analysisCard,aside[data-panel=tools] #positionTools.positionTools{display:block}aside[data-panel=play] .playColumn{display:flex;flex-direction:column;gap:4px}aside[data-panel=play] .playColumn>.card:not(.hidden){display:block}.recordCard{gap:3px}aside[data-panel=play] .recordCard{display:flex!important}.analysisCard .analysisActions{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.analysisCard .analyzer .azStat{display:flex;flex-wrap:wrap;gap:3px 10px}.routeChoice{flex-wrap:nowrap}.routeChoice select{flex:1}.transformGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.transformDialog .transformGrid button{min-height:33px;font-size:10px}.transformExtras button{font-size:10px;padding:5px}.transformHead h2{font-size:11px}.recordCard .replayPanel .studyFoot>span{white-space:normal}}
+</style>
+<style>
+@media(max-width:580px){aside[data-panel=play] #pveControls:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:7px;align-items:start}#pveControls .field{margin:0}#pveControls .aiLabel{flex-wrap:wrap;gap:0}#pveControls .aiLabel span{width:100%;font-size:8px;line-height:11px}#pveControls .aiLabel{margin-bottom:2px}#pveControls .settingLabel{margin-bottom:2px}#pveControls .seg button{line-height:1.4;padding:4px 1px}.recordCard .replayPanel{padding:3px 0}.recordCard .studyFoot{font-size:8px;margin-top:2px}.recordCard>.hint{line-height:1.2}.recordCard .moveList{min-height:18px}.recordCard .codeBtns button{padding:4px 1px}.recordCard .cardHead{min-height:17px}.recordCard{gap:3px}}
+@media(max-width:580px) and (max-height:700px){#pveControls .aiLabel span{display:none}#pveControls .seg button{padding:3px 1px}.recordCard .replayPanel{padding:2px 0}.studyFoot{margin-top:2px}.recordCard>.hint{font-size:8px}.recordCard .codeBtns button{padding:3px 1px}.recordCard .positionHead{min-height:14px}.recordCard .cardHead{min-height:15px}.recordCard .moveList{min-height:16px}}
+@media(min-width:581px) and (max-height:500px){.boardControls{flex-wrap:wrap;justify-content:center;gap:3px}.boardControls .statusbar{flex:1 0 100%;min-height:21px}.boardControls>.btn{flex:1;padding:4px 2px!important;white-space:nowrap;font-size:9px!important}.boardControls>.btn#newBtn{flex:1.5}.boardControls .statusbar #compactStatus{font-size:9px}}
+</style>
+<style>
+@media(max-width:580px){aside[data-panel=play] #quizBox:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:4px}#quizBox .field{margin:0}#quizBox .field label,#quizBox h2,#quizInfo{display:none}#quizBox select{height:25px;font-size:10px;padding:3px;width:100%;min-width:0}#quizBox .quizGrid{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0}#quizBox .quizGrid button{font-size:9px;line-height:1.3;padding:4px 1px}}
+@media(max-width:580px) and (max-height:700px){.recordCard .replayPanel{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 5px;align-items:center}.replayPanel .studyHead{grid-column:1;grid-row:1}.replayPanel .studyHead>span{display:none}.replayPanel .replayNav{grid-column:2;grid-row:1;margin:0}.replayPanel .studyFoot{grid-column:1/-1;margin:0;line-height:1.15}.recordCard textarea.codeBox{height:46px;min-height:46px;max-height:46px;line-height:12px;padding:4px}.recordCard .moveList .emptyRecord{font-size:10px;line-height:1.2}}
+@media(max-width:580px) and (max-height:650px){.app{grid-template-rows:28px minmax(0,1fr) 10px}.appHeader{height:28px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:28px;gap:4px}.appHeader .brand{grid-column:1;grid-row:1}.appHeader h1{font-size:13px;letter-spacing:0}.appHeader .topModeNav{grid-column:2;grid-row:1}.appHeader .headerRight{grid-column:3;grid-row:1;gap:3px}.appHeader #modeSeg{gap:1px;padding:2px}.appHeader #modeSeg button{font-size:9px;padding:4px 1px}.appHeader .engineStatusBtn{font-size:8px;padding:4px}.appHeader .engineStatusBtn::before{width:4px;height:4px;margin-right:3px}.appHeader #settingsBtn{font-size:9px;padding:4px 5px}}
+</style>
+<style>@media(max-height:700px) and (min-width:581px){.analysisColumn{gap:4px}#positionTools.positionTools{padding:6px}}</style>
 </head>
 <body>
 <div class="app">
-<header class="appHeader"><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋室</h1><div class="sub">落子之间，见下一步。</div></div></div><nav class="topModeNav" aria-label="游戏模式"><div class="seg" id="modeSeg"><button data-mode="pve">人机对战</button><button data-mode="quiz">习题练习</button><button data-mode="free">打谱研究</button></div></nav><div class="headerRight"><span class="localBadge">单机棋室 · 15 × 15</span><button id="engineStatusBtn" class="engineStatusBtn" aria-controls="engineLoadPanel" aria-expanded="true">引擎连接中</button><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection">      <div class="boardStage"><div class="boardWrap">
+<header class="appHeader"><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋室</h1><div class="sub">落子之间，见下一步。</div></div></div><nav class="topModeNav" aria-label="游戏模式"><div class="seg" id="modeSeg"><button data-mode="pve">对战研究</button><button data-mode="quiz">习题练习</button></div></nav><div class="headerRight"><span class="localBadge">单机棋室 · 15 × 15</span><button id="engineStatusBtn" class="engineStatusBtn" aria-controls="engineLoadPanel" aria-expanded="true">引擎连接中</button><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection">      <div class="boardStage"><div class="boardWrap">
         <div class="winbar left" id="barBlack"><i id="barBlackFill"></i><span id="barBlackTxt">黑 50%</span></div>
         <canvas id="board" aria-label="五子棋棋盘"></canvas>
         <div class="winbar right" id="barWhite"><i id="barWhiteFill"></i><span id="barWhiteTxt">白 50%</span></div>
@@ -920,7 +953,27 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
         <span class="live" id="addr"></span>
         <button class="iconBtn" id="shotBtn" title="截图保存（含当前局面）" aria-label="截图保存">📷</button>
         <button class="iconBtn" id="soundBtn" title="落子音效开关" aria-label="落子音效开关">🔊</button>
-      </div><button class="btn" id="undoBtn">悔棋</button><button class="btn" id="resignBtn">认输</button><button class="btn primary" id="newBtn">新开一局</button></div><div class="boardFoot"><span>右键棋盘可悔棋</span><span>本机计算 · 安心对弈</span></div></section><aside><div class="card" id="pveControls"><h2>对局</h2><div id="ruleField"><label class="settingLabel">对局规则</label><div class="seg" id="ruleSeg"><button data-rule="renju">连珠禁手</button><button data-rule="free">自由规则</button></div><div class="hint" id="ruleHint"></div></div><div class="field"><label class="aiLabel">AI执子 <span id="aiControlHint">可同时选黑白</span></label><div class="seg aiControlSeg" id="colorSeg"><button id="aiBlackBtn" data-ai="1" aria-pressed="false">AI执黑</button><button id="aiWhiteBtn" data-ai="2" aria-pressed="true">AI执白</button><button id="aiPauseBtn" aria-pressed="false">暂停</button></div></div><button class="btn" id="researchBtn">保留当前局面，进入研究</button></div><div class="card analysisCard"><div class="cardHead"><h2>局面分析</h2><button class="textBtn" id="positionToolsBtn" aria-haspopup="dialog" aria-controls="positionTools" title="旋转、镜像、平移当前盘面">↻ 盘面变换</button></div><div class="winLabels"><span><i class="chip b"></i>黑方 <b id="blackPercent">50<span>%</span></b></span><span><b id="whitePercent">50<span>%</span></b>白方 <i class="chip w"></i></span></div><div class="probability" role="img" aria-label="黑白预估胜率各 50%" id="probability"><i id="probBlack" style="width:50%"></i></div><div class="hint rateHint" id="rateHint">等待引擎评估 · 胜率为引擎估计</div><div class="analysisActions"><button class="btn" id="stepBtn" title="替当前行棋方计算并落一手；人机对手随后正常应答">计算一手</button><button class="btn primary" id="analyzeBtn">计算分析</button><button class="btn" id="scanBtn">扫描分析</button><div class="balanceTools"><button class="btn" id="balanceBtn">平衡点</button><button id="balanceCountBtn" class="balanceCountBtn" title="1点搜索一手；2点搜索连续两手的平衡方案">1点</button></div></div><div class="hint" id="analysisHelp">候选点实时显示数值；再次点击停止。</div><div class="analyzer idle" id="analyzer"><span class="azLabel"><i class="azDot"></i>搜索统计</span><span class="azBar hidden"><i id="azBlack"></i><i id="azWhite"></i></span><span class="azTime" id="anaTime">—</span><span class="azStat" id="azStat"><span>深度 <b>—</b></span><span>速度 <b>—</b></span><span>节点 <b>—</b></span><span>用时 <b>—</b></span><span class="azEval">黑方评估 <b>—</b></span></span><span class="azPv hidden" id="azPv"></span></div><div id="routeStudy" class="routeStudy"><div class="routeHeading"><label for="routeSelect">候选路线</label><span id="routeProgress">路线 · —</span></div><div class="routeChoice"><select id="routeSelect" aria-label="候选路线"><option>暂无候选路线</option></select><button id="routePreviewBtn" aria-pressed="false" disabled>预览变化</button></div><div class="routeLine"><button id="routePagePrev" aria-label="上一段路线或上一步预览">‹</button><div id="routeMoves"></div><button id="routePageNext" aria-label="下一段路线或下一步预览">›</button></div><div id="previewSteps" class="hidden"><input id="previewRange" type="range" min="0" max="0" value="0" step="1" aria-label="变化预览进度"><button id="previewApply" title="将此路线的第一手正式落到棋盘上">落此点</button></div></div><div class="mateBadge" id="mateBadge"></div></div>      <div class="card hidden" id="quizBox">
+      </div><button class="btn" id="numberBtn" aria-pressed="false" aria-label="显示序号">序号</button><button class="btn" id="undoBtn">悔棋</button><button class="btn" id="resignBtn">认输</button><button class="btn primary" id="newBtn">新开一局</button></div><div class="boardFoot"><span>右键棋盘可悔棋</span><span>本机计算 · 安心对弈</span></div></section><aside data-panel="play"><nav class="compactWorkspaceTabs" aria-label="棋盘操作区"><button data-panel="analysis" aria-pressed="false">分析</button><button data-panel="play" aria-pressed="true" id="compactPlayLabel">对局棋谱</button><button data-panel="tools" aria-pressed="false">盘面</button></nav><div class="workspaceColumn analysisColumn"><div class="card analysisCard"><div class="cardHead"><h2>局面分析</h2></div><div class="winLabels"><span><i class="chip b"></i>黑方 <b id="blackPercent">50<span>%</span></b></span><span><b id="whitePercent">50<span>%</span></b>白方 <i class="chip w"></i></span></div><div class="probability" role="img" aria-label="黑白预估胜率各 50%" id="probability"><i id="probBlack" style="width:50%"></i></div><div class="hint rateHint" id="rateHint">等待引擎评估 · 胜率为引擎估计</div><div class="analysisActions"><button class="btn" id="stepBtn" title="替当前行棋方计算并落一手；人机对手随后正常应答">计算一手</button><button class="btn primary" id="analyzeBtn">计算分析</button><button class="btn" id="scanBtn">扫描分析</button><div class="balanceTools"><button class="btn" id="balanceBtn">平衡点</button><button id="balanceCountBtn" class="balanceCountBtn" title="1点搜索一手；2点搜索连续两手的平衡方案">1点</button></div></div><div class="hint" id="analysisHelp">候选点实时显示数值；再次点击停止。</div><div class="analyzer idle" id="analyzer"><span class="azLabel"><i class="azDot"></i>搜索统计</span><span class="azBar hidden"><i id="azBlack"></i><i id="azWhite"></i></span><span class="azTime" id="anaTime">—</span><span class="azStat" id="azStat"><span>深度 <b>—</b></span><span>速度 <b>—</b></span><span>节点 <b>—</b></span><span>用时 <b>—</b></span><span class="azEval">黑方评估 <b>—</b></span></span><span class="azPv hidden" id="azPv"></span></div><div id="routeStudy" class="routeStudy"><div class="routeHeading"><label for="routeSelect">候选路线</label><span id="routeProgress">路线 · —</span></div><div class="routeChoice"><select id="routeSelect" aria-label="候选路线"><option>暂无候选路线</option></select><button id="routePreviewBtn" aria-pressed="false" disabled>预览变化</button></div><div class="routeLine"><button id="routePagePrev" aria-label="上一段路线或上一步预览">‹</button><div id="routeMoves"></div><button id="routePageNext" aria-label="下一段路线或下一步预览">›</button></div><div id="previewSteps" class="hidden"><input id="previewRange" type="range" min="0" max="0" value="0" step="1" aria-label="变化预览进度"><button id="previewApply" title="将此路线的第一手正式落到棋盘上">落此点</button></div></div><div class="mateBadge" id="mateBadge"></div></div><div id="positionTools" class="card positionTools" role="region" aria-labelledby="positionToolsTitle" aria-describedby="transformScope">
+<div class="transformDialog">
+<div class="transformHead"><h2 id="positionToolsTitle">盘面变换</h2></div>
+<p id="transformScope">保留手数与执子；作用于整份棋谱，含回放后续。</p>
+<div class="transformStatus"><span id="transformState">空棋盘</span><span>平移每次一格</span></div>
+<div class="transformGrid" aria-label="旋转、镜像和平移">
+<button id="xfRotate" data-transform="rotate"><b>↻</b><span>旋转 90°</span></button>
+<button id="xfMirrorX" data-transform="mirrorX"><b>↔</b><span>左右镜像</span></button>
+<button id="xfMirrorY" data-transform="mirrorY"><b>↕</b><span>上下镜像</span></button>
+<button id="xfMain" data-transform="main"><b>⤡</b><span>主对角镜像</span></button>
+<button id="xfUp" data-transform="up"><b>↑</b><span>上移</span></button>
+<button id="xfAnti" data-transform="anti"><b>⤢</b><span>副对角镜像</span></button>
+<button id="xfLeft" data-transform="left"><b>←</b><span>左移</span></button>
+<button id="xfDown" data-transform="down"><b>↓</b><span>下移</span></button>
+<button id="xfRight" data-transform="right"><b>→</b><span>右移</span></button>
+</div>
+<p class="transformHint" id="transformHint" role="status">变换后清除旧分析；到边界时禁用对应方向。</p>
+<div class="transformExtras"><button id="clearBoardBtn">清空棋盘</button></div>
+<div class="transformFooter"><button id="transformUndo" disabled>撤销变换</button></div>
+</div></div>
+</div><div class="workspaceColumn playColumn"><div class="card" id="pveControls"><h2>对局</h2><div id="ruleField"><label class="settingLabel">对局规则</label><div class="seg" id="ruleSeg"><button data-rule="renju">连珠禁手</button><button data-rule="free">自由规则</button></div><div class="hint" id="ruleHint"></div></div><div class="field"><label class="aiLabel">AI执子 <span id="aiControlHint">可同时选黑白</span></label><div class="seg aiControlSeg" id="colorSeg"><button id="aiBlackBtn" data-ai="1" aria-pressed="false">AI执黑</button><button id="aiWhiteBtn" data-ai="2" aria-pressed="true">AI执白</button><button id="aiPauseBtn" aria-pressed="false">暂停</button></div></div></div>      <div class="card hidden" id="quizBox">
         <h2>习题库</h2>
         <div class="field"><label>题组</label><select id="quizGroup" class="sel" autocomplete="off"></select></div>
         <div class="field"><label>题目</label><select id="quizPick" class="sel" autocomplete="off"></select></div>
@@ -932,11 +985,11 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
         </div>
         <div class="hint" id="quizInfo">—</div>
       </div>
-      <div class="card hidden" id="freeBox">
+<div class="card recordCard"><div class="cardHead"><h2>棋谱</h2><span id="moveCount" class="meta">0 手</span><div class="recordPager"><button id="recordPrev" aria-label="上一页棋谱">上页</button><span id="recordPage"></span><button id="recordNext" aria-label="下一页棋谱">下页</button></div></div><div id="moveList" class="moveList" aria-label="落子记录"></div>      <div class="replayPanel" id="replayPanel">
 <div class="studyHead"><h2>回放</h2><span id="replayPosition">0 / 0 手</span></div>
 <div class="replayNav"><button id="replayFirst" aria-label="回到开头">⏮</button><button id="replayPrev" aria-label="上一步">‹</button><input type="range" id="replayRange" min="0" max="0" value="0" step="1" aria-label="棋谱回放进度"><button id="replayNext" aria-label="下一步">›</button><button id="replayLast" aria-label="跳到最后">⏭</button></div>
-<div class="studyFoot"><span id="replayHint">自由落子 · 可点棋谱回看</span><button id="backBtn" class="textBtn hidden">返回对局</button></div><button id="freeAnalyze" class="hidden">引擎算最优解</button><span id="freeInfo" class="hidden"></span></div>
-<div class="card recordCard"><div class="cardHead"><h2>棋谱</h2><span id="moveCount" class="meta">0 手</span><div class="recordPager"><button id="recordPrev" aria-label="上一页棋谱">上页</button><span id="recordPage"></span><button id="recordNext" aria-label="下一页棋谱">下页</button></div></div><div id="moveList" class="moveList" aria-label="落子记录"></div><div class="positionHead"><label for="posCode">局面代码</label><button class="textBtn" id="codeGen" title="复制含棋子颜色和行棋方的完整代码">完整局面</button></div><textarea id="posCode" rows="3" class="codeBox" spellcheck="false" aria-label="局面代码" placeholder="H8I7H7…"></textarea><div class="codeBtns"><button id="codeCopy">复制局面</button><button id="codeLoad">载入局面</button><button id="copyRecord">复制棋谱</button></div><div class="hint">连续坐标按黑白交替载入；任意摆子请复制「完整局面」。</div></div>      <div class="card" id="scoreCard">
+<div class="studyFoot"><span id="replayHint">自由落子 · 可点棋谱回看</span></div></div>
+<div class="positionHead"><label for="posCode">局面代码</label><button class="textBtn" id="codeGen" title="复制含棋子颜色和行棋方的完整代码">完整局面</button></div><textarea id="posCode" rows="3" class="codeBox" spellcheck="false" aria-label="局面代码" placeholder="H8I7H7…"></textarea><div class="codeBtns"><button id="codeCopy">复制局面</button><button id="codeLoad">载入局面</button><button id="copyRecord">复制棋谱</button></div><div class="hint">连续坐标按黑白交替载入；任意摆子请复制「完整局面」。</div></div>      <div class="card" id="scoreCard">
         <h2>比分</h2>
         <div class="score">
           <div class="side"><span class="chip b"></span>黑 <b id="scoreBlack">0</b></div>
@@ -945,7 +998,7 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
         </div>
       </div>
 
-</aside></main>
+</div></aside></main>
 
   <footer>
     爱五子棋室 · 南通陈有志 · ntcyz@126.com
@@ -961,26 +1014,6 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
 <p id="engineLoadHint" role="status" aria-live="polite">进度按实际收到的资源计算。</p>
 <div class="engineLoadFoot"><span>全部计算在本机完成</span><button id="engineLoadRetry">重新加载</button></div>
 </section>
-<div id="positionTools" class="positionTools hidden" role="dialog" aria-modal="true" aria-labelledby="positionToolsTitle" aria-describedby="transformScope">
-<div class="transformDialog">
-<div class="transformHead"><h2 id="positionToolsTitle">局面工具</h2><button id="positionToolsClose" aria-label="关闭局面工具">×</button></div>
-<p id="transformScope">保留手数与执子；作用于整份棋谱，含回放后续。</p>
-<div class="transformStatus"><span id="transformState">空棋盘</span><span>平移每次一格</span></div>
-<div class="transformGrid" aria-label="旋转、镜像和平移">
-<button id="xfRotate" data-transform="rotate"><b>↻</b><span>旋转 90°</span></button>
-<button id="xfMirrorX" data-transform="mirrorX"><b>↔</b><span>左右镜像</span></button>
-<button id="xfMirrorY" data-transform="mirrorY"><b>↕</b><span>上下镜像</span></button>
-<button id="xfMain" data-transform="main"><b>⤡</b><span>主对角镜像</span></button>
-<button id="xfUp" data-transform="up"><b>↑</b><span>上移</span></button>
-<button id="xfAnti" data-transform="anti"><b>⤢</b><span>副对角镜像</span></button>
-<button id="xfLeft" data-transform="left"><b>←</b><span>左移</span></button>
-<button id="xfDown" data-transform="down"><b>↓</b><span>下移</span></button>
-<button id="xfRight" data-transform="right"><b>→</b><span>右移</span></button>
-</div>
-<p class="transformHint" id="transformHint" role="status">变换后清除旧分析；到边界时禁用对应方向。</p>
-<div class="transformExtras"><button id="numberBtn" aria-pressed="false">手数编号</button><button id="clearBoardBtn">清空棋盘</button></div>
-<div class="transformFooter"><button id="transformUndo" disabled>撤销变换</button><button id="positionToolsDone">完成</button></div>
-</div></div>
 
 <script id="engine-src" type="text/plain">
 /*!
@@ -1844,7 +1877,18 @@ function getAIWorker() {
   let replayRecord = null, replayEndTurn = BLACK;
   let routeLines = [], routeSelectedKey = '', routePreview = null, routeOffset = 0;
   const coordinate = p => String.fromCharCode(65 + p[0]) + (p[1] + 1);
-  let transformUndoStack = [];
+  let transformUndoStack = [], quizOrientation = [];
+  function mapQuizPoint(point) {
+    let x=point.x,y=point.y;
+    quizOrientation.forEach(kind=>{[x,y]=positionTransforms[kind].map(x,y);});
+    return {...point,x,y};
+  }
+  function transformWithinBounds(kind,record) {
+    if(!mapPositionRecord(kind,record))return false;
+    if(state.mode!=="quiz")return true;
+    const q=QUIZ_BANK[state.quizIndex];
+    return (q?.answer||[]).every(point=>{const p=mapQuizPoint(point),[x,y]=positionTransforms[kind].map(p.x,p.y);return inb(x,y);});
+  }
   const positionTransforms = {
     rotate: {id:'xfRotate',label:'顺时针旋转 90°',map:(x,y)=>[N-1-y,x]},
     mirrorX: {id:'xfMirrorX',label:'左右镜像',map:(x,y)=>[N-1-x,y]},
@@ -1857,7 +1901,7 @@ function getAIWorker() {
     right: {id:'xfRight',label:'右移一格',map:(x,y)=>[x+1,y]}
   };
   function resetReplay() {
-    replayRecord = null; transformUndoStack=[]; closePositionTools(false);
+    replayRecord = null; transformUndoStack=[]; quizOrientation=[]; closePositionTools(false);
   }
   function mapPositionRecord(kind,record) {
     const transform=positionTransforms[kind];if(!transform)return null;
@@ -1871,35 +1915,26 @@ function getAIWorker() {
   }
   function syncPositionTools() {
     if(!$('positionTools'))return;
-    const record=studyRecord(),locked=state.mode==='quiz'||state.thinking||state.over;
+    const record=studyRecord(),locked=false;
     Object.keys(positionTransforms).forEach(kind=>{
-      const t=positionTransforms[kind],b=$(t.id),boundary=record.length&&!mapPositionRecord(kind,record);
+      const t=positionTransforms[kind],b=$(t.id),boundary=record.length&&!transformWithinBounds(kind,record);
       if(!b)return;
       b.disabled=locked||!record.length||!!boundary;
       b.title=boundary?'整份棋谱已到边界，不能继续'+t.label:t.label;
     });
+    $('transformScope').textContent=state.mode==='quiz'?'题面与答案同步变换；边界外方向不可用。':'作用于完整棋谱，含回放后续；变换时暂停AI。';
     $('transformState').textContent=record.length?'当前 '+state.history.length+' / 共 '+record.length+' 手':'空棋盘 · 请先摆子或载入棋谱';
     $('transformUndo').disabled=locked||!transformUndoStack.length;
     $('numberBtn').setAttribute('aria-pressed',String(!!state.showNumbers));
     $('numberBtn').classList.toggle('on',!!state.showNumbers);
-    $('clearBoardBtn').disabled=locked||state.mode!=='free'||!record.length;
-    $('clearBoardBtn').classList.toggle('hidden',state.mode!=='free');
+    $('clearBoardBtn').disabled=state.mode==='quiz'||!record.length;
+    $('clearBoardBtn').classList.toggle('hidden',state.mode==='quiz');
   }
-  function openPositionTools() {
-    if(state.mode==='quiz')return;
-    if(state.mode==='pve')changeAIControl(state.aiMask,true);
-    syncPositionTools();
-    $('transformHint').textContent=state.mode==='pve'?'AI已暂停；变换后可点「继续」从当前盘面接着下。':'变换后清除旧分析；到边界时禁用对应方向。';
-    $('positionTools').classList.remove('hidden');
-    $('positionToolsClose').focus();
-  }
-  function closePositionTools(restoreFocus) {
-    if(!$('positionTools'))return;
-    $('positionTools').classList.add('hidden');
-    if(restoreFocus)$('positionToolsBtn')?.focus();
-  }
+  function openPositionTools() { syncPositionTools(); }
+  function closePositionTools() {}
   function commitPositionTransform(record) {
     const cursor=state.history.length;
+    cancelAIWork();if(state.mode==='pve'&&state.aiMask)state.aiPaused=true;
     aiSeq++;state.version++;resetAnalyzer();
     if(replayRecord)replayRecord=record.map(h=>({...h}));
     state.history=record.slice(0,cursor).map(h=>({...h}));
@@ -1910,28 +1945,33 @@ function getAIWorker() {
     syncPositionTools();
   }
   function transformPosition(kind) {
-    if(state.mode==='quiz'||state.thinking||state.over||!positionTransforms[kind])return false;
+    if(!positionTransforms[kind])return false;
     const record=studyRecord();
     if(!record.length){$('transformHint').textContent='请先摆子或载入棋谱。';return false;}
     const mapped=mapPositionRecord(kind,record);
-    if(!mapped){$('transformHint').textContent='完整棋谱已到边界，无法'+positionTransforms[kind].label+'。';return false;}
-    transformUndoStack.push(record.map(h=>({...h})));
+    if(!mapped||!transformWithinBounds(kind,record)){$('transformHint').textContent='棋谱或习题答案已到边界，无法'+positionTransforms[kind].label+'。';return false;}
+    transformUndoStack.push({record:record.map(h=>({...h})),orientation:quizOrientation.slice()});
+    if(state.mode==='quiz')quizOrientation.push(kind);
     if(transformUndoStack.length>32)transformUndoStack.shift();
     commitPositionTransform(mapped);
     $('transformHint').textContent='已'+positionTransforms[kind].label+' · 旧分析已清除';
+    if(state.mode==='quiz')maybeAI();
     return true;
   }
   function undoPositionTransform() {
-    if(state.mode==='quiz'||state.thinking||state.over||!transformUndoStack.length)return;
-    commitPositionTransform(transformUndoStack.pop());
+    if(!transformUndoStack.length)return;
+    const previous=transformUndoStack.pop();quizOrientation=previous.orientation;
+    commitPositionTransform(previous.record);
+    if(state.mode==='quiz')maybeAI();
     $('transformHint').textContent='已撤销上次变换 · 旧分析已清除';
   }
-  function studyRecord() { return state.mode === 'free' && replayRecord ? replayRecord : state.history; }
+  function studyRecord() { return state.mode !== 'quiz' && replayRecord ? replayRecord : state.history; }
   function jumpReplay(cursor) {
-    if (state.mode !== 'free' || state.thinking) return;
+    if (state.mode === 'quiz') return;
     if (!replayRecord) { replayRecord = state.history.map(h=>({...h})); replayEndTurn = state.turn; }
     const n = Math.max(0, Math.min(replayRecord.length, Math.round(Number(cursor)||0)));
     if (n === state.history.length) return;
+    cancelAIWork();if(state.mode==='pve'&&state.aiMask)state.aiPaused=true;
     aiSeq++; state.version++; resetAnalyzer();
     state.history = replayRecord.slice(0,n).map(h=>({...h}));
     state.board = new Uint8Array(N*N);
@@ -1944,12 +1984,12 @@ function getAIWorker() {
     if (!$('replayRange')) return;
     const n=state.history.length,total=studyRecord().length;
     $('replayRange').max=total; $('replayRange').value=n;
-    $('replayRange').disabled=state.thinking||!total;
+    $('replayRange').disabled=!total;
     $('replayPosition').textContent=n+' / '+total+' 手';
     $('replayRange').setAttribute('aria-valuetext','第 '+n+' 手，共 '+total+' 手');
-    ['replayFirst','replayPrev'].forEach(id=>{$(id).disabled=state.thinking||n===0;});
-    ['replayNext','replayLast'].forEach(id=>{$(id).disabled=state.thinking||n===total;});
-    $('replayHint').textContent=n<total?'回放中 · 落子将改写后续':'自由落子 · 可点棋谱回看';
+    ['replayFirst','replayPrev'].forEach(id=>{$(id).disabled=n===0;});
+    ['replayNext','replayLast'].forEach(id=>{$(id).disabled=n===total;});
+    $('replayHint').textContent=n<total?'回放中 · 落子将改写后续':'点棋谱回看 · 回放时自动暂停AI';
     syncPositionTools();
   }
   function clearRouteStudy() {
@@ -2007,7 +2047,7 @@ function getAIWorker() {
     $('previewRange').max=r?r.line.length:0; $('previewRange').value=step;
     $('previewRange').setAttribute('aria-valuetext','预览到第 '+step+' 手');
     $('previewNotice').classList.toggle('hidden',!preview);
-    const pair=state.mode==='free'&&r?.kind==='balance'&&r.balanceCount===2;
+    const pair=(state.mode==='free'||state.mode==='pve'&&(state.aiPaused||state.aiMask===0))&&r?.kind==='balance'&&r.balanceCount===2;
     $('previewApply').textContent=pair?'落两手':'落此点';
     $('previewApply').title=pair?'将平衡方案的连续两手正式落到棋盘上':'将此路线的第一手正式落到棋盘上';
     $('previewApply').disabled=state.over||state.thinking||(state.mode==='pve'?!manualTurn():state.mode==='quiz'&&state.turn!==state.humanColor);
@@ -2326,7 +2366,7 @@ function getAIWorker() {
     }
 
     // 手数序号（打谱可开关）
-    if (state.showNumbers && state.mode === "free" && state.history.length) {
+    if (state.showNumbers && state.history.length) {
       ctx.save();
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.font = "700 " + Math.round(geo.cell * 0.38) + "px system-ui,sans-serif";
@@ -2558,7 +2598,7 @@ function getAIWorker() {
 
   function placeStone(i) {
     if (state.over || routePreview) return;
-    if(state.mode==='free') resetReplay();
+    if(state.mode!=='quiz') resetReplay();
     else transformUndoStack=[];
     state.version++;
     resetAnalyzer();
@@ -2725,9 +2765,9 @@ function getAIWorker() {
     }
     const numberBtnSync = $("numberBtn");
     if (numberBtnSync) numberBtnSync.classList.toggle("on", !!state.showNumbers);
-    const quizBox = $("quizBox"), freeBox = $("freeBox");
+    const quizBox = $("quizBox"), freeBox = $("replayPanel");
     if (quizBox) quizBox.classList.toggle("hidden", state.mode !== "quiz");
-    if (freeBox) freeBox.classList.toggle("hidden", state.mode !== "free");
+    if (freeBox) freeBox.classList.toggle("hidden", state.mode === "quiz");
 
     [els.modeSeg, els.ruleSeg, els.colorSeg, els.diffSeg].forEach((seg) => {
       seg.querySelectorAll("button").forEach((b) => b.classList.remove("on"));
@@ -2887,7 +2927,7 @@ function getAIWorker() {
     const q = QUIZ_BANK[state.quizIndex];
     if (!q) return;
     const k = state.history.length - state.quizBase;
-    const rest = q.answer.slice(k);
+    const rest = q.answer.slice(k).map(mapQuizPoint);
     if (!rest.length) { toast("答案已走完或本题未收录答案", 2200); return; }
     analysisRoute = rest.slice(0, 8).map(function (s) { return { x: s.x, y: s.y }; });
     draw();
@@ -2897,7 +2937,8 @@ function getAIWorker() {
   /* ---------------- 打谱分析 ---------------- */
   function clearBoard() {
     resetReplay();
-    if (state.mode !== "free") return;
+    if (state.mode === 'quiz') return;
+    cancelAIWork();state.aiPaused=!!state.aiMask;
     aiSeq++;
     state.version++;
     state.board = new Uint8Array(N * N);
@@ -2963,7 +3004,7 @@ function getAIWorker() {
     codeDirty = false;
     aiSeq++;
     state.version++;
-    state.mode = "free";
+    state.mode = 'pve';state.aiPaused=!!state.aiMask;cancelAIWork();
     state.board = board;
     state.history = history;
     state.turn = turn;
@@ -3193,7 +3234,7 @@ function getAIWorker() {
       g.restore();
 
       const q = state.mode === "quiz" ? QUIZ_BANK[state.quizIndex] : null;
-      const title = q ? q.title : (state.mode === "free" ? (researchSnapshot ? "打谱研究" : "打谱") : "人机对战");
+      const title = q ? q.title : "对战研究";
       let sub = "";
       if (q) {
         sub = q.group + " · 题面 " + q.setup.length + " 子" + (quizSolved.has(q.id) ? " · 已解开" : "");
@@ -3509,6 +3550,7 @@ function getAIWorker() {
 
   function undo() {
     const floor = state.mode === "quiz" ? state.quizBase : 0;
+    if(state.mode!=='quiz')resetReplay();
     if (state.thinking || state.history.length <= floor) return;
     aiSeq++;
     state.version++;
@@ -3920,12 +3962,12 @@ function renderAnalysis(info) {
   els.modeSeg.addEventListener("click", (e) => {
     const b = e.target.closest("button[data-mode]");
     if (!b) return;
-    cancelAIWork();
     const targetMode = b.dataset.mode;
-    if (targetMode === "pve" && researchSnapshot) { endResearch(); return; }
+    if(targetMode===state.mode)return;
+    cancelAIWork();
     if (researchSnapshot) researchSnapshot = null;
     state.mode = targetMode;
-    if (state.mode === "free") state.rule = "renju";
+    
     if (state.mode === "quiz") { loadQuiz(state.quizIndex || 0); return; }
     newGame(true);
   });
@@ -4066,7 +4108,7 @@ function renderAnalysis(info) {
   const codeLoadEl = $("codeLoad");
   if (codeLoadEl) codeLoadEl.addEventListener("click", function () {
     const el = $("posCode");
-    if (el && loadPositionFromCode(el.value)) toast("局面已载入（打谱）", 2400);
+    if (el && loadPositionFromCode(el.value)) toast("局面已载入 · AI已暂停", 2400);
   });
 
   const timeSegEl = $("timeSeg");
@@ -4123,11 +4165,17 @@ function renderAnalysis(info) {
 
   function syncWorkspace() {
     document.body.dataset.mode = state.mode;
+    $('compactPlayLabel').textContent=state.mode==='quiz'?'题目棋谱':'对局棋谱';
+    const workspace=document.querySelector('aside');
+    if(workspace.dataset.mode!==state.mode){
+      workspace.dataset.mode=state.mode;workspace.dataset.panel='play';
+      document.querySelectorAll('.compactWorkspaceTabs button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.panel==='play')));
+    }
     $('pveControls').classList.toggle('hidden',state.mode!=='pve');
     els.newBtn.classList.toggle('hidden',state.mode==='quiz');
     els.undoBtn.classList.toggle('hidden',state.mode!=='pve');
     els.resignBtn.classList.toggle('hidden',state.mode!=='pve');
-    $('positionToolsBtn').classList.toggle('hidden',state.mode==='quiz');
+    
     $('stepBtn').classList.toggle('hidden',state.mode==='quiz');
     $('analyzeBtn').classList.toggle('hidden',state.mode==='quiz');
     $('scanBtn').classList.toggle('hidden',state.mode==='quiz');
@@ -4151,11 +4199,11 @@ function renderAnalysis(info) {
     if (key !== recordHistoryKey) { recordHistoryKey=key; recordPage=-1; }
     const pages=Math.max(1,Math.ceil(record.length/perPage));
     const page=recordPage<0?pages-1:Math.min(recordPage,pages-1);
-    $('moveCount').textContent=state.mode==='free'?state.history.length+' / '+record.length+' 手':record.length+' 手';
+    $('moveCount').textContent=state.mode!=='quiz'?state.history.length+' / '+record.length+' 手':record.length+' 手';
     $('recordPage').textContent=(page+1)+'/'+pages;
     $('recordPrev').disabled=page===0; $('recordNext').disabled=page===pages-1;
     $('recordPrev').dataset.page=String(page); $('recordNext').dataset.page=String(page);
-    $('moveList').innerHTML=record.length?record.slice(page*perPage,(page+1)*perPage).map(function(h,j){const n=page*perPage+j+1;return '<button type="button" class="moveToken '+(state.mode==='free'&&n===state.history.length?'current':'')+'" data-replay="'+n+'" '+(state.mode==='free'?'aria-label="回看第 '+n+' 手"':'disabled')+'><small>'+n+'</small><i class="chip '+(h.color===BLACK?'b':'w')+'"></i>'+String.fromCharCode(65+h.i%N)+(Math.floor(h.i/N)+1)+'</button>';}).join(''):'<span class="emptyRecord">等待第一手</span>';
+    $('moveList').innerHTML=record.length?record.slice(page*perPage,(page+1)*perPage).map(function(h,j){const n=page*perPage+j+1;return '<button type="button" class="moveToken '+(state.mode!=='quiz'&&n===state.history.length?'current':'')+'" data-replay="'+n+'" '+(state.mode!=='quiz'?'aria-label="回看第 '+n+' 手"':'disabled')+'><small>'+n+'</small><i class="chip '+(h.color===BLACK?'b':'w')+'"></i>'+String.fromCharCode(65+h.i%N)+(Math.floor(h.i/N)+1)+'</button>';}).join(''):'<span class="emptyRecord">等待第一手</span>';
   }
   $('recordPrev').addEventListener('click',function(){recordPage=Math.max(0,Number(this.dataset.page)-1);renderMoveList();});
   $('recordNext').addEventListener('click',function(){recordPage=Number(this.dataset.page)+1;renderMoveList();});
@@ -4189,7 +4237,7 @@ function renderAnalysis(info) {
   $('replayNext').addEventListener('click',()=>jumpReplay(state.history.length+1));
   $('replayLast').addEventListener('click',()=>jumpReplay(studyRecord().length));
   $('replayRange').addEventListener('input',e=>jumpReplay(e.target.value));
-  $('moveList').addEventListener('click',e=>{const b=e.target.closest('[data-replay]');if(b&&state.mode==='free')jumpReplay(+b.dataset.replay);});
+  $('moveList').addEventListener('click',e=>{const b=e.target.closest('[data-replay]');if(b&&state.mode!=='quiz')jumpReplay(+b.dataset.replay);});
   $('routeSelect').addEventListener('change',e=>selectStudyRoute(e.target.value,false));
   $('routePreviewBtn').addEventListener('click',()=>{
     if(routePreview){routePreview=null;renderRouteStudy();draw();}
@@ -4199,7 +4247,7 @@ function renderAnalysis(info) {
   $('previewRange').addEventListener('input',e=>setPreviewStep(e.target.value));
   $('previewApply').addEventListener('click',()=>{
     const r=selectedRoute();if(!routePreview||!r||state.over||state.thinking||(state.mode==='pve'?!manualTurn():state.mode==='quiz'&&state.turn!==state.humanColor)||state.turn!==r.side)return;
-    const count=state.mode==='free'&&r.kind==='balance'&&r.balanceCount===2?2:1,points=r.line.slice(0,count);
+    const count=(state.mode==='free'||state.mode==='pve'&&(state.aiPaused||state.aiMask===0))&&r.kind==='balance'&&r.balanceCount===2?2:1,points=r.line.slice(0,count);
     if(points.length!==count||points.some(p=>state.board[idx(p[0],p[1])])||new Set(points.map(p=>p.join(','))).size!==count)return;
     if(!legalEngineMove({x:points[0][0],y:points[0][1]},state.turn)){toast('当前局面不能采用该着法');return;}
     routePreview=null;points.forEach(p=>placeStone(idx(p[0],p[1])));
@@ -4208,27 +4256,20 @@ function renderAnalysis(info) {
   $('routePageNext').addEventListener('click',()=>{if(routePreview)setPreviewStep(routePreview.step+1);else{routeOffset+=3;renderRouteStudy();}});
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&routePreview){routePreview=null;renderRouteStudy();draw();return;}
-    if(e.target.closest('input,textarea,select,[contenteditable="true"]')||!$('settingsModal').classList.contains('hidden')||!$('positionTools').classList.contains('hidden'))return;
+    if(e.target.closest('input,textarea,select,[contenteditable="true"]')||!$('settingsModal').classList.contains('hidden'))return;
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
       if(routePreview){e.preventDefault();setPreviewStep(routePreview.step+(e.key==='ArrowRight'?1:-1));}
-      else if(state.mode==='free'){e.preventDefault();jumpReplay(state.history.length+(e.key==='ArrowRight'?1:-1));}
+      else if(state.mode!=='quiz'){e.preventDefault();jumpReplay(state.history.length+(e.key==='ArrowRight'?1:-1));}
     }
   });
-  $('positionToolsBtn').addEventListener('click',openPositionTools);
-  $('positionToolsClose').addEventListener('click',()=>closePositionTools(true));
-  $('positionToolsDone').addEventListener('click',()=>closePositionTools(true));
-  $('positionTools').addEventListener('click',e=>{if(e.target===$('positionTools'))closePositionTools(true);});
   $('positionTools').addEventListener('click',e=>{const b=e.target.closest('[data-transform]');if(b)transformPosition(b.dataset.transform);});
   $('transformUndo').addEventListener('click',undoPositionTransform);
-  $('positionTools').addEventListener('keydown',e=>{
-    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closePositionTools(true);return;}
-    if(e.key!=='Tab')return;
-    const focusable=Array.from($('positionTools').querySelectorAll('button')).filter(b=>!b.disabled&&b.getClientRects().length);
-    const first=focusable[0],last=focusable[focusable.length-1];
-    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
-    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
-  });
-  /* ---------------- 启动 ---------------- */
+  document.querySelector('.compactWorkspaceTabs').addEventListener('click',e=>{
+    const b=e.target.closest('[data-panel]');if(!b)return;
+    document.querySelector('aside').dataset.panel=b.dataset.panel;
+    document.querySelectorAll('.compactWorkspaceTabs button').forEach(button=>button.setAttribute('aria-pressed',String(button===b)));
+    requestAnimationFrame(layout);
+  });  /* ---------------- 启动 ---------------- */
   try { if (localStorage.getItem(SOUND_KEY) === "0") state.sound = false; } catch (e) { /* 忽略 */ }
   loadCfg();
   syncSoundBtn();
