@@ -279,7 +279,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
     '    ENG.sendCommand("START 15");',
     '    ENG.sendCommand(cmd);',
     '    ENG.sendCommand("YXBLOCKRESET");',
-    '    ENG.sendCommand(d.kind === "balance" ? "YXBALANCEONE 0" : d.kind === "scan" ? "YXSEARCHDEFEND" : "YXNBEST " + (d.multipv || 1));',
+    '    ENG.sendCommand(d.kind === "balance" ? (d.balanceCount === 2 ? "YXBALANCETWO 0" : "YXBALANCEONE 0") : d.kind === "scan" ? "YXSEARCHDEFEND" : "YXNBEST " + (d.multipv || 1));',
     '  } catch (e) { self.postMessage({ t: "fail", d: String(e && e.stack || e) }); }',
     '}',
     'self.onmessage = function (e) {',
@@ -492,14 +492,19 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
           } else if (d.t === 'out') {
             var line = String(d.d || '').trim();
             if (handleInfoLine(line)) return;
-            var m = /^(\d+),(\d+)$/.exec(line);
+            var m = /^(\d+),(\d+)(?:\s+(\d+),(\d+))?$/.exec(line);
             if (m && client.pending) {
+              var moves=[{x:+m[1],y:+m[2]}];
+              if(m[3]!=null)moves.push({x:+m[3],y:+m[4]});
+              var expected=client.info.kind==='balance'?client.info.balanceCount:1;
+              if(moves.length!==expected){failAll(new Error('引擎未返回完整的平衡方案'));return;}
               var p = client.pending;
               client.pending = null;
               clearTimeout(p.timer);
+              client.info.resultMoves=moves;
               client.info.done = true;
               emitInfo(true);
-              p.resolve({ x: +m[1], y: +m[2] });
+              p.resolve({ x: +m[1], y: +m[2], moves:moves });
             }
           } else if (d.t === 'fail') {
             if (!settled) {
@@ -599,7 +604,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
         return Promise.reject(new Error('引擎正在思考'));
       }
       var timeMs = Math.max(100, +req.timeMs || 1000);
-      client.info = { depth: 0, seldepth: 0, nodes: 0, totalnodes: 0, time: 0, speed: 0, eval: '-', winrate: 0.5, bestline: [], pvs: [], pv: 0, done: false, kind: req.kind || 'move', draftPvs: [], pv: -1, tag: req.tag == null ? 0 : req.tag };
+      client.info = { depth: 0, seldepth: 0, nodes: 0, totalnodes: 0, time: 0, speed: 0, eval: '-', winrate: 0.5, bestline: [], pvs: [], pv: 0, done: false, kind: req.kind || 'move', balanceCount:req.balanceCount===2?2:1, draftPvs: [], pv: -1, tag: req.tag == null ? 0 : req.tag };
       emitInfo(true);
       return new Promise(function (resolve, reject) {
         var timer = setTimeout(function () {
@@ -615,6 +620,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
           history: req.history || [],
           multipv: req.multipv || 1,
           kind: req.kind || 'move',
+          balanceCount:req.balanceCount===2?2:1,
           rule: req.rule == null ? 2 : req.rule,
           strength: req.strength == null ? 100 : req.strength,
           timeMs: timeMs,
@@ -776,6 +782,10 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
 @media(max-width:1100px){.appHeader{gap:8px}.appHeader h1{font-size:16px}.appHeader .brandMark{display:none}#modeSeg{width:300px}#modeSeg button{font-size:11px;padding:5px 6px}.boardControls .statusbar #status{display:none}.boardControls .statusbar #compactStatus{display:block;flex:1;white-space:nowrap;font-size:11px}.boardControls>.btn{padding:6px 8px;font-size:11px}.boardControls .statusbar{gap:4px}.boardControls .statusbar .iconBtn{width:24px;height:24px;font-size:12px}}
 @media(max-width:580px){.app{grid-template-rows:56px minmax(0,1fr) 11px}.appHeader{height:56px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:26px 26px;gap:4px 7px}.appHeader .brand{grid-column:1;grid-row:1}.appHeader .headerRight{grid-column:2;grid-row:1}.appHeader .topModeNav{grid-column:1/-1;grid-row:2;justify-self:stretch}.topModeNav #modeSeg{width:100%;padding:2px}#modeSeg button{padding:4px 2px;font-size:11px}.boardControls{gap:4px;margin-top:4px}.boardControls>.btn{padding:5px 6px;font-size:10px}.boardControls .statusbar{gap:3px;min-height:25px}.boardControls .statusbar #compactStatus{font-size:10px}.boardControls .statusbar .chip{width:10px;height:10px}.boardControls .statusbar .iconBtn{width:22px;height:22px;font-size:11px}.engineLoadPanel{top:auto;bottom:22px}}
 @media(max-height:500px) and (min-width:581px){.app{grid-template-rows:27px minmax(0,1fr) 11px}.appHeader{height:27px}.appHeader h1{font-size:15px}#modeSeg{width:290px}#modeSeg button{font-size:10px;padding:4px}.boardControls>.btn{padding:4px 6px;font-size:10px}.boardControls{gap:4px;margin-top:4px}.boardControls .statusbar #compactStatus{font-size:10px}.boardControls .statusbar .iconBtn{height:21px;width:21px}.boardControls .statusbar{min-height:23px}}
+</style><style id="step-balance-layout">
+.analysisActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(78px,1.25fr);gap:5px}.analysisActions .btn{min-width:0;padding:6px 3px;font-size:11px;white-space:nowrap}.balanceTools{display:flex;gap:2px;min-width:0}.balanceTools #balanceBtn{flex:1}.balanceCountBtn{width:27px;flex:none;min-width:0;padding:3px 1px;border:1px solid #d1e0d6;border-radius:7px;background:#eef5ef;color:#46765b;font-size:10px;cursor:pointer}.balanceCountBtn:disabled{opacity:.45;cursor:default}
+@media(max-width:580px),(max-height:700px) and (min-width:581px){.analysisActions{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.analysisActions .btn{font-size:10px;padding:5px 2px}.balanceCountBtn{width:25px;font-size:9px;padding:2px 0}}
+@media(max-width:580px) and (max-height:700px){.analysisActions{gap:3px}.analysisActions .btn{padding:4px 2px}}
 </style></head>
 <body>
 <div class="app">
@@ -797,7 +807,7 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
         <span class="live" id="addr"></span>
         <button class="iconBtn" id="shotBtn" title="截图保存（含当前局面）" aria-label="截图保存">📷</button>
         <button class="iconBtn" id="soundBtn" title="落子音效开关" aria-label="落子音效开关">🔊</button>
-      </div><button class="btn" id="undoBtn">悔棋</button><button class="btn" id="resignBtn">认输</button><button class="btn primary" id="newBtn">新开一局</button></div><div class="boardFoot"><span>右键棋盘可悔棋</span><span>本机计算 · 安心对弈</span></div></section><aside><div class="card" id="pveControls"><h2>对局</h2><div id="ruleField"><label class="settingLabel">对局规则</label><div class="seg" id="ruleSeg"><button data-rule="renju">连珠禁手</button><button data-rule="free">自由规则</button></div><div class="hint" id="ruleHint"></div></div><div class="field"><label>我的执子</label><div class="seg" id="colorSeg"><button data-color="1">执黑 · 先手</button><button data-color="2">执白 · 后手</button></div></div><button class="btn" id="researchBtn">保留当前局面，进入研究</button></div><div class="card analysisCard"><div class="cardHead"><h2>局面分析</h2><span class="meta">RAPFI ENGINE</span></div><div class="winLabels"><span><i class="chip b"></i>黑方 <b id="blackPercent">50<span>%</span></b></span><span><b id="whitePercent">50<span>%</span></b>白方 <i class="chip w"></i></span></div><div class="probability" role="img" aria-label="黑白预估胜率各 50%" id="probability"><i id="probBlack" style="width:50%"></i></div><div class="hint rateHint" id="rateHint">等待引擎评估 · 胜率为引擎估计</div><div class="analysisActions"><button class="btn primary" id="analyzeBtn">计算分析</button><button class="btn" id="scanBtn">扫描分析</button><button class="btn" id="balanceBtn">平衡点</button></div><div class="hint" id="analysisHelp">候选点实时显示数值；再次点击停止。</div><div class="analyzer idle" id="analyzer"><span class="azLabel"><i class="azDot"></i>搜索统计</span><span class="azBar hidden"><i id="azBlack"></i><i id="azWhite"></i></span><span class="azTime" id="anaTime">—</span><span class="azStat" id="azStat">深度 — · 节点 —</span><span class="azPv hidden" id="azPv"></span></div><div id="routeStudy" class="routeStudy"><div class="routeHeading"><label for="routeSelect">候选路线</label><span id="routeProgress">路线 · —</span></div><div class="routeChoice"><select id="routeSelect" aria-label="候选路线"><option>暂无候选路线</option></select><button id="routePreviewBtn" aria-pressed="false" disabled>预览变化</button></div><div class="routeLine"><button id="routePagePrev" aria-label="上一段路线或上一步预览">‹</button><div id="routeMoves"></div><button id="routePageNext" aria-label="下一段路线或下一步预览">›</button></div><div id="previewSteps" class="hidden"><input id="previewRange" type="range" min="0" max="0" value="0" step="1" aria-label="变化预览进度"><button id="previewApply" title="将此路线的第一手正式落到棋盘上">落此点</button></div></div><div class="mateBadge" id="mateBadge"></div></div>      <div class="card hidden" id="quizBox">
+      </div><button class="btn" id="undoBtn">悔棋</button><button class="btn" id="resignBtn">认输</button><button class="btn primary" id="newBtn">新开一局</button></div><div class="boardFoot"><span>右键棋盘可悔棋</span><span>本机计算 · 安心对弈</span></div></section><aside><div class="card" id="pveControls"><h2>对局</h2><div id="ruleField"><label class="settingLabel">对局规则</label><div class="seg" id="ruleSeg"><button data-rule="renju">连珠禁手</button><button data-rule="free">自由规则</button></div><div class="hint" id="ruleHint"></div></div><div class="field"><label>我的执子</label><div class="seg" id="colorSeg"><button data-color="1">执黑 · 先手</button><button data-color="2">执白 · 后手</button></div></div><button class="btn" id="researchBtn">保留当前局面，进入研究</button></div><div class="card analysisCard"><div class="cardHead"><h2>局面分析</h2><span class="meta">RAPFI ENGINE</span></div><div class="winLabels"><span><i class="chip b"></i>黑方 <b id="blackPercent">50<span>%</span></b></span><span><b id="whitePercent">50<span>%</span></b>白方 <i class="chip w"></i></span></div><div class="probability" role="img" aria-label="黑白预估胜率各 50%" id="probability"><i id="probBlack" style="width:50%"></i></div><div class="hint rateHint" id="rateHint">等待引擎评估 · 胜率为引擎估计</div><div class="analysisActions"><button class="btn" id="stepBtn" title="替当前行棋方计算并落一手；人机对手随后正常应答">计算一手</button><button class="btn primary" id="analyzeBtn">计算分析</button><button class="btn" id="scanBtn">扫描分析</button><div class="balanceTools"><button class="btn" id="balanceBtn">平衡点</button><button id="balanceCountBtn" class="balanceCountBtn" title="1点搜索一手；2点搜索连续两手的平衡方案">1点</button></div></div><div class="hint" id="analysisHelp">候选点实时显示数值；再次点击停止。</div><div class="analyzer idle" id="analyzer"><span class="azLabel"><i class="azDot"></i>搜索统计</span><span class="azBar hidden"><i id="azBlack"></i><i id="azWhite"></i></span><span class="azTime" id="anaTime">—</span><span class="azStat" id="azStat">深度 — · 节点 —</span><span class="azPv hidden" id="azPv"></span></div><div id="routeStudy" class="routeStudy"><div class="routeHeading"><label for="routeSelect">候选路线</label><span id="routeProgress">路线 · —</span></div><div class="routeChoice"><select id="routeSelect" aria-label="候选路线"><option>暂无候选路线</option></select><button id="routePreviewBtn" aria-pressed="false" disabled>预览变化</button></div><div class="routeLine"><button id="routePagePrev" aria-label="上一段路线或上一步预览">‹</button><div id="routeMoves"></div><button id="routePageNext" aria-label="下一段路线或下一步预览">›</button></div><div id="previewSteps" class="hidden"><input id="previewRange" type="range" min="0" max="0" value="0" step="1" aria-label="变化预览进度"><button id="previewApply" title="将此路线的第一手正式落到棋盘上">落此点</button></div></div><div class="mateBadge" id="mateBadge"></div></div>      <div class="card hidden" id="quizBox">
         <h2>习题库</h2>
         <div class="field"><label>题组</label><select id="quizGroup" class="sel" autocomplete="off"></select></div>
         <div class="field"><label>题目</label><select id="quizPick" class="sel" autocomplete="off"></select></div>
@@ -1675,6 +1685,7 @@ function getAIWorker() {
     thinkMs: 3000,
     maxDepth: 20,
     scanCount: 8,
+    balanceCount: 1,
     scanFormat: "score",
     threads: 1,
     showNumbers: false,
@@ -1822,7 +1833,7 @@ function getAIWorker() {
       }
       if(!line.length)return;
       const key=line[0].join(',');if(seen.has(key))return;seen.add(key);
-      next.push({key,line,side,score:evalForBlack(p.eval,side),depth:p.depth||info.depth||0});
+      next.push({key,line,side,kind:info.kind||'analysis',balanceCount:info.balanceCount||1,score:evalForBlack(p.eval,side),depth:p.depth||info.depth||0});
     });
     if(!next.length)return;
     routeLines=next;
@@ -1830,6 +1841,7 @@ function getAIWorker() {
     renderRouteStudy();
   }
   function selectStudyRoute(key,preview) {
+    if(interactiveJob?.kind==='step')return;
     const line=routeLines.find(r=>r.key===key); if(!line)return;
     routeSelectedKey=key;routeOffset=0;
     routePreview=preview?{line:{...line,line:line.line.map(p=>p.slice())},step:Math.min(5,line.line.length)}:null;
@@ -1842,9 +1854,9 @@ function getAIWorker() {
     const lines=preview?[r]:routeLines;
     $('routeSelect').innerHTML=lines.map((p,k)=>'<option value="'+p.key+'">'+(preview?'预览':(k+1)+'.')+' '+coordinate(p.line[0])+' · '+p.score+' · d'+p.depth+'</option>').join('')||'<option value="">暂无候选路线</option>';
     if(r)$('routeSelect').value=r.key;
-    $('routeSelect').disabled=preview||!r;
+    $('routeSelect').disabled=preview||!r||interactiveJob?.kind==='step';
     $('routePreviewBtn').textContent=preview?'退出预览':'预览变化';
-    $('routePreviewBtn').disabled=!r;
+    $('routePreviewBtn').disabled=!r||interactiveJob?.kind==='step';
     $('routePreviewBtn').setAttribute('aria-pressed',String(preview));
     const step=preview?routePreview.step:0;
     if(preview)routeOffset=Math.floor(Math.max(0,step-1)/3)*3;
@@ -1858,9 +1870,13 @@ function getAIWorker() {
     $('previewRange').max=r?r.line.length:0; $('previewRange').value=step;
     $('previewRange').setAttribute('aria-valuetext','预览到第 '+step+' 手');
     $('previewNotice').classList.toggle('hidden',!preview);
+    const pair=state.mode==='free'&&r?.kind==='balance'&&r.balanceCount===2;
+    $('previewApply').textContent=pair?'落两手':'落此点';
+    $('previewApply').title=pair?'将平衡方案的连续两手正式落到棋盘上':'将此路线的第一手正式落到棋盘上';
     $('previewApply').disabled=state.over||state.thinking||(state.mode!=='free'&&state.turn!==state.humanColor);
   }
   function setPreviewStep(step) {
+    if(interactiveJob?.kind==='step')return;
     const r=selectedRoute();if(!r)return;
     if(!routePreview)routePreview={line:{...r,line:r.line.map(p=>p.slice())},step:0};
     routePreview.step=Math.max(0,Math.min(r.line.length,Number(step)||0));
@@ -2167,6 +2183,7 @@ function getAIWorker() {
         ctx.font = "800 " + Math.max(10, Math.round(geo.cell * 0.32)) + "px system-ui,sans-serif";
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText(m.text, cx, cy + 1);
+        if(m.order){ctx.font='800 '+Math.max(7,Math.round(geo.cell*.23))+'px system-ui';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle=m.color===BLACK?'#173f35':'#6e5174';ctx.fillText(String(m.order),cx-s/2+1,cy-s/2+1);}
         ctx.restore();
       });
     }
@@ -2476,7 +2493,8 @@ function getAIWorker() {
     if(e.button!==0)return;
     const candidate = pointFromEvent(e);
     if(state.mode!=='quiz' && !state.thinking && !routePreview && candidate && scanMarks?.some(m=>m.x===candidate.x&&m.y===candidate.y)){
-      selectStudyRoute([candidate.x,candidate.y].join(','),true);return;
+      const mark=scanMarks.find(m=>m.x===candidate.x&&m.y===candidate.y);
+      selectStudyRoute(mark.routeKey||[candidate.x,candidate.y].join(','),true);return;
     }
     if (!humanAllowed()) return;
     const p = candidate;
@@ -2921,6 +2939,7 @@ function getAIWorker() {
     if (savedMs >= 1000 && savedMs <= 20000) state.thinkMs = savedMs;
     const savedDepth = Number(localStorage.getItem("gomoku_depth"));
     if (savedDepth >= 8 && savedDepth <= 64) state.maxDepth = savedDepth;
+    state.balanceCount=localStorage.getItem('gomoku_balance_count')==='2'?2:1;
     const savedN = Number(localStorage.getItem("gomoku_scan_n"));
     if (savedN >= 1 && savedN <= 8) state.scanCount = savedN;
     const savedFmt = localStorage.getItem("gomoku_scan_fmt");
@@ -3081,25 +3100,55 @@ function getAIWorker() {
     }
   }
 
-  var interactiveJob = null, interactiveSerial = 0;
+  var interactiveJob = null, interactiveSerial = 0, lastAnalysisKind = "";
   function syncAnalysisButtons() {
-    const names={analysis:'计算分析',scan:'扫描分析',balance:'平衡点'};
+    const names={step:'计算一手',analysis:'计算分析',scan:'扫描分析',balance:'平衡点'};
+    const ids={step:'stepBtn',analysis:'analyzeBtn',scan:'scanBtn',balance:'balanceBtn'};
+    const recovering=window.RAPFI&&RAPFI.restarting,pending=window.RAPFI&&RAPFI.pending;
+    const empty=state.board?Array.from(state.board).filter(v=>!v).length:225;
     Object.keys(names).forEach(function(kind){
-      const b=$(kind==='analysis'?'analyzeBtn':kind==='scan'?'scanBtn':'balanceBtn');
-      if(!b)return;
+      const b=$(ids[kind]);if(!b)return;
       const active=interactiveJob&&interactiveJob.kind===kind;
-      b.textContent=active?'停止':names[kind];
-      b.setAttribute('aria-pressed',String(!!active));
-      b.classList.toggle('on',!!active);
-      b.disabled=!!(state.thinking||(window.RAPFI&&RAPFI.restarting)||(interactiveJob&&!active)||(!interactiveJob&&window.RAPFI&&RAPFI.pending));
+      b.textContent=active?'停止':names[kind];b.setAttribute('aria-pressed',String(!!active));b.classList.toggle('on',!!active);
+      b.disabled=!!(!active&&(state.thinking||recovering||interactiveJob||pending||(kind==='step'&&(state.over||!empty))||(kind==='balance'&&empty<(state.balanceCount||1))));
     });
+    const count=$('balanceCountBtn');
+    if(count){count.textContent=(state.balanceCount===2?2:1)+'点';count.disabled=!!(state.thinking||recovering||interactiveJob||pending);count.setAttribute('aria-label','平衡点数量：'+(state.balanceCount===2?'2点，连续两手；点击切换为1点':'1点；点击切换为2点'));}
+    if($('analysisHelp'))$('analysisHelp').textContent=lastAnalysisKind==='balance'?(state.balanceCount===2?'2点是一组连续两手；分数为整组评估，可预览后采用。':'1点搜索一手平衡点；停止仅保留结果。'):lastAnalysisKind==='step'?'计算完成后自动落一手；停止或改变局面可取消。':'点选候选路线可预览变化；再次点击分析按钮停止。';
+  }
+  function normalizeBalanceInfo(info,job) {
+    if(!info||!job||job.kind!=='balance'||!info.resultMoves)return info;
+    const points=info.resultMoves.slice(0,job.balanceCount||1).map(p=>[p.x,p.y]);
+    const candidate=info.pvs?.[0]||info;
+    if(points.every((p,k)=>candidate.bestline?.[k]?.[0]===p[0]&&candidate.bestline?.[k]?.[1]===p[1]))return info;
+    // Never attach an older PV's score to a different final pair.
+    return {...info,depth:0,eval:'-',winrate:.5,bestline:points,pvs:[{depth:0,eval:'-',winrate:.5,bestline:points}]};
+  }
+  function legalEngineMove(move,side) {
+    if(!move||!Number.isInteger(move.x)||!Number.isInteger(move.y)||!inb(move.x,move.y)||state.board[move.y*N+move.x])return false;
+    if(state.mode==='pve'&&state.rule==='renju'&&side===BLACK){const board=state.board.slice();board[move.y*N+move.x]=side;if(forbiddenReason(board,move.x,move.y))return false;}
+    return true;
   }
   function applyAnalysisPoints(info, job, move) {
     if(!info||!job||job.version!==state.version)return;
     let candidates=(info.pvs||[]).filter(p=>p&&p.bestline&&p.bestline.length);
     if(!candidates.length&&info.bestline&&info.bestline.length)candidates=[info];
     if(!candidates.length)return;
-    if(job.kind==='balance')candidates=candidates.slice(0,1);
+    if(job.kind==='balance'){
+      info=normalizeBalanceInfo(info,job);const p=info.pvs?.[0]||info,count=job.balanceCount||1;
+      let points=info.resultMoves?info.resultMoves.slice(0,count).map(q=>[q.x,q.y]):(p.bestline||[]).slice(0,count);
+      if(!info.resultMoves&&move)points=move.moves?move.moves.slice(0,count).map(q=>[q.x,q.y]):[[move.x,move.y]];
+      const keys=new Set();
+      if(points.length!==count)return;
+      for(const q of points){
+        if(!q||!Number.isInteger(q[0])||!Number.isInteger(q[1])||!inb(q[0],q[1])||state.board[q[1]*N+q[0]]||keys.has(q.join(',')))return;
+        keys.add(q.join(','));
+      }
+      const same=points.every((q,k)=>p.bestline?.[k]?.[0]===q[0]&&p.bestline?.[k]?.[1]===q[1]);
+      const ev=same?evalForBlack(p.eval,job.side):'—',raw=Number(p.winrate),wr=job.side===BLACK?raw:1-raw;
+      scanMarks=points.map((q,k)=>({x:q[0],y:q[1],kind:'balance',order:count===2?k+1:0,color:k%2?3-job.side:job.side,routeKey:points[0].join(','),text:ev==='-'?'—':state.scanFormat==='rate'&&same&&Number.isFinite(wr)?Math.round(wr*100)+'%':String(ev)}));
+      window.engineBest=null;draw();return;
+    }
     const seen=new Set(),marks=[];
     candidates.forEach(function(p,k){
       const head=job.kind==='balance'&&move?[move.x,move.y]:p.bestline[0];
@@ -3132,16 +3181,21 @@ function getAIWorker() {
     stopCountdown();
     $('anaTime').textContent='已停止';
     $('rateHint').textContent='已停止 · 保留最后一次评估';
-    syncAnalysisButtons();
+    syncAnalysisButtons();renderRouteStudy();
   }
   function runInteractiveRound(job) {
     if(interactiveJob!==job||job.version!==state.version||job.cancelled)return;
     if(!window.RAPFI||!RAPFI.ready||RAPFI.pending){stopInteractiveAnalysis();return;}
     anaColor=job.side;
-    startCountdown(state.thinkMs,job.kind==='analysis'?'计算中':job.kind==='scan'?'扫描中':'平衡搜索');
-    RAPFI.think({cells:state.board.slice(),history:state.history.map(h=>({x:h.i%N,y:Math.floor(h.i/N),c:h.color})),side:job.side,rule:state.rule==='renju'?2:0,timeMs:state.thinkMs,depth:state.maxDepth,strength:100,multipv:state.scanCount,kind:job.kind,tag:job.version}).then(function(move){
+    startCountdown(state.thinkMs,job.kind==='step'?'计算一手':job.kind==='analysis'?'计算中':job.kind==='scan'?'扫描中':'平衡'+job.balanceCount+'点');
+    RAPFI.think({cells:state.board.slice(),history:state.history.map(h=>({x:h.i%N,y:Math.floor(h.i/N),c:h.color})),side:job.side,rule:state.rule==='renju'?2:0,timeMs:state.thinkMs,depth:state.maxDepth,strength:100,multipv:job.kind==='step'?1:state.scanCount,balanceCount:job.balanceCount||1,kind:job.kind,tag:job.version}).then(function(move){
       if(interactiveJob!==job||job.version!==state.version)return;
-      const info=RAPFI.info;
+      if(job.kind==='step'){
+        interactiveJob=null;job.cancelled=true;stopCountdown();
+        if(state.mode!==job.mode||state.turn!==job.side||state.over||!legalEngineMove(move,job.side)){resetAnalyzer();syncAnalysisButtons();toast('当前局面不能采用该着法，请重新计算');return;}
+        routePreview=null;placeStone(move.y*N+move.x);return;
+      }
+      const info=normalizeBalanceInfo(RAPFI.info,job);
       if(info&&info.tag===job.version){job.lastInfo=info;applyAnalysisPoints(info,job,move);}
       job.timer=setTimeout(function(){runInteractiveRound(job);},80);
     },function(err){
@@ -3154,9 +3208,12 @@ function getAIWorker() {
     if(interactiveJob&&interactiveJob.kind===kind){stopInteractiveAnalysis();return;}
     if(state.mode==='quiz'){toast('习题模式请使用题目提示；进入打谱可完整分析');return;}
     if(state.thinking||interactiveJob||!window.RAPFI||!RAPFI.ready||RAPFI.pending||RAPFI.restarting){toast('引擎尚未就绪或正在计算，请稍候');return;}
-    if(kind==='balance'&&!state.history.length){toast('请先落子，再计算平衡点');return;}
+    const empty=Array.from(state.board).filter(v=>!v).length;
+    if((kind==='step'&&state.over)||empty<(kind==='balance'?(state.balanceCount||1):1)){toast('当前局面没有足够的空位继续计算');return;}
+    if(kind==='step'&&state.mode==='pve'&&state.turn!==state.humanColor){toast('请等待电脑完成应答');return;}
     resetAnalyzer();
-    const job={kind,version:state.version,side:state.turn,id:++interactiveSerial,timer:null,lastInfo:null,cancelled:false};
+    lastAnalysisKind=kind;
+    const job={kind,mode:state.mode,balanceCount:state.balanceCount===2?2:1,version:state.version,side:state.turn,id:++interactiveSerial,timer:null,lastInfo:null,cancelled:false};
     interactiveJob=job;syncAnalysisButtons();runInteractiveRound(job);
   }
   function scanAnalysis() { toggleInteractiveAnalysis('scan'); }
@@ -3179,7 +3236,14 @@ function getAIWorker() {
 
   function resetAnalyzer() {
     cancelInteractiveAnalysis();
+    // Automatic evaluations and puzzle hints share the same worker too.
+    // Cancel them when the position changes and refresh controls after recovery,
+    // even though their old-version callbacks intentionally do nothing.
+    if(window.RAPFI&&RAPFI.pending&&RAPFI.stop){
+      RAPFI.stop().catch(function(){toast('引擎恢复失败，可尝试重新加载引擎');}).finally(syncAnalysisButtons);
+    }
     clearRouteStudy();
+    lastAnalysisKind="";
     // Analysis belongs to one position. Switching a puzzle or starting over
     // must clear the canvas overlays as well as the sidebar statistics.
     clearTimeout(analyzeTimer);
@@ -3440,6 +3504,7 @@ function renderAnalysis(info) {
   const box = document.getElementById("analyzer");
   if (!box || !info) return;
   if (info.tag !== state.version) return;
+  const normalized=normalizeBalanceInfo(info,interactiveJob);if(normalized!==info){anaLast=null;anaRoute="";info=normalized;}
   if(interactiveJob&&interactiveJob.version===state.version&&info.kind===interactiveJob.kind){
     if(info.depth>0&&info.bestline&&info.bestline.length)interactiveJob.lastInfo=info;
     applyAnalysisPoints(info,interactiveJob);
@@ -3888,6 +3953,7 @@ function renderAnalysis(info) {
     els.newBtn.classList.toggle('hidden',state.mode==='quiz');
     els.undoBtn.classList.toggle('hidden',state.mode!=='pve');
     els.resignBtn.classList.toggle('hidden',state.mode!=='pve');
+    $('stepBtn').classList.toggle('hidden',state.mode==='quiz');
     $('analyzeBtn').classList.toggle('hidden',state.mode==='quiz');
     $('scanBtn').classList.toggle('hidden',state.mode==='quiz');
     $('balanceBtn').classList.toggle('hidden',state.mode==='quiz');
@@ -3928,6 +3994,14 @@ function renderAnalysis(info) {
   $('scanFormat').addEventListener('change',function(){state.scanFormat=this.value;try{localStorage.setItem('gomoku_scan_fmt',this.value);}catch(e){} scanMarks=null;draw();});
   $('posCode').addEventListener('input',function(){codeDirty=true;});
   $('codeLoad').addEventListener('click',function(){if($('posCode').value===encodePositionCode()){codeDirty=false;updateCodeBox(true);}});
+  $('stepBtn').addEventListener('click',function(){toggleInteractiveAnalysis('step');});
+  $('balanceCountBtn').addEventListener('click',function(){
+    if(state.thinking||interactiveJob||RAPFI.pending||RAPFI.restarting)return;
+    state.balanceCount=state.balanceCount===2?1:2;
+    try{localStorage.setItem('gomoku_balance_count',String(state.balanceCount));}catch(e){}
+    state.version++;resetAnalyzer();syncUI();
+    toast(state.balanceCount===2?'2点平衡：搜索双方连续两手的一组方案':'1点平衡：搜索一手平衡点',2200);
+  });
   $('analyzeBtn').addEventListener('click',function(){toggleInteractiveAnalysis('analysis');});
   $('balanceBtn').addEventListener('click',function(){toggleInteractiveAnalysis('balance');});
   $('settingsDone').addEventListener('click',closeSettings);
@@ -3948,7 +4022,13 @@ function renderAnalysis(info) {
   });
   $('routeMoves').addEventListener('click',e=>{const b=e.target.closest('[data-route-step]');if(b)setPreviewStep(+b.dataset.routeStep);});
   $('previewRange').addEventListener('input',e=>setPreviewStep(e.target.value));
-  $('previewApply').addEventListener('click',()=>{const r=selectedRoute();if(!routePreview||!r||state.over||state.thinking||(state.mode!=='free'&&state.turn!==state.humanColor))return;const p=r.line[0];if(state.board[idx(p[0],p[1])])return;routePreview=null;placeStone(idx(p[0],p[1]));});
+  $('previewApply').addEventListener('click',()=>{
+    const r=selectedRoute();if(!routePreview||!r||state.over||state.thinking||(state.mode!=='free'&&state.turn!==state.humanColor)||state.turn!==r.side)return;
+    const count=state.mode==='free'&&r.kind==='balance'&&r.balanceCount===2?2:1,points=r.line.slice(0,count);
+    if(points.length!==count||points.some(p=>state.board[idx(p[0],p[1])])||new Set(points.map(p=>p.join(','))).size!==count)return;
+    if(!legalEngineMove({x:points[0][0],y:points[0][1]},state.turn)){toast('当前局面不能采用该着法');return;}
+    routePreview=null;points.forEach(p=>placeStone(idx(p[0],p[1])));
+  });
   $('routePagePrev').addEventListener('click',()=>{if(routePreview)setPreviewStep(routePreview.step-1);else{routeOffset-=3;renderRouteStudy();}});
   $('routePageNext').addEventListener('click',()=>{if(routePreview)setPreviewStep(routePreview.step+1);else{routeOffset+=3;renderRouteStudy();}});
   document.addEventListener('keydown',e=>{
