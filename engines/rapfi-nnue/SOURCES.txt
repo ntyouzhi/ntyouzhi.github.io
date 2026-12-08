@@ -1,0 +1,12 @@
+Rapfi browser engine — GPL-3.0
+
+Engine source: https://github.com/dotb1ue/rapfi
+Published WebAssembly builds: https://github.com/xiaoxu4452/Meter-Gomoku/tree/main/calc/engine
+Multi loader: rapfi-multi-simd128.js (46,434 bytes)
+Multi core: rapfi-multi-simd128.wasm (1,137,577 bytes)
+Shared rapfi.data: Git blob SHA-1 724929d4d5b248c01bd7c9af40d6b75a18ad4cad
+Retrieved 2026-12-08. See COPYING.txt for the license.
+
+The chess-room adapter, settings and page-specific isolation service worker are
+maintained in this website. No code from the reference application's UI or
+service-worker cache management is used.
