@@ -1,6 +1,25 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head>
+<head><script>
+(function(){
+  if(!('serviceWorker' in navigator)||!window.isSecureContext||window.crossOriginIsolated)return;
+  let touched=false;for(const type of ['pointerdown','keydown'])addEventListener(type,()=>{touched=true;},{once:true,capture:true});
+  const workerURL=new URL('./wzq-isolation-sw.js',location.href),scope=new URL('./',location.href).href;
+  navigator.serviceWorker.getRegistration(scope).then(existing=>{
+    if(existing&&existing.active&&existing.active.scriptURL!==workerURL.href)return;
+    return navigator.serviceWorker.register(workerURL.href,{scope,updateViaCache:'none'});
+  }).then(registration=>{
+    if(!registration)return;
+    function reloadOnce(){
+      if(touched||window.crossOriginIsolated)return;
+      try{if(sessionStorage.getItem('wzq_isolation_reload_v1'))return;sessionStorage.setItem('wzq_isolation_reload_v1','1');location.reload();}catch(e){}
+    }
+    if(navigator.serviceWorker.controller)reloadOnce();
+    else navigator.serviceWorker.addEventListener('controllerchange',reloadOnce,{once:true});
+  }).catch(()=>{});
+})();
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
@@ -256,8 +275,20 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
     data: FULL_DIR + 'rapfi.data?v=20261207'
   };
 
+  var MULTI = {js:FULL_DIR+'rapfi-multi-simd128.js?v=20261208',wasm:FULL_DIR+'rapfi-multi-simd128.wasm?v=20261208',data:FULL.data};
   var GLUE = [
-    'var ENG = null, QUEUE = [];',
+    'var ENG = null, QUEUE = [], STOP_JOB = null, STOP_TIMER = null, SEARCHING = false, STOP_PROBE = false, PONDERING = false;',
+    'function output(s){',
+    '  if(/^\\d+,\\d+(?:\\s+\\d+,\\d+)?$/.test(String(s).trim()))SEARCHING=false;',
+    '  if(String(s).indexOf("MESSAGE [Pondering]")===0)PONDERING=String(s).indexOf("MESSAGE [Pondering] Speed")!==0;',
+    '  if(STOP_JOB && !SEARCHING && !PONDERING && STOP_PROBE && String(s).trim()==="OK"){var token=STOP_JOB;STOP_JOB=null;clearTimeout(STOP_TIMER);self.postMessage({t:"stopped",token:token});return;}',
+    '  self.postMessage({t:"out",d:s});',
+    '}',
+    'function stopAndWait(token){',
+    '  STOP_JOB=token;STOP_PROBE=false;clearTimeout(STOP_TIMER);',
+    '  function poll(){if(STOP_JOB!==token)return;ENG.sendCommand("STOP");if(!SEARCHING&&!PONDERING){ENG.sendCommand("INFO PONDERING 0");STOP_PROBE=true;ENG.sendCommand("START 15");}if(STOP_JOB===token)STOP_TIMER=setTimeout(poll,40);}',
+    '  poll();',
+    '}',
     'function runOne(d){',
     '  try {',
     '    var cmd = "YXBOARD";',
@@ -276,14 +307,15 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
     '    ENG.sendCommand("INFO HASH_SIZE " + d.hashMB * 1024);',
     '    ENG.sendCommand("INFO MAX_NODE " + d.maxNodes);',
     '    ENG.sendCommand("INFO CAUTION_FACTOR " + d.caution);',
-    '    ENG.sendCommand("INFO THREAD_NUM 1");',
-    '    ENG.sendCommand("INFO PONDERING 0");',
+    '    ENG.sendCommand("INFO THREAD_NUM " + (d.threads || 1));',
+    '    ENG.sendCommand("INFO PONDERING " + (d.ponder ? 1 : 0));',
     '    ENG.sendCommand("INFO MAX_DEPTH " + d.depth);',
     '    ENG.sendCommand("INFO TIMEOUT_TURN " + d.timeMs);',
     '    ENG.sendCommand("INFO SHOW_DETAIL 3");',
     '    ENG.sendCommand("START 15");',
     '    ENG.sendCommand(cmd);',
     '    ENG.sendCommand("YXBLOCKRESET");',
+    '    SEARCHING=true;PONDERING=false;',
     '    ENG.sendCommand(d.kind === "balance" ? (d.balanceCount === 2 ? "YXBALANCETWO 0" : "YXBALANCEONE 0") : d.kind === "scan" ? "YXSEARCHDEFEND" : "YXNBEST " + (d.multipv || 1));',
     '  } catch (e) { self.postMessage({ t: "fail", d: String(e && e.stack || e) }); }',
     '}',
@@ -293,10 +325,11 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
     '    try {',
     '      Rapfi({',
     '        wasmBinary: d.wasm,',
-    '        wasmMemory: new WebAssembly.Memory({ initial: 1024, maximum: 32768 }),',
+    '        wasmMemory: new WebAssembly.Memory({ initial: 1024, maximum: 32768, shared: !!d.multi }),',
+    '        mainScriptUrlOrBlob: d.multi ? d.scriptURL : undefined,',
     '        getPreloadedPackage: function () { return d.data; },',
     '        locateFile: function (p) { return p; },',
-    '        onReceiveStdout: function (s) { self.postMessage({ t: "out", d: s }); },',
+    '        onReceiveStdout: output,',
     '        onReceiveStderr: function (s) { self.postMessage({ t: "err", d: s }); },',
     '        setStatus: function (s) { if (s) self.postMessage({ t: "status", d: s }); },',
     '        onExit: function (c) { self.postMessage({ t: "exit", d: c }); }',
@@ -309,6 +342,8 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
     '        self.postMessage({ t: "fail", d: String((err && err.stack) || err) });',
     '      });',
     '    } catch (err) { self.postMessage({ t: "fail", d: String((err && err.stack) || err) }); }',
+    '  } else if (d.type === "stop") {',
+    '    if(ENG)stopAndWait(d.token);',
     '  } else if (d.type === "clearHash") {',
     '    if (ENG) ENG.sendCommand("YXHASHCLEAR");',
     '  } else if (d.type === "go") {',
@@ -447,7 +482,11 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
       }
     }
 
+    var stopSerial=0,stopWaiter=null;
+    function engineState(){if(options.onState)options.onState();}
     function destroy() {
+      if(stopWaiter){clearTimeout(stopWaiter.timer);var waiting=stopWaiter;stopWaiter=null;waiting.reject(abortedLoad());}
+      client.pondering=false;client.ponderActive=false;client.multi=false;client.threads=1;
       cancelLoad();
       if(cancelWorkerInit)cancelWorkerInit();
       workerSerial++;
@@ -461,8 +500,8 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
       failAll(new Error('engine reset'));
     }
 
-    function startWorker(jsText, wasm, data, label, mode) {
-      cachedEngine = {jsText:jsText,wasm:wasm,data:data,label:label,mode:mode};
+    function startWorker(jsText, wasm, data, label, mode, multi) {
+      cachedEngine = {jsText:jsText,wasm:wasm,data:data,label:label,mode:mode,multi:!!multi};
       var serial = ++workerSerial;
       return new Promise(function (resolve, reject) {
         var blob = new Blob([jsText, '\n', GLUE], { type: 'text/javascript' });
@@ -491,13 +530,18 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
               clearTimeout(timer);
               URL.revokeObjectURL(url);
               client.worker = w;
+              client.multi=!!multi;client.threads=1;client.pondering=false;client.ponderActive=false;
               client.ready = true;
               if(client.loadInfo&&client.loadInfo.phase==='recovering')client.loadInfo.phase=mode==='nnue'?'ready':'inline';
               status('Rapfi 引擎就绪（' + label + '）', mode || label);
               resolve(client);
             }
+          } else if(d.t==='stopped'){
+            if(stopWaiter&&stopWaiter.token===d.token){var waiting=stopWaiter;stopWaiter=null;clearTimeout(waiting.timer);waiting.resolve(client);engineState();}
           } else if (d.t === 'out') {
             var line = String(d.d || '').trim();
+            if(client.restarting)return;
+            if(client.pondering&&!client.pending){if(line.indexOf('MESSAGE [Pondering] Speed')===0){client.pondering=false;client.ponderActive=false;engineState();}else if(line.indexOf('MESSAGE [Pondering]')===0&&!client.ponderActive){client.ponderActive=true;engineState();}return;}
             if (handleInfoLine(line)) return;
             var m = /^(\d+),(\d+)(?:\s+(\d+),(\d+))?$/.exec(line);
             if (m && client.pending) {
@@ -510,7 +554,8 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
               clearTimeout(p.timer);
               client.info.resultMoves=moves;
               client.info.done = true;
-              emitInfo(true);
+              client.pondering=!!client.info.ponderAfter;
+              emitInfo(true);engineState();
               p.resolve({ x: +m[1], y: +m[2], moves:moves });
             }
           } else if (d.t === 'fail') {
@@ -527,10 +572,13 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
           if (serial !== workerSerial) return;
           var err = new Error('worker error: ' + (ev && ev.message || 'unknown'));
           if (!settled) rejectInit(err);
-          else failAll(err);
+          else if(multi){
+            options.multi=false;destroy();engineState();
+            client.init(true).catch(function(){engineState();});
+          }else failAll(err);
         };
         var workerWasm=wasm.slice(0), workerData=data.slice(0);
-        w.postMessage({ type: 'init', wasm: workerWasm, data: workerData }, [workerWasm, workerData]);
+        w.postMessage({ type: 'init', wasm: workerWasm, data: workerData, multi:!!multi, scriptURL:multi?new URL(MULTI.js,global.location.href).href:'' }, [workerWasm, workerData]);
       });
     }
 
@@ -539,9 +587,11 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
       cancelLoad();if(cancelWorkerInit)cancelWorkerInit();
       var serial=loadSerial,controller=new AbortController();loadController=controller;
       var now=Date.now(),lastEmit=0;
+      var useMulti=options.multi!==false&&global.crossOriginIsolated===true&&typeof SharedArrayBuffer!=='undefined';
+      var selected=useMulti?MULTI:FULL,packagePromise=null;
       var resources=[
-        {key:'js',label:'引擎脚本',loaded:0,total:39563,done:false,connected:false},
-        {key:'wasm',label:'计算核心',loaded:0,total:1105309,done:false,connected:false},
+        {key:'js',label:'引擎脚本',loaded:0,total:useMulti?46434:39563,done:false,connected:false},
+        {key:'wasm',label:'计算核心',loaded:0,total:useMulti?1137577:1105309,done:false,connected:false},
         {key:'data',label:'棋力权重',loaded:0,total:40306406,done:false,connected:false}
       ];
       var info=client.loadInfo={phase:'download',startedAt:now,lastProgressAt:now,resources:resources,slow:false,error:''};
@@ -562,17 +612,31 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
         info.slow=false;
         if(p.done||Date.now()-lastEmit>=80){lastEmit=Date.now();publishLoad('正在下载'+resource.label+'…','loading');}
       }
-      function fetchPart(resource){return readWithProgress(FULL[resource.key],function(p){progress(resource,p);},{signal:controller.signal,expectedBytes:resource.total});}
+      function fetchPart(resource){
+        if(resource.key==='data'){
+          if(!packagePromise)packagePromise=readWithProgress(FULL.data,function(p){progress(info.resources.find(r=>r.key==='data'),p);},{signal:controller.signal,expectedBytes:40306406});
+          return packagePromise.then(buffer=>{progress(resource,{loaded:buffer.byteLength,total:buffer.byteLength,done:true,connected:true});return buffer;});
+        }
+        return readWithProgress(selected[resource.key],function(p){progress(resource,p);},{signal:controller.signal,expectedBytes:resource.total});
+      }
       function finish(phase,text,mode){
         if(serial!==loadSerial)throw abortedLoad();
         if(loadWatch){clearInterval(loadWatch);loadWatch=null;}
         loadController=null;info.phase=phase;info.slow=false;publishLoad(text,mode);
       }
-      var promise=Promise.all(resources.map(fetchPart)).then(function(parts){
-        if(serial!==loadSerial)throw abortedLoad();
-        info.phase='initializing';publishLoad('资源已下载，正在初始化引擎…','loading');
-        return startWorker(new TextDecoder().decode(parts[0]),parts[1],parts[2],'NNUE','nnue');
-      }).then(function(){
+      function boot(){
+        return Promise.all(resources.map(fetchPart)).then(function(parts){
+          if(serial!==loadSerial)throw abortedLoad();
+          info.phase='initializing';publishLoad('资源已下载，正在初始化引擎…','loading');
+          return startWorker(new TextDecoder().decode(parts[0]),parts[1],parts[2],'NNUE','nnue',useMulti);
+        }).catch(function(err){
+          if(!useMulti||serial!==loadSerial||controller.signal.aborted)throw err;
+          info.multiError='多线程暂不可用，已回退单线程';useMulti=false;selected=FULL;info.phase='download';
+          resources=[{key:'js',label:'引擎脚本',loaded:0,total:39563,done:false,connected:false},{key:'wasm',label:'计算核心',loaded:0,total:1105309,done:false,connected:false},{key:'data',label:'棋力权重',loaded:0,total:40306406,done:false,connected:false}];info.resources=resources;
+          return boot();
+        });
+      }
+      var promise=boot().then(function(){
         finish('ready','超级算法引擎已就绪','nnue');return {mode:'nnue'};
       }).catch(function(err){
         if(serial!==loadSerial)throw abortedLoad();
@@ -607,11 +671,14 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
       if (!client.ready || !client.worker) {
         return Promise.reject(new Error('引擎尚未就绪'));
       }
+      if(client.restarting||client.pondering)return Promise.reject(new Error('引擎正在停止旧计算'));
       if (client.pending) {
         return Promise.reject(new Error('引擎正在思考'));
       }
       var timeMs = Math.max(100, +req.timeMs || 1000);
       client.info = { depth: 0, seldepth: 0, nodes: 0, totalnodes: 0, time: 0, speed: 0, eval: '-', winrate: 0.5, bestline: [], pvs: [], pv: 0, done: false, kind: req.kind || 'move', balanceCount:req.balanceCount===2?2:1, draftPvs: [], pv: -1, tag: req.tag == null ? 0 : req.tag };
+      client.info.ponderAfter=!!(client.multi&&req.ponder&&(!req.kind||req.kind==='move'));
+      client.threads=client.multi?Math.max(1,Math.min(8,Math.round(+req.threads||1))):1;
       emitInfo(true);
       return new Promise(function (resolve, reject) {
         var timer = setTimeout(function () {
@@ -631,6 +698,8 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
           rule: req.rule == null ? 2 : req.rule,
           strength: req.strength == null ? 100 : req.strength,
           timeMs: timeMs,
+          threads:client.threads,
+          ponder:client.info.ponderAfter,
           hashMB: [32,64,128,256].includes(+req.hashMB)?+req.hashMB:64,
           maxNodes: Number.isFinite(+req.maxNodes)?Math.max(0,Math.min(200000000,Math.floor(+req.maxNodes))):0,
           caution: Number.isFinite(+req.caution)?Math.max(1,Math.min(5,Math.round(+req.caution))):1,
@@ -639,20 +708,31 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
       });
     };
 
-    client.stop = function () {
-      if (client.restarting) return client.restarting;
-      if (!client.pending) return Promise.resolve(client);
-      var image=cachedEngine;
-      destroy();
-      client.info=null;
-      if (!image) return Promise.resolve(client);
+    function restartCached(image){
+      destroy();client.info=null;
+      if(!image)return Promise.resolve(client);
       if(client.loadInfo)client.loadInfo.phase='recovering';
-      status('引擎恢复中…', 'loading');
-      client.restarting=startWorker(image.jsText,image.wasm,image.data,image.label,image.mode).finally(function(){client.restarting=null;});
+      status('引擎恢复中…','loading');
+      return startWorker(image.jsText,image.wasm,image.data,image.label,image.mode,image.multi);
+    }
+    client.stop = function () {
+      if(client.restarting)return client.restarting;
+      if(!client.pending&&!client.pondering)return Promise.resolve(client);
+      var image=cachedEngine;
+      if(client.multi&&client.worker){
+        failAll(abortedLoad());client.info=null;client.pondering=false;client.ponderActive=false;
+        client.restarting=new Promise(function(resolve,reject){
+          var token=++stopSerial;
+          var timer=setTimeout(function(){if(!stopWaiter||stopWaiter.token!==token)return;stopWaiter=null;restartCached(image).then(resolve,reject);},options.stopTimeoutMs||2000);
+          stopWaiter={token:token,resolve:resolve,reject:reject,timer:timer};
+          client.worker.postMessage({type:'stop',token:token});
+        }).finally(function(){client.restarting=null;engineState();});
+      }else client.restarting=restartCached(image).finally(function(){client.restarting=null;engineState();});
       return client.restarting;
     };
     client.clearHash=function(){
       if(client.restarting)return client.restarting.then(client.clearHash);
+      if(client.pondering)return client.stop().then(client.clearHash);
       if(!client.ready||client.pending)return Promise.reject(new Error('引擎尚未空闲'));
       client.worker.postMessage({type:'clearHash'});return Promise.resolve();
     };
@@ -687,7 +767,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
         light.destroy();paint('超级引擎已接管后续计算');
       },100);
     }
-    full=factory({fallbackInline:false,onInfo:function(info){if(active===full&&options.onInfo)options.onInfo(info);},onStatus:function(text){
+    full=factory({fallbackInline:false,onState:function(){if(active===full&&options.onState)options.onState();},onInfo:function(info){if(active===full&&options.onInfo)options.onInfo(info);},onStatus:function(text){
       if(full&&full.ready&&full.loadInfo?.phase==='ready'&&active!==full){waiting=true;scheduleActivation();}
       paint(text);
     }});
@@ -695,7 +775,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
       if(active===light){paint(text);scheduleActivation();}
     }});
     active=light;
-    ['ready','mode','worker','pending','info','started','restarting'].forEach(function(key){Object.defineProperty(client,key,{enumerable:true,get:function(){return active?active[key]:null;}});});
+    ['ready','mode','worker','pending','info','started','restarting','multi','pondering','ponderActive','threads'].forEach(function(key){Object.defineProperty(client,key,{enumerable:true,get:function(){return active?active[key]:null;}});});
     client.init=function(force){
       if(background&&!force)return background;
       if(active===full&&full.ready&&!force)return Promise.resolve({mode:'nnue'});
@@ -717,7 +797,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
     };
     client.think=function(req){
       var config=options.getSearchOptions?options.getSearchOptions():{};
-      return active.think(Object.assign({},req,config,{depth:Math.min(req.depth||16,config.depth||255)})).finally(scheduleActivation);
+      return active.think(Object.assign({},req,config,{depth:Math.min(req.depth||16,config.depth||255),ponder:!!(req.ponder&&config.allowPonder)})).finally(scheduleActivation);
     };
     client.clearHash=function(){return active.clearHash();};
     client.stop=function(){return active.stop().finally(scheduleActivation);};
@@ -816,6 +896,8 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
 
 .searchSettings input[type="range"]{margin:0!important;max-width:100%}
 @media(min-width:581px) and (max-width:740px){.boardControls{gap:3px}.boardControls>.btn{font-size:9px;padding:4px 5px}.boardControls .statusbar{gap:3px}.boardControls .iconBtn{width:19px;height:19px;flex:0 0 19px}}
+
+.searchSettings .ponderControl input{width:32px;height:18px;margin:0;accent-color:#227b67}.searchSettings .ponderControl label{min-height:25px}.searchSettings .capability b{font-size:12px}
 </style>
 </head>
 <body>
@@ -1613,12 +1695,12 @@ body{padding:6px 10px}.app{grid-template-rows:38px minmax(0,1fr) 12px;gap:4px}he
 <div class="sliderField settingsControl"><label for="depthRange">深度上限<output id="depthRangeValue"></output></label><input type="range" id="depthRange" min="8" max="255" step="1" aria-label="深度上限"><div class="rangeEnds"><span>8 层</span><span>255 层</span></div><p class="hint">各类搜索共用，受时间预算约束。</p></div>
 <div class="sliderField settingsControl"><label for="countRange">候选点数<output id="countRangeValue"></output></label><input type="range" id="countRange" min="1" max="8" step="1" aria-label="候选点数"><div class="rangeEnds"><span>1 个</span><span>8 个</span></div><p class="hint">计算分析的候选点与变化路线。</p></div>
 <div class="settingsControl"><label for="scanFormat">扫描标记</label><select id="scanFormat"><option value="score">局面分数</option><option value="rate">黑方胜率</option></select><p class="hint">更改后清除旧标记。</p></div>
-<div class="settingsControl capability"><label>引擎能力</label><b>1 线程</b><p class="hint">当前轻量与超级引擎均为单线程。后台预读暂不可用。</p></div></div>
+<div class="settingsControl capability"><label>引擎能力</label><b id="threadCapability">正在准备</b><p class="hint" id="threadCapabilityHint">支持时自动使用多线程。</p></div></div>
 <div id="settingsAdvanced" role="tabpanel" aria-labelledby="settingsAdvancedTab" class="settingsGrid hidden">
 <div class="sliderField settingsControl"><label for="hashRange">搜索内存<output id="hashRangeValue"></output></label><input type="range" id="hashRange" min="0" max="3" step="1" aria-label="搜索内存"><div class="rangeEnds"><span>32 MB</span><span>256 MB</span></div><p class="hint">用于哈希缓存；手机可选较小值。</p></div>
 <div class="sliderField settingsControl"><label for="nodeRange">节点预算<output id="nodeRangeValue"></output></label><input type="range" id="nodeRange" min="0" max="4" step="1" aria-label="节点预算"><div class="rangeEnds"><span>不限</span><span>200M</span></div><p class="hint">到达预算后结束本轮计算。</p></div>
 <div class="sliderField settingsControl"><label for="cautionRange">选点范围<output id="cautionRangeValue"></output></label><input type="range" id="cautionRange" min="1" max="5" step="1" aria-label="选点范围"><div class="rangeEnds"><span>邻近</span><span>全盘</span></div><p class="hint">扩大范围会检查更远的候选点。</p></div>
-<div class="settingsControl cacheControl"><label>搜索缓存</label><button class="btn" id="clearHashBtn">清空缓存</button><p class="hint">清除缓存评估，保留当前棋局。</p></div>
+<div class="sliderField settingsControl"><label for="threadRange">计算线程<output id="threadRangeValue"></output></label><input type="range" id="threadRange" min="1" max="8" step="1" aria-label="计算线程"><div class="rangeEnds"><span>1 线程</span><span id="threadLimitLabel">最多 8 线程</span></div><p class="hint" id="threadSettingHint">按设备可用核心限制上限。</p></div><div class="settingsControl ponderControl"><label for="ponderSwitch">后台预读<input type="checkbox" role="switch" id="ponderSwitch" aria-label="后台预读"></label><p class="hint" id="ponderSettingHint">AI落子后继续思考；轮到你时会占用计算资源。</p></div><div class="settingsControl cacheControl"><label>搜索缓存</label><button class="btn" id="clearHashBtn">清空缓存</button><p class="hint">清除缓存评估，保留当前棋局。</p></div>
 </div><p class="settingsNotice" id="settingsNotice" role="status">修改期间停止旧计算；AI保持暂停。</p>
 <div class="settingsFooter"><button class="textBtn" id="settingsReset">恢复默认</button><button class="btn" id="settingsCancel">取消</button><button class="btn primary" id="settingsDone">应用设置</button></div>
 <div class="hidden" id="diffSeg"><button data-diff="easy">入门</button><button data-diff="normal">普通</button><button data-diff="hard">较强</button><button data-diff="master">极强</button></div><div class="hidden" id="timeSeg"></div><div class="hidden" id="depthSeg"></div><div class="hidden" id="multiSeg"></div><div class="hidden" id="threadSeg"></div><div class="hidden" id="fmtSeg"></div></div></div></div>
@@ -1736,7 +1818,8 @@ function getAIWorker() {
     scanCount: 8,
     balanceCount: 1,
     scanFormat: "score",
-    threads: 1,
+    threads: Math.min(navigator.maxTouchPoints?2:4,Math.max(1,Math.min(8,(navigator.hardwareConcurrency||2)-1))),
+    ponderEnabled:false,
     hashMB: 64,
     nodeLimit: 0,
     caution: 1,
@@ -2581,6 +2664,7 @@ function getAIWorker() {
 
   /* ---------------- UI 同步 ---------------- */
   function syncUI() {
+    if(state.over&&window.RAPFI&&RAPFI.pondering)RAPFI.stop().catch(()=>{}).finally(syncAnalysisButtons);
     refreshForbidden();
     els.scoreBlack.textContent = state.score.black;
     els.scoreWhite.textContent = state.score.white;
@@ -2764,7 +2848,7 @@ function getAIWorker() {
     const q = QUIZ_BANK[state.quizIndex];
     if (!q) return;
     if (!window.RAPFI || !RAPFI.ready) { toast("引擎还没就绪", 1800); return; }
-    if (RAPFI.pending) { toast("引擎正在计算，稍等一下", 1800); return; }
+    if (RAPFI.pending||RAPFI.restarting) { toast("引擎正在计算，稍等一下", 1800); return; }
     const side = state.turn;
     const version = state.version;
     anaColor = side;
@@ -3008,7 +3092,8 @@ function getAIWorker() {
     if([32,64,128,256].includes(extra.hashMB))state.hashMB=extra.hashMB;
     if([0,1000000,10000000,50000000,200000000].includes(extra.nodeLimit))state.nodeLimit=extra.nodeLimit;
     if(Number.isInteger(extra.caution)&&extra.caution>=1&&extra.caution<=5)state.caution=extra.caution;
-    state.threads=1;
+    if(Number.isInteger(extra.threads))state.threads=Math.max(1,Math.min(threadLimit(),extra.threads));
+    state.ponderEnabled=extra.ponderEnabled===true;
   } catch (e) { /* 忽略 */ }
 
   let cdTimer = null, cdStart = 0, cdTotal = 0;
@@ -3036,7 +3121,7 @@ function getAIWorker() {
     clearTimeout(analyzeTimer);
     analyzeTimer = setTimeout(function () {
       if (state.version !== version || state.over) return;
-      if (window.RAPFI && RAPFI.pending) { scheduleAnalyze(500, version); return; }
+      if (window.RAPFI && (RAPFI.pending||RAPFI.restarting)) { scheduleAnalyze(500, version); return; }
       analyzePosition(state.thinkMs, false);
     }, Math.max(120, delay || 400));
   }
@@ -3163,7 +3248,7 @@ function getAIWorker() {
     }
   }
 
-  var interactiveJob = null, interactiveSerial = 0, lastAnalysisKind = "", aiMoveTimer = null;
+  var interactiveJob = null, interactiveSerial = 0, lastAnalysisKind = "", aiMoveTimer = null, keepPonderForMove=false;
   function aiSideEnabled(color) {
     const mask=state.aiMask==null?(state.humanColor===WHITE?1:2):state.aiMask;
     return !!(mask&color);
@@ -3187,7 +3272,7 @@ function getAIWorker() {
       const b=$(id);if(!b)continue;b.setAttribute('aria-pressed',String(!!(mask&color)));b.classList.toggle('on',!!(mask&color));b.disabled=false;
     }
     const p=$('aiPauseBtn');if(p){p.textContent=state.aiPaused?'继续':'暂停';p.disabled=!mask||state.over;p.setAttribute('aria-pressed',String(!!state.aiPaused));}
-    const hint=$('aiControlHint');if(hint)hint.textContent=state.aiPaused?'已暂停 · 可手动落子':mask===3?'AI自动对弈':mask===0?'双方手动':mask===1?'你执白':'你执黑';
+    const hint=$('aiControlHint');if(hint)hint.textContent=state.aiPaused?'已暂停 · 可手动落子':window.RAPFI&&RAPFI.ponderActive?'后台预读中':mask===3?'AI自动对弈':mask===0?'双方手动':mask===1?'你执白':'你执黑';
   }
   function syncAnalysisButtons() {
     const names={step:'计算一手',analysis:'计算分析',scan:'扫描分析',balance:'平衡点'};
@@ -3273,6 +3358,7 @@ function getAIWorker() {
   }
   function runInteractiveRound(job) {
     if(interactiveJob!==job||job.version!==state.version||job.cancelled)return;
+    if(window.RAPFI&&RAPFI.restarting){RAPFI.restarting.then(()=>runInteractiveRound(job),()=>{});return;}
     if(!window.RAPFI||!RAPFI.ready||RAPFI.pending){stopInteractiveAnalysis();return;}
     anaColor=job.side;
     startCountdown(state.thinkMs,job.kind==='step'?'计算一手':job.kind==='analysis'?'计算中':job.kind==='scan'?'扫描中':'平衡'+job.balanceCount+'点');
@@ -3328,7 +3414,7 @@ function getAIWorker() {
     // Automatic evaluations and puzzle hints share the same worker too.
     // Cancel them when the position changes and refresh controls after recovery,
     // even though their old-version callbacks intentionally do nothing.
-    if(window.RAPFI&&RAPFI.pending&&RAPFI.stop){
+    if(window.RAPFI&&(RAPFI.pending||RAPFI.pondering&&!keepPonderForMove)&&RAPFI.stop){
       RAPFI.stop().catch(function(){toast('引擎恢复失败，可尝试重新加载引擎');}).finally(syncAnalysisButtons);
     }
     clearRouteStudy();
@@ -3649,6 +3735,7 @@ function renderAnalysis(info) {
   function rapfiThink(color, level) {
     anaColor = color;
     return window.RAPFI.think({
+      ponder:state.mode==='pve'&&!state.aiPaused&&(state.aiMask===1||state.aiMask===2)&&document.visibilityState!=='hidden',
       cells: state.board,
       side: color,
       rule: state.rule === "renju" ? 2 : 0,
@@ -3673,7 +3760,7 @@ function renderAnalysis(info) {
     const phase=info.phase,ready=phase==='ready',light=phase==='inline',failed=phase==='error',liteAvailable=info.activeMode==='inline',awaiting=phase==='awaiting';
     const loading=!ready&&!light&&!failed;
     const percent=Number(info.percent)||0;
-    let label=ready?'超级引擎':light?'轻量引擎':failed?'加载失败':awaiting?'轻量 · 待切换':phase==='recovering'?'引擎恢复':phase==='initializing'?(liteAvailable?'轻量 · 初始化':'初始化中'):info.slow?'轻量 · 下载慢':liteAvailable?'轻量 · '+percent+'%':info.loaded?'加载 '+percent+'%':'启用轻量';
+    let label=ready?(window.RAPFI&&RAPFI.multi?'超级 · 多线程':'超级引擎'):light?'轻量引擎':failed?'加载失败':awaiting?'轻量 · 待切换':phase==='recovering'?'引擎恢复':phase==='initializing'?(liteAvailable?'轻量 · 初始化':'初始化中'):info.slow?'轻量 · 下载慢':liteAvailable?'轻量 · '+percent+'%':info.loaded?'加载 '+percent+'%':'启用轻量';
     $('engineStatusBtn').textContent=label;$('engineStatusBtn').dataset.phase=phase;
     $('engineStatusBtn').setAttribute('aria-label',label+'，查看引擎加载详情');
     if(RAPFI_BADGE){RAPFI_BADGE.textContent=ready?'超级算法引擎已加载':light?'轻量级算法引擎已加载':failed?'引擎加载失败':text;RAPFI_BADGE.className='engineBadge '+(mode||'');RAPFI_BADGE.title=text;}
@@ -3698,7 +3785,8 @@ function renderAnalysis(info) {
     syncAnalysisButtons();
   }
   window.RAPFI=RapfiKit.createFast({onInfo:renderAnalysis,onStatus:renderEngineLoad,
-    getSearchOptions:()=>({hashMB:state.hashMB,maxNodes:state.nodeLimit,caution:state.caution,depth:state.maxDepth}),
+    getSearchOptions:()=>({hashMB:state.hashMB,maxNodes:state.nodeLimit,caution:state.caution,depth:state.maxDepth,threads:Math.min(threadLimit(),state.threads),allowPonder:state.ponderEnabled}),
+    onState:()=>{if(window.RAPFI&&RAPFI.pondering&&document.visibilityState==='hidden')RAPFI.stop().catch(()=>{});syncSearchCapabilities();syncAIControls();syncAnalysisButtons();},
     canActivate:()=>!state.thinking&&!interactiveJob&&!routePreview,
     onActivated:()=>{state.version++;resetAnalyzer();syncUI();if(state.history.length)toast('超级引擎已接管，当前棋谱已保留',2200);}
   });
@@ -3738,7 +3826,8 @@ function renderAnalysis(info) {
       if(!current())return;
       stopCountdown();state.thinking=false;
       if(!legalEngineMove(mv,color)){syncUI();toast('当前局面没有可采用的AI着法');return;}
-      placeStone(idx(mv.x,mv.y));
+      keepPonderForMove=!!(window.RAPFI&&RAPFI.pondering);
+      try{placeStone(idx(mv.x,mv.y));}finally{keepPonderForMove=false;}
     };
     const fallback=()=>{
       if(!current())return;
@@ -3898,15 +3987,28 @@ function renderAnalysis(info) {
     if (scanMarks) draw();
   });
 
+  function threadLimit(){return Math.max(1,Math.min(8,(navigator.hardwareConcurrency||2)-1));}
+  function syncSearchCapabilities(){
+    const multi=!!(window.RAPFI&&RAPFI.multi),ready=!!(window.RAPFI&&RAPFI.ready);
+    if(!$('threadCapability'))return;
+    $('threadCapability').textContent=multi?'多线程 · '+(RAPFI.threads||1)+' 线程':ready?'单线程回退':'引擎准备中';
+    $('threadCapabilityHint').textContent=multi?'设备可选 1–'+threadLimit()+' 线程；支持后台预读。':window.crossOriginIsolated?'多线程未就绪时先用单线程。':'当前环境尚未启用多线程；重新打开页面可再尝试。';
+    $('threadRange').max=threadLimit();$('threadLimitLabel').textContent='最多 '+threadLimit()+' 线程';
+    $('threadRange').disabled=!multi;$('ponderSwitch').disabled=!multi;
+    $('threadSettingHint').textContent=multi?'按可用核心限制上限；下次计算生效。':'当前使用单线程，预设会保留。';
+    $('ponderSettingHint').textContent=multi?'AI落子后继续思考；页面隐藏时自动停止。':'多线程就绪后可启用；单线程自动关闭预读。';
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&window.RAPFI&&RAPFI.pondering){state.version++;resetAnalyzer();syncUI();}});
   let settingsDraft=null;
   const HASH_CHOICES=[32,64,128,256],NODE_CHOICES=[0,1000000,10000000,50000000,200000000];
-  function currentSettings(){return {difficulty:state.difficulty,thinkMs:state.thinkMs,maxDepth:state.maxDepth,scanCount:state.scanCount,scanFormat:state.scanFormat,hashMB:state.hashMB||64,nodeLimit:state.nodeLimit||0,caution:state.caution||1};}
+  function currentSettings(){return {difficulty:state.difficulty,thinkMs:state.thinkMs,maxDepth:state.maxDepth,scanCount:state.scanCount,scanFormat:state.scanFormat,hashMB:state.hashMB||64,nodeLimit:state.nodeLimit||0,caution:state.caution||1,threads:state.threads||1,ponderEnabled:!!state.ponderEnabled};}
   function syncSettingsFields(draft){
     const difficulty=['easy','normal','hard','master'].indexOf(draft.difficulty),nodes=NODE_CHOICES.indexOf(draft.nodeLimit);
-    const values={difficultyRange:Math.max(0,difficulty),thinkRange:draft.thinkMs/1000,depthRange:draft.maxDepth,countRange:draft.scanCount,hashRange:HASH_CHOICES.indexOf(draft.hashMB),nodeRange:Math.max(0,nodes),cautionRange:draft.caution};
-    const labels={difficultyRange:['入门','普通','较强','极强'][values.difficultyRange],thinkRange:values.thinkRange+' 秒',depthRange:draft.maxDepth+' 层',countRange:draft.scanCount+' 个',hashRange:draft.hashMB+' MB',nodeRange:draft.nodeLimit?draft.nodeLimit/1e6+'M':'不限',cautionRange:['','邻近','较近','扩展','宽广','全盘'][draft.caution]};
+    const values={difficultyRange:Math.max(0,difficulty),thinkRange:draft.thinkMs/1000,depthRange:draft.maxDepth,countRange:draft.scanCount,hashRange:HASH_CHOICES.indexOf(draft.hashMB),nodeRange:Math.max(0,nodes),cautionRange:draft.caution,threadRange:Math.min(threadLimit(),draft.threads||1)};
+    const labels={difficultyRange:['入门','普通','较强','极强'][values.difficultyRange],thinkRange:values.thinkRange+' 秒',depthRange:draft.maxDepth+' 层',countRange:draft.scanCount+' 个',hashRange:draft.hashMB+' MB',nodeRange:draft.nodeLimit?draft.nodeLimit/1e6+'M':'不限',cautionRange:['','邻近','较近','扩展','宽广','全盘'][draft.caution],threadRange:values.threadRange+' 线程'};
     for(const id of Object.keys(values)){const e=$(id);if(e){e.value=values[id];e.disabled=false;$(id+'Value').textContent=labels[id];}}
     $('scanFormat').value=draft.scanFormat;
+    $('ponderSwitch').checked=!!draft.ponderEnabled;syncSearchCapabilities();
   }
   function stopForSettings(){
     cancelAIWork();state.version++;
@@ -3925,8 +4027,8 @@ function renderAnalysis(info) {
   function closeSettings(){settingsDraft=null;$('settingsModal').classList.add('hidden');$('settingsBtn').focus();}
   function applySettings(){
     if(!settingsDraft)return;
-    const draft={...settingsDraft};stopForSettings();Object.assign(state,draft);state.threads=1;
-    try{for(const [key,value] of [['gomoku_think_ms',draft.thinkMs],['gomoku_depth',draft.maxDepth],['gomoku_scan_n',draft.scanCount],['gomoku_scan_fmt',draft.scanFormat]])localStorage.setItem(key,String(value));localStorage.setItem('gomoku_search_v1',JSON.stringify({hashMB:draft.hashMB,nodeLimit:draft.nodeLimit,caution:draft.caution}));}catch(e){}
+    const draft={...settingsDraft};stopForSettings();Object.assign(state,draft);state.threads=Math.min(threadLimit(),draft.threads||1);
+    try{for(const [key,value] of [['gomoku_think_ms',draft.thinkMs],['gomoku_depth',draft.maxDepth],['gomoku_scan_n',draft.scanCount],['gomoku_scan_fmt',draft.scanFormat]])localStorage.setItem(key,String(value));localStorage.setItem('gomoku_search_v1',JSON.stringify({hashMB:draft.hashMB,nodeLimit:draft.nodeLimit,caution:draft.caution,threads:draft.threads,ponderEnabled:draft.ponderEnabled}));}catch(e){}
     closeSettings();syncUI();toast('设置已应用 · 棋局已保留');
   }
   $('settingsBtn').addEventListener('click',openSettings);
@@ -3935,7 +4037,7 @@ function renderAnalysis(info) {
   $('settingsModal').addEventListener('click',e=>{if(e.target===$('settingsModal'))closeSettings();});
   $('settingsBasicTab').addEventListener('click',()=>settingsPage(false));
   $('settingsAdvancedTab').addEventListener('click',()=>settingsPage(true));
-  $('settingsReset').addEventListener('click',()=>{settingsDraft={difficulty:'normal',thinkMs:3000,maxDepth:64,scanCount:8,scanFormat:'score',hashMB:64,nodeLimit:0,caution:1};syncSettingsFields(settingsDraft);$('settingsNotice').textContent='已恢复默认草稿，点击应用生效。';});
+  $('settingsReset').addEventListener('click',()=>{settingsDraft={difficulty:'normal',thinkMs:3000,maxDepth:64,scanCount:8,scanFormat:'score',hashMB:64,nodeLimit:0,caution:1,threads:Math.min(navigator.maxTouchPoints?2:4,threadLimit()),ponderEnabled:false};syncSettingsFields(settingsDraft);$('settingsNotice').textContent='已恢复默认草稿，点击应用生效。';});
   $('clearHashBtn').addEventListener('click',function(){
     const button=this;button.disabled=true;stopForSettings();
     RAPFI.clearHash().then(()=>{$('settingsNotice').textContent='搜索缓存已清空，棋局已保留。';},()=>{$('settingsNotice').textContent='引擎尚未就绪，请稍后重试。';}).finally(()=>{button.disabled=false;});
@@ -4035,7 +4137,7 @@ function renderAnalysis(info) {
 
     $("difficultyRange").setAttribute("aria-valuetext", ({easy:"入门",normal:"普通",hard:"较强",master:"极强"})[state.difficulty]);
     const levels = ['easy','normal','hard','master'], names = ['入门','普通','较强','极强'];
-    if(!settingsDraft)syncSettingsFields(currentSettings());
+    if(!settingsDraft)syncSettingsFields(currentSettings());else syncSearchCapabilities();
     syncReplayControls();
     renderRouteStudy();
     renderMoveList();
@@ -4057,10 +4159,10 @@ function renderAnalysis(info) {
   $('recordPrev').addEventListener('click',function(){recordPage=Math.max(0,Number(this.dataset.page)-1);renderMoveList();});
   $('recordNext').addEventListener('click',function(){recordPage=Number(this.dataset.page)+1;renderMoveList();});
   window.addEventListener('resize',renderMoveList);
-  ['difficultyRange','thinkRange','depthRange','countRange','hashRange','nodeRange','cautionRange','scanFormat'].forEach(id=>{
-    $(id).addEventListener(id==='scanFormat'?'change':'input',function(){
+  ['difficultyRange','thinkRange','depthRange','countRange','hashRange','nodeRange','cautionRange','threadRange','ponderSwitch','scanFormat'].forEach(id=>{
+    $(id).addEventListener(id==='scanFormat'||id==='ponderSwitch'?'change':'input',function(){
       if(!settingsDraft)return;
-      settingsDraft={difficulty:['easy','normal','hard','master'][+$('difficultyRange').value],thinkMs:+$('thinkRange').value*1000,maxDepth:+$('depthRange').value,scanCount:+$('countRange').value,scanFormat:$('scanFormat').value,hashMB:HASH_CHOICES[+$('hashRange').value],nodeLimit:NODE_CHOICES[+$('nodeRange').value],caution:+$('cautionRange').value};
+      settingsDraft={difficulty:['easy','normal','hard','master'][+$('difficultyRange').value],thinkMs:+$('thinkRange').value*1000,maxDepth:+$('depthRange').value,scanCount:+$('countRange').value,scanFormat:$('scanFormat').value,hashMB:HASH_CHOICES[+$('hashRange').value],nodeLimit:NODE_CHOICES[+$('nodeRange').value],caution:+$('cautionRange').value,threads:+$('threadRange').value,ponderEnabled:$('ponderSwitch').checked};
       syncSettingsFields(settingsDraft);
     });
   });
