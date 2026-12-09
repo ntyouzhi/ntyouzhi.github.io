@@ -20,7 +20,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-59b41b4f324d5544">
+<meta name="wzq-build" content="room-ad4a18b94f5c9727">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
 <style>
@@ -391,6 +391,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
       started: false,
       pending: null,
       info: null,
+      lastError:null,fallbackReason:'',
       onStatus: options.onStatus || function () {}
     };
 
@@ -474,7 +475,9 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
       return true;
     }
 
+    function noteError(err){if(err&&err.name!=='AbortError'&&err.message!=='engine reset')client.lastError={message:String(err.message||err).slice(0,500),at:Date.now()};}
     function failAll(err) {
+      noteError(err);
       if (client.pending) {
         var p = client.pending;
         client.pending = null;
@@ -512,6 +515,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
         var settled = false;
         function rejectInit(err){
           if(settled)return;
+          noteError(err);
           settled=true;clearTimeout(timer);URL.revokeObjectURL(url);
           try{w.terminate();}catch(e){}
           if(cancelWorkerInit===cancelInit)cancelWorkerInit=null;
@@ -571,7 +575,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
         };
         w.onerror = function (ev) {
           if (serial !== workerSerial) return;
-          var err = new Error('worker error: ' + (ev && ev.message || 'unknown'));
+          var err = new Error('worker error: ' + (ev && ev.message || 'unknown'));noteError(err);client.fallbackReason=multi?'多线程计算中断，已尝试单线程恢复':client.fallbackReason;
           if (!settled) rejectInit(err);
           else if(multi){
             options.multi=false;destroy();engineState();
@@ -589,6 +593,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
       var serial=loadSerial,controller=new AbortController();loadController=controller;
       var now=Date.now(),lastEmit=0;
       var useMulti=options.multi!==false&&global.crossOriginIsolated===true&&typeof SharedArrayBuffer!=='undefined';
+      client.fallbackReason=useMulti?'':client.fallbackReason||(!global.crossOriginIsolated?'页面隔离未启用，使用单线程':typeof SharedArrayBuffer==='undefined'?'共享内存不可用，使用单线程':'使用单线程构建');
       var selected=useMulti?MULTI:FULL,packagePromise=null;
       var resources=[
         {key:'js',label:'引擎脚本',loaded:0,total:useMulti?46434:39563,done:false,connected:false},
@@ -632,7 +637,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
           return startWorker(new TextDecoder().decode(parts[0]),parts[1],parts[2],'NNUE','nnue',useMulti);
         }).catch(function(err){
           if(!useMulti||serial!==loadSerial||controller.signal.aborted)throw err;
-          info.multiError='多线程暂不可用，已回退单线程';useMulti=false;selected=FULL;info.phase='download';
+          noteError(err);client.fallbackReason='多线程启动未成功，已回退单线程';info.multiError=client.fallbackReason;useMulti=false;selected=FULL;info.phase='download';
           resources=[{key:'js',label:'引擎脚本',loaded:0,total:39563,done:false,connected:false},{key:'wasm',label:'计算核心',loaded:0,total:1105309,done:false,connected:false},{key:'data',label:'棋力权重',loaded:0,total:40306406,done:false,connected:false}];info.resources=resources;
           return boot();
         });
@@ -643,7 +648,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
         if(serial!==loadSerial)throw abortedLoad();
         controller.abort();
         if(loadWatch){clearInterval(loadWatch);loadWatch=null;}
-        info.error=info.error||(err&&err.message?err.message:'资源加载失败');
+        noteError(err);info.error=info.error||(err&&err.message?err.message:'资源加载失败');
         if(options.fallbackInline===false){finish('error','超级引擎暂不可用，轻量引擎继续运行','local');throw err;}
         info.phase='fallback';
         publishLoad('完整版加载失败，正在启用轻量引擎…','loading');
@@ -685,8 +690,8 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
         var timer = setTimeout(function () {
           if (!client.pending) return;
           client.pending = null;
-          destroy();
-          reject(new Error('思考超时'));
+          var timeoutError=new Error('思考超时');noteError(timeoutError);destroy();
+          reject(timeoutError);
         }, timeMs + 8000);
         client.pending = { resolve: resolve, reject: reject, timer: timer };
         client.worker.postMessage({
@@ -800,6 +805,7 @@ body{background:radial-gradient(ellipse at 0 0,#e7efec,transparent 50%),#f3f5f8;
       var config=options.getSearchOptions?options.getSearchOptions():{};
       return active.think(Object.assign({},req,config,{depth:Math.min(req.depth||16,config.depth||255),ponder:!!(req.ponder&&config.allowPonder)})).finally(scheduleActivation);
     };
+    client.diagnostics=function(){var errors=[full.lastError,light.lastError].filter(Boolean).sort((a,b)=>b.at-a.at);return {activeMode:active&&active.ready?active.mode:'local',lastError:errors[0]||null,fallbackReason:active===full?(full.fallbackReason||''):full.loadInfo?.error?'超级引擎暂不可用，轻量引擎继续运行':waiting?'超级引擎待安全接管':'超级引擎后台准备中'};};
     client.clearHash=function(){return active.clearHash();};
     client.stop=function(){return active.stop().finally(scheduleActivation);};
     client.destroy=function(){generation++;waiting=false;clearTimeout(activationTimer);activationTimer=null;full.destroy();light.destroy();active=light;background=null;};
@@ -951,9 +957,10 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-59b41b4f324d5544","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-ad4a18b94f5c9727","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
+  api.snapshot=()=>({...current,error:cacheError,busy});
   function render(){
     const badge=document.getElementById('engineCacheBadge'),detail=document.getElementById('engineCacheStatus'),check=document.getElementById('engineCacheCheck');
     const text=cacheError?'缓存未完成':current?.needsReload?'有新版本':current?.ready?'已缓存／可离线':busy?'缓存准备中':current?'缓存 '+current.count+'/'+current.total:'缓存检查中';
@@ -1017,7 +1024,10 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
 @media(min-width:581px) and (max-height:700px){.winLabels{gap:5px}.winLabels>span{font-size:10px;gap:3px}.winLabels b{font-size:18px}.winLabels b span{font-size:9px;margin-left:1px}.winLabels .chip{width:10px;height:10px}}
 @media(max-height:450px){.shortcutGuide p{font-size:10px;line-height:1.5}.shortcutGuide b{font-size:11px}}
 </style>
-<script id="early-appearance">(function(){try{const p=JSON.parse(localStorage.getItem('gomoku_appearance_v1')||'{}'),m=['light','dark','system'].includes(p.themeMode)?p.themeMode:'system',dark=m==='dark'||m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.style.colorScheme=dark?'dark':'light';}catch(e){}})();</script></head>
+<script id="early-appearance">(function(){try{const p=JSON.parse(localStorage.getItem('gomoku_appearance_v1')||'{}'),m=['light','dark','system'].includes(p.themeMode)?p.themeMode:'system',dark=m==='dark'||m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.style.colorScheme=dark?'dark':'light';}catch(e){}})();</script><style id="standard-diagnostics-style">
+#ruleSelect{width:100%;min-width:0;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text);font-size:11px}.enginePanelTabs{display:flex;gap:3px;margin:8px 0;background:#edf2ef;padding:3px;border-radius:7px}.enginePanelTabs button{flex:1;border:0;border-radius:5px;padding:4px;background:transparent;color:#637d70;font-size:11px}.enginePanelTabs button[aria-selected="true"]{background:#fff;color:#256b50;font-weight:650}.engineDiagnostics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:10px 0}.engineDiagnostics>div{min-width:0}.engineDiagnostics dt{color:var(--muted);font-size:10px;margin-bottom:2px}.engineDiagnostics dd{margin:0;color:var(--text);font-size:11px;line-height:1.4;overflow-wrap:anywhere}#copyEngineDiagnostics{border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:11px;background:var(--panel);color:var(--accent)}.diagnosticPrivacy{font-size:9px;color:var(--muted);margin:6px 0 0}html[data-theme="dark"] .enginePanelTabs{background:#14261e}html[data-theme="dark"] .enginePanelTabs button[aria-selected="true"]{background:#335c46;color:#f0fff4}
+@media(max-height:450px){.engineLoadPanel[data-view="diagnostics"]{width:min(620px,calc(100vw - 24px));max-width:none}.engineDiagnostics{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 10px}.engineDiagnostics dd{font-size:10px}.enginePanelTabs{margin:5px 0}.engineLoadPanel .engineLoadHead h2{font-size:12px}.diagnosticPrivacy{margin:4px 0 0}}
+</style></head>
 <body>
 <div class="app">
 <header class="appHeader"><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋室</h1><div class="sub">落子之间，见下一步。</div></div></div><nav class="topModeNav" aria-label="游戏模式"><div class="seg" id="modeSeg"><button data-mode="pve">对战研究</button><button data-mode="quiz">习题练习</button></div></nav><div class="headerRight"><span class="localBadge">单机棋室 · 15 × 15</span><button id="engineStatusBtn" class="engineStatusBtn" aria-controls="engineLoadPanel" aria-expanded="true">引擎连接中</button><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection">      <div class="boardStage"><div class="boardWrap">
@@ -1056,7 +1066,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
 <div class="transformExtras"><button id="clearBoardBtn" title="再次点击确认清空；可撤销最近一次清空">清空棋盘</button><button id="undoClearBtn" disabled title="恢复最近一次清空的完整棋谱；恢复后AI保持暂停">撤销清空</button></div>
 <div class="transformFooter"><button id="transformUndo" disabled>撤销变换</button></div>
 </div></div>
-</div><div class="workspaceColumn playColumn"><div class="card" id="pveControls"><h2>对局</h2><div id="ruleField"><label class="settingLabel">对局规则</label><div class="seg" id="ruleSeg"><button data-rule="renju">连珠禁手</button><button data-rule="free">自由规则</button></div><div class="hint" id="ruleHint"></div></div><div class="field"><label class="aiLabel">AI执子 <span id="aiControlHint">可同时选黑白</span></label><div class="seg aiControlSeg" id="colorSeg"><button id="aiBlackBtn" data-ai="1" aria-pressed="false">AI执黑</button><button id="aiWhiteBtn" data-ai="2" aria-pressed="true">AI执白</button><button id="aiPauseBtn" aria-pressed="false">暂停</button></div></div></div>      <div class="card hidden" id="quizBox">
+</div><div class="workspaceColumn playColumn"><div class="card" id="pveControls"><h2>对局</h2><div id="ruleField"><label class="settingLabel">对局规则</label><div class="ruleChoice" id="ruleSeg"><select id="ruleSelect" aria-label="对局规则"><option value="renju">连珠禁手</option><option value="free">自由规则</option><option value="standard">长连不赢</option></select></div><div class="hint" id="ruleHint"></div></div><div class="field"><label class="aiLabel">AI执子 <span id="aiControlHint">可同时选黑白</span></label><div class="seg aiControlSeg" id="colorSeg"><button id="aiBlackBtn" data-ai="1" aria-pressed="false">AI执黑</button><button id="aiWhiteBtn" data-ai="2" aria-pressed="true">AI执白</button><button id="aiPauseBtn" aria-pressed="false">暂停</button></div></div></div>      <div class="card hidden" id="quizBox">
         <h2>习题库</h2>
         <div class="field"><label>题组</label><select id="quizGroup" class="sel" autocomplete="off"></select></div>
         <div class="field"><label>题目</label><select id="quizPick" class="sel" autocomplete="off"></select></div>
@@ -1090,12 +1100,12 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
 <div class="toast" id="toast"></div>
 <section id="engineLoadPanel" class="engineLoadPanel hidden" aria-label="引擎加载详情">
 <div class="engineLoadHead"><h2 id="engineLoadTitle">正在准备棋力引擎</h2><button id="engineLoadClose" aria-label="收起引擎加载详情">×</button></div>
-<div class="engineLoadStage"><span id="engineLoadStage">连接资源服务器</span><strong id="engineLoadPercent">0%</strong></div>
+<div class="enginePanelTabs" role="tablist" aria-label="引擎详情分类"><button id="engineLoadTab" role="tab" aria-selected="true" aria-controls="engineLoadBody">加载</button><button id="engineDiagnosticTab" role="tab" aria-selected="false" aria-controls="engineDiagnosticBody">诊断</button></div><div id="engineLoadBody" role="tabpanel" aria-labelledby="engineLoadTab"><div class="engineLoadStage"><span id="engineLoadStage">连接资源服务器</span><strong id="engineLoadPercent">0%</strong></div>
 <div id="engineLoadBar" class="engineLoadBar" role="progressbar" aria-label="引擎资源下载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="engineLoadFill"></i></div>
 <div id="engineLoadFiles" class="engineLoadFiles"></div>
 <div id="engineLoadTime" class="engineLoadTime">首次加载约 40 MB，完成前可以先摆棋。</div>
 <p id="engineLoadHint" role="status" aria-live="polite">进度按实际收到的资源计算。</p>
-<div class="engineLoadFoot"><span id="engineCacheStatus">正在检查离线缓存</span><button id="engineCacheCheck">检查更新</button><button id="engineLoadRetry">重新加载</button></div>
+<div class="engineLoadFoot"><span id="engineCacheStatus">正在检查离线缓存</span><button id="engineCacheCheck">检查更新</button><button id="engineLoadRetry">重新加载</button></div></div><div id="engineDiagnosticBody" class="hidden" role="tabpanel" aria-labelledby="engineDiagnosticTab"><dl class="engineDiagnostics" id="engineDiagnosticRows"></dl><button id="copyEngineDiagnostics">复制诊断信息</button><p class="diagnosticPrivacy">设置线程于下次计算生效；复制不含棋谱。</p></div>
 </section>
 
 <script id="engine-src" type="text/plain">
@@ -1228,7 +1238,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
   // ===================== 棋盘 =====================
   function Engine(opts) {
     opts = opts || {};
-    this.rule = opts.rule === 'freestyle' ? 'freestyle' : 'renju';
+    this.rule = ['freestyle','standard'].indexOf(opts.rule)>=0?opts.rule:'renju';
     this.reset();
   }
 
@@ -1307,6 +1317,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
     var out = [0, 0, 0, 0];
     for (var d = 0; d < 4; d++) {
       out[d] = TYPE_TABLE[this.pointCode(bd, x, y, DIRS[d][0], DIRS[d][1], color)];
+      if(this.rule==='standard'&&this.runAt(bd,x,y,DIRS[d][0],DIRS[d][1],color)>5)out[d]=T_NONE;
     }
     return out;
   };
@@ -1379,7 +1390,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
     bd[idx] = old;
     // 五连优先：只要有一条正好 5 连即判胜（即使另有长连）
     for (d = 0; d < 4; d++) if (runs[d] === 5) return 4;
-    if (this.rule === 'freestyle') return 0;
+    if (this.rule !== 'renju') return 0;
     var longc = 0, fours = 0, threes = 0;
     for (d = 0; d < 4; d++) {
       if (runs[d] > 5) longc++;
@@ -1400,7 +1411,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
     var ok = false;
     for (var d = 0; d < 4; d++) {
       var r = this.runAt(bd, x, y, DIRS[d][0], DIRS[d][1], color);
-      if (r === 5 || (color === WHITE && r > 5)) { ok = true; break; }
+      if (r === 5 || r > 5 && (this.rule==='freestyle'||this.rule==='renju'&&color===WHITE)) { ok = true; break; }
     }
     bd[idx] = old;
     return ok;
@@ -1423,7 +1434,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
           nx = x - dx; ny = y - dy;
           while (this.inBoard(nx, ny) && this.bd[ny * N + nx] === c) { cnt++; nx -= dx; ny -= dy; }
           if (cnt === 5) return c;                    // 正好五连
-          if (cnt > 5 && c === WHITE) return c;       // 白棋长连也算胜
+          if (cnt > 5 && (this.rule==='freestyle'||this.rule==='renju'&&c===WHITE)) return c;       // 白棋长连也算胜
         }
       }
     }
@@ -1495,7 +1506,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
   var WIN = 8000000;
 
   Engine.prototype.hash = function (bd) {
-    var h = 0;
+    var h = this.rule==='standard'?0x674a9351:this.rule==='freestyle'?0x34b169a3:0;
     for (var i = 0; i < NN; i++) {
       var c = bd[i];
       if (c) h ^= ZOB[i * 2 + (c - 1)];
@@ -1791,7 +1802,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
   };
 
   Engine.prototype.setLevel = function (rule, sideToMove) {
-    if (rule) this.rule = rule === 'freestyle' ? 'freestyle' : 'renju';
+    if (rule) this.rule = ['freestyle','standard'].indexOf(rule)>=0?rule:'renju';
     if (sideToMove) this.side = sideToMove;
     return this;
   };
@@ -1846,7 +1857,7 @@ var __WORKER_GLUE = [
   "var ENG = new RenjuEngine({ rule: 'renju' });",
   "self.onmessage = function (e) {",
   "  var d = e.data;",
-  "  ENG.rule = d.rule === 'renju' ? 'renju' : 'freestyle';",
+  "  ENG.rule = d.rule==='renju'?'renju':d.rule==='standard'?'standard':'freestyle';",
   "  ENG.bd = new Uint8Array(d.board);",
   "  ENG.history = d.history || [];",
   "  ENG.side = d.color;",
@@ -1870,12 +1881,12 @@ function getAIWorker() {
   /* ===== RE_ENGINE_ADAPTER 连珠算法引擎接入层（26120602）===== */
   var RE_ENG = new RenjuEngine({ rule: 'renju' });
   var RE_BUF = new Uint8Array(225);   // 15×15，勿用 N（此时 const N 尚未初始化）
-  function reSyncEngine(color) {
-    RE_ENG.rule = state.rule === 'renju' ? 'renju' : 'freestyle';
-    RE_BUF.set(state.board);            // 用副本，引擎异常也不会污染页面棋盘
+  function reSyncEngine(color, position) {
+    RE_ENG.rule = position.rule==='renju'?'renju':position.rule==='standard'?'standard':'freestyle';
+    RE_BUF.set(position.board);            // 用副本，引擎异常也不会污染页面棋盘
     RE_ENG.bd = RE_BUF;
     RE_ENG.side = color;
-    RE_ENG.history = state.history.map(function (h) {
+    RE_ENG.history = position.history.map(function (h) {
       return { x: h.i % 15, y: (h.i / 15) | 0, c: h.color };
     });
   }
@@ -1931,6 +1942,7 @@ function getAIWorker() {
     winner: EMPTY,        // 0 平局
     winLine: null,
     mode: "pve",          // pve | quiz | free
+    pveRule: "renju",
     rule: "renju",        // renju 禁手（连珠） | free 自由
     humanColor: BLACK,
     aiMask: 2,
@@ -1976,6 +1988,8 @@ function getAIWorker() {
 
   /* ---------------- 打谱回放与路线预览 ---------------- */
   let replayRecord = null, replayEndTurn = BLACK, replayEndState = null;
+  function nativeRule(rule){return rule==='renju'?2:rule==='standard'?1:0;}
+  function ruleName(rule){return {renju:'连珠禁手',free:'自由规则',standard:'长连不赢'}[rule]||'连珠禁手';}
   function copyOutcome(source) { return {over:!!source?.over,winner:source?.winner||EMPTY,winLine:source?.winLine?.map(p=>({...p}))||null,reason:source?.reason||''}; }
   function transformedOutcome(source,kind) { const result=copyOutcome(source);if(result.winLine)result.winLine=result.winLine.map(p=>{const [x,y]=positionTransforms[kind].map(p.x,p.y);return {x,y};});return result; }
   let routeLines = [], routeSelectedKey = '', routePreview = null, routeOffset = 0;
@@ -2599,12 +2613,29 @@ function getAIWorker() {
           k++;
         }
       }
-      if (line.length >= 5) {
+      if (line.length === 5 || line.length > 5 && state.rule !== 'standard' && !(state.rule==='renju'&&color===BLACK)) {
         line.sort((a, b) => (a.x - b.x) || (a.y - b.y));
         return line;
       }
     }
     return null;
+  }
+
+  function ruleOutcome(record){
+    const board=new Uint8Array(N*N);record.forEach(p=>{board[p.i]=p.color;});
+    const last=record[record.length-1];
+    if(last&&state.rule==='renju'&&last.color===BLACK){const bad=forbiddenReason(board,last.i%N,Math.floor(last.i/N));if(bad)return {over:true,winner:WHITE,winLine:null,reason:bad.msg};}
+    // Inspect the current position, retaining all moves, colors and replay suffixes.
+    const order=last?[last,...record.filter(p=>p!==last)]:[];
+    for(const move of order){const line=winLineAt(board,move.i,move.color);if(line)return {over:true,winner:move.color,winLine:line,reason:''};}
+    return {over:record.length>=N*N,winner:EMPTY,winLine:null,reason:''};
+  }
+  function changeRule(rule){
+    if(state.mode==='quiz'||!['renju','free','standard'].includes(rule)||rule===state.rule)return false;
+    cancelAIWork();aiSeq++;state.version++;if(state.aiMask)state.aiPaused=true;resetAnalyzer();
+    state.rule=rule;state.pveRule=rule;transformUndoStack=[];
+    Object.assign(state,ruleOutcome(state.history));if(replayRecord)replayEndState=ruleOutcome(replayRecord);
+    hideWinBanner();syncUI();savePositionNow();toast('已切换'+ruleName(rule)+' · 棋谱已保留，AI已暂停');return true;
   }
 
   /* ---------------- 禁手判定（连珠规则） ---------------- */
@@ -2927,16 +2958,17 @@ function getAIWorker() {
     if (dBtn) dBtn.classList.add("on");
     const rBtn = els.ruleSeg.querySelector('[data-rule="' + state.rule + '"]');
     if (rBtn) rBtn.classList.add("on");
+    if($('ruleSelect')){$('ruleSelect').value=state.rule;$('ruleSelect').disabled=state.mode==='quiz';}
     els.ruleHint.textContent = state.rule === "renju"
       ? "禁手：黑棋不得三三、四四、长连；棋盘上打红叉的点就是黑棋禁手点，落下即判负"
-      : "自由：双方都没有禁手，连成五子及以上即胜";
+      : state.rule==='standard'?"双方无禁手；必须恰好五连，六子及以上不算胜。":"自由：双方都没有禁手，连成五子及以上即胜";
 
     // 锁住控件
     const lock = state.thinking;
     syncAIControls();
     els.diffSeg.querySelectorAll("button").forEach((b) => { b.disabled = lock; });
     els.modeSeg.querySelectorAll("button").forEach((b) => { b.disabled = false; });
-    els.ruleSeg.querySelectorAll("button").forEach((b) => { b.disabled = lock; });
+    els.ruleSeg.querySelectorAll("button").forEach((b) => { b.disabled = state.mode==='quiz'; });
 
     syncWorkspace();
     updateCodeBox();
@@ -2984,6 +3016,7 @@ function getAIWorker() {
     aiSeq++;
     state.version++;
     state.mode = "quiz";
+    if(state.rule==='standard'){state.pveRule='standard';state.rule='renju';}
     state.quizIndex = index;
     state.board = new Uint8Array(N * N);
     state.history = [];
@@ -3049,7 +3082,7 @@ function getAIWorker() {
       cells: state.board,
       history: state.history.map(function (h) { return { x: h.i % N, y: Math.floor(h.i / N), c: h.color }; }),
       side: side,
-      rule: state.rule === "renju" ? 2 : 0,
+      rule: nativeRule(state.rule),
       timeMs: state.thinkMs,
       depth: state.maxDepth,
       strength: 100,
@@ -3088,11 +3121,12 @@ function getAIWorker() {
   const POSITION_KEY='gomoku_position_v1', CLEAR_BACKUP_KEY='gomoku_clear_backup_v1';
   let positionStorageReady=false,positionSaveTimer=null,clearBackup=null,clearConfirmVersion=null,clearConfirmTimer=null,clearConfirmUntil=0;
   function capturePositionSnapshot() {
-    return {schema:1,mode:state.mode==='quiz'?'quiz':'pve',rule:state.rule,difficulty:state.difficulty,record:studyRecord().map(h=>({i:h.i,color:h.color})),cursor:state.history.length,turn:state.turn,endTurn:replayRecord?replayEndTurn:state.turn,outcome:copyOutcome(state),endOutcome:copyOutcome(replayRecord?replayEndState:state),aiMask:state.aiMask,humanColor:state.humanColor,score:{...state.score},showNumbers:!!state.showNumbers,quizIndex:state.quizIndex||0,quizId:state.mode==='quiz'?QUIZ_BANK[state.quizIndex]?.id:null,quizBase:state.mode==='quiz'?state.quizBase:0,orientation:state.mode==='quiz'?quizOrientation.slice():[]};
+    return {schema:1,mode:state.mode==='quiz'?'quiz':'pve',rule:state.rule,pveRule:state.pveRule||state.rule,difficulty:state.difficulty,record:studyRecord().map(h=>({i:h.i,color:h.color})),cursor:state.history.length,turn:state.turn,endTurn:replayRecord?replayEndTurn:state.turn,outcome:copyOutcome(state),endOutcome:copyOutcome(replayRecord?replayEndState:state),aiMask:state.aiMask,humanColor:state.humanColor,score:{...state.score},showNumbers:!!state.showNumbers,quizIndex:state.quizIndex||0,quizId:state.mode==='quiz'?QUIZ_BANK[state.quizIndex]?.id:null,quizBase:state.mode==='quiz'?state.quizBase:0,orientation:state.mode==='quiz'?quizOrientation.slice():[]};
   }
   function validatePositionSnapshot(value) {
-    if(!value||value.schema!==1||!['pve','quiz'].includes(value.mode)||!['renju','free'].includes(value.rule)||!Array.isArray(value.record)||value.record.length>225||!Number.isInteger(value.cursor)||value.cursor<0||value.cursor>value.record.length||![BLACK,WHITE].includes(value.turn)||![BLACK,WHITE].includes(value.endTurn))return null;
+    if(!value||value.schema!==1||!['pve','quiz'].includes(value.mode)||!['renju','free','standard'].includes(value.rule)||!Array.isArray(value.record)||value.record.length>225||!Number.isInteger(value.cursor)||value.cursor<0||value.cursor>value.record.length||![BLACK,WHITE].includes(value.turn)||![BLACK,WHITE].includes(value.endTurn))return null;
     if(!Number.isInteger(value.quizIndex)||value.quizIndex<0||!QUIZ_BANK[value.quizIndex])return null;
+    if(value.pveRule!=null&&!['renju','free','standard'].includes(value.pveRule))return null;
     if(value.difficulty!=null&&!['easy','normal','hard','master'].includes(value.difficulty))return null;
     const seen=new Set();for(const move of value.record){if(!move||!Number.isInteger(move.i)||move.i<0||move.i>=225||![BLACK,WHITE].includes(move.color)||seen.has(move.i))return null;seen.add(move.i);}
     if(!Number.isInteger(value.aiMask)||value.aiMask<0||value.aiMask>3||![BLACK,WHITE].includes(value.humanColor))return null;
@@ -3124,7 +3158,7 @@ function getAIWorker() {
   function restorePositionSnapshot(snapshot) {
     const saved=validatePositionSnapshot(snapshot);if(!saved)return false;
     cancelAIWork();state.version++;resetReplay();resetAnalyzer();
-    state.mode=saved.mode;state.rule=saved.rule;state.difficulty=saved.difficulty||state.difficulty;state.history=saved.record.slice(0,saved.cursor).map(h=>({...h}));state.board=new Uint8Array(N*N);state.history.forEach(h=>state.board[h.i]=h.color);state.turn=saved.turn;
+    state.mode=saved.mode;state.rule=saved.rule;state.pveRule=saved.pveRule||saved.rule;state.difficulty=saved.difficulty||state.difficulty;state.history=saved.record.slice(0,saved.cursor).map(h=>({...h}));state.board=new Uint8Array(N*N);state.history.forEach(h=>state.board[h.i]=h.color);state.turn=saved.turn;
     state.aiMask=saved.aiMask;state.aiPaused=!!saved.aiMask;state.humanColor=saved.humanColor;state.thinking=false;state.showNumbers=saved.showNumbers;
     state.score={black:Math.max(0,Math.floor(Number(saved.score?.black)||0)),white:Math.max(0,Math.floor(Number(saved.score?.white)||0))};Object.assign(state,copyOutcome(saved.outcome));
     state.quizIndex=saved.quizIndex;state.quizBase=saved.quizBase;quizOrientation=saved.orientation.slice();
@@ -3392,7 +3426,7 @@ function getAIWorker() {
       cells: state.board,
       history: state.history.map(function (h) { return { x: h.i % N, y: Math.floor(h.i / N), c: h.color }; }),
       side: side,
-      rule: state.rule === "renju" ? 2 : 0,
+      rule: nativeRule(state.rule),
       timeMs: wait,
       strength: 100,
       depth: state.maxDepth,
@@ -3643,7 +3677,7 @@ function getAIWorker() {
     beginSessionRound(job);
     if(job.kind==='step')startCountdown(state.thinkMs,'计算一手');
     else if(!job.clockStarted){job.clockStarted=true;startCountdown(0,job.kind==='scan'?'扫描':job.kind==='balance'?'平衡点':'分析',job);}
-    RAPFI.think({cells:state.board.slice(),history:state.history.map(h=>({x:h.i%N,y:Math.floor(h.i/N),c:h.color})),side:job.side,rule:state.rule==='renju'?2:0,timeMs:state.thinkMs,depth:state.maxDepth,strength:100,multipv:job.kind==='step'?1:state.scanCount,balanceCount:job.balanceCount||1,kind:job.kind,tag:job.version}).then(function(move){
+    RAPFI.think({cells:state.board.slice(),history:state.history.map(h=>({x:h.i%N,y:Math.floor(h.i/N),c:h.color})),side:job.side,rule:nativeRule(state.rule),timeMs:state.thinkMs,depth:state.maxDepth,strength:100,multipv:job.kind==='step'?1:state.scanCount,balanceCount:job.balanceCount||1,kind:job.kind,tag:job.version}).then(function(move){
       if(interactiveJob!==job||job.version!==state.version)return;
       if(job.kind==='step'){
         interactiveJob=null;job.cancelled=true;stopCountdown();
@@ -3873,7 +3907,7 @@ function getAIWorker() {
           break;
         }
       }
-      total += patternScore(count, (openA ? 1 : 0) + (openB ? 1 : 0));
+      if(!(state.rule==='standard'&&count>5))total += patternScore(count, (openA ? 1 : 0) + (openB ? 1 : 0));
     }
     state.board[i] = EMPTY;
     return total;
@@ -3897,7 +3931,7 @@ function getAIWorker() {
     /* 普通/困难档：由 26120602 连珠算法引擎计算（三进制查表 + α-β + 置换表 + VCF） */
     if (state.difficulty !== "easy") {
       try {
-        reSyncEngine(color);
+        reSyncEngine(color,state);
         var __ms = state.difficulty === "master" ? 2500 : (state.difficulty === "hard" ? 1200 : 500);  // 后台线程不可用时的兜底时长
         var __dp = state.difficulty === "master" ? 12 : 10;
         var __mv = RE_ENG.bestMove({ timeMs: __ms, color: color === BLACK ? 1 : 2, depth: __dp });
@@ -4028,7 +4062,7 @@ function renderAnalysis(info) {
       ponder:ponder,
       cells: state.board,
       side: color,
-      rule: state.rule === "renju" ? 2 : 0,
+      rule: nativeRule(state.rule),
       timeMs: level.timeMs,
       strength: level.strength,
       depth: ponder&&state.ponderEnabled&&window.RAPFI.multi ? state.maxDepth : level.depth,
@@ -4039,11 +4073,40 @@ function renderAnalysis(info) {
   /* ---------------- 引擎加载进度界面 ---------------- */
   var RAPFI_BADGE=$('engineBadge'),RETRY_BTN=$('engineRetry');
   var engineRequestSerial=0,enginePanelDismissed=false,enginePanelManual=false,enginePanelAttempt=0,enginePanelTimer=null;
+  var diagnosticPage=false,diagnosticTimer=null;
+  function diagnosticText(value){return String(value||'').replace(/https?:\/\/[^\s)]+/g,url=>{try{const p=new URL(url);return p.origin+p.pathname;}catch(e){return '[资源地址]';}}).slice(0,400);}
+  function engineDiagnosticReport(){
+    const engine=window.RAPFI,d=engine?.diagnostics?.()||{},load=engine?.loadInfo||{},manifest=window.WZQ_CACHE?.manifest||{},status=window.WZQ_CACHE?.snapshot?.()||{};
+    const active=engine?.ready?(engine.mode==='nnue'?'超级 NNUE':engine.mode==='inline'?'内置轻量引擎':'内置算法'):state.thinking?'内置算法（计算中）':'内置算法待命';
+    const running=engine?.restarting?'停止后恢复中':state.thinking||engine?.pending?'前台计算中':engine?.pondering?'后台预读中':'空闲';
+    const error=d.lastError,detail=diagnosticText(error?.message||load.error||status.error||''),time=error?.at?new Date(error.at).toLocaleTimeString('zh-CN',{hour12:false}):'';
+    const env='页面隔离'+(window.crossOriginIsolated?'✓':'未启用')+' · 共享内存'+(typeof SharedArrayBuffer!=='undefined'?'✓':'不可用')+' · WASM'+(typeof WebAssembly!=='undefined'?'✓':'不可用');
+    const fallback=diagnosticText(d.fallbackReason||'无');
+    const rows=[['当前引擎',active+' · '+(engine?.multi?'多线程':'单线程')],['计算线程','实际 '+(engine?.threads||1)+' / 设置 '+state.threads+' / 上限 '+threadLimit()],['浏览器能力',env],['页面／超级引擎版本',(manifest.pageVersion||'未知').replace('room-','')+' / '+(manifest.engineVersion||'未知').replace('rapfi-','')],['离线缓存',status.error?'缓存未完成':status.ready?'已缓存／可离线':status.count!=null?'文件 '+status.count+'/'+status.total+' · '+(status.shellReady?'页面已缓存':'页面待缓存'):'检查中'],['规则与搜索',ruleName(state.rule)+' · '+running],['回退／等待原因',fallback],['最近错误',detail?(time+' '+detail).trim().slice(0,85):'无']];
+    const report=['爱五子棋室 · 引擎诊断',...rows.map(([k,v])=>k+'：'+v),'完整错误：'+(detail||'无'),'缓存错误：'+diagnosticText(status.error||'无'),'页面版本：'+(manifest.pageVersion||'未知'),'超级引擎版本：'+(manifest.engineVersion||'未知'),'当前构建：'+(engine?.mode==='inline'?'内置轻量资源（随页面发布）':engine?.multi?'超级多线程':engine?.mode==='nnue'?'超级单线程':'内置算法'),'网络：'+(navigator.onLine===false?'离线':'在线'),'搜索设置：内存 '+state.hashMB+' MB / 深度 '+state.maxDepth+' / 节点 '+state.nodeLimit,'备注：实际线程数在下一次搜索时应用设置；诊断不含棋谱、题目答案、登录信息。'].join('\n');
+    return {rows,report};
+  }
+  function renderEngineDiagnostics(){
+    const el=$('engineDiagnosticRows');if(!el)return;const {rows}=engineDiagnosticReport();
+    el.replaceChildren(...rows.map(([name,value])=>{const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=name;dd.textContent=value;row.append(dt,dd);return row;}));
+  }
+  function updateDiagnosticTimer(){
+    if(diagnosticTimer!==null)clearInterval(diagnosticTimer);diagnosticTimer=null;
+    if(diagnosticPage&&!$('engineLoadPanel').classList.contains('hidden')){renderEngineDiagnostics();diagnosticTimer=setInterval(renderEngineDiagnostics,600);}
+  }
+  function engineDetailPage(diagnostics){
+    diagnosticPage=!!diagnostics;$('engineLoadPanel').dataset.view=diagnostics?'diagnostics':'load';
+    $('engineLoadBody').classList.toggle('hidden',diagnostics);$('engineDiagnosticBody').classList.toggle('hidden',!diagnostics);
+    $('engineLoadTab').setAttribute('aria-selected',String(!diagnostics));$('engineDiagnosticTab').setAttribute('aria-selected',String(diagnostics));updateDiagnosticTimer();
+  }
+  function copyEngineDiagnostics(){const report=engineDiagnosticReport().report,fallback=()=>window.prompt('诊断信息（可手动复制）',report);if(navigator.clipboard?.writeText)navigator.clipboard.writeText(report).then(()=>toast('诊断信息已复制'),fallback);else fallback();}
+
   function loadMegabytes(n){return (n/1048576).toFixed(n<1048576?2:1)+' MB';}
   function toggleEngineLoadPanel(open,manual){
     $('engineLoadPanel').classList.toggle('hidden',!open);
     $('engineStatusBtn').setAttribute('aria-expanded',String(open));
     if(manual){enginePanelDismissed=!open;enginePanelManual=open;}
+    updateDiagnosticTimer();
   }
   function renderEngineLoad(text,mode,info){
     info=info||{phase:'download',resources:[],percent:0,loaded:0,total:0,elapsedMs:0};
@@ -4101,6 +4164,8 @@ function renderAnalysis(info) {
   $('engineLoadClose').addEventListener('click',()=>{toggleEngineLoadPanel(false,true);$('engineStatusBtn').focus();});
   $('engineLoadPanel').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();toggleEngineLoadPanel(false,true);$('engineStatusBtn').focus();}});
   $('engineLoadRetry').addEventListener('click',retryEngine);
+  $('engineLoadTab').addEventListener('click',()=>engineDetailPage(false));$('engineDiagnosticTab').addEventListener('click',()=>engineDetailPage(true));
+  $('copyEngineDiagnostics').addEventListener('click',copyEngineDiagnostics);
   document.addEventListener('pointerdown',e=>{if(!$('engineLoadPanel').classList.contains('hidden')&&!$('engineLoadPanel').contains(e.target)&&!$('engineStatusBtn').contains(e.target))toggleEngineLoadPanel(false,true);});
   beginEngineLoad(false);
 
@@ -4216,18 +4281,15 @@ function renderAnalysis(info) {
     if(targetMode===state.mode)return;
     cancelAIWork();
     if (researchSnapshot) researchSnapshot = null;
+    if(targetMode==='quiz')state.pveRule=state.rule;else if(state.mode==='quiz')state.rule=state.pveRule||state.rule;
     state.mode = targetMode;
     
     if (state.mode === "quiz") { loadQuiz(state.quizIndex || 0); return; }
     newGame(true);
   });
 
-  els.ruleSeg.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-rule]");
-    if (!b || state.thinking) return;
-    state.rule = b.dataset.rule;
-    newGame(true);
-    toast(state.rule === "renju" ? "已切换到禁手规则（连珠）" : "已切换到自由规则");
+  els.ruleSeg.addEventListener("change", (e) => {
+    if(e.target.id==='ruleSelect')changeRule(e.target.value);
   });
 
   els.colorSeg.addEventListener("click",e=>{
@@ -4487,7 +4549,7 @@ function renderAnalysis(info) {
   ['difficultyRange','thinkRange','depthRange','countRange','hashRange','nodeRange','cautionRange','threadRange','ponderSwitch','scanFormat'].forEach(id=>{
     $(id).addEventListener(id==='scanFormat'||id==='ponderSwitch'?'change':'input',function(){
       if(!settingsDraft)return;
-      settingsDraft={difficulty:['easy','normal','hard','master'][+$('difficultyRange').value],thinkMs:+$('thinkRange').value*1000,maxDepth:+$('depthRange').value,scanCount:+$('countRange').value,scanFormat:$('scanFormat').value,hashMB:HASH_CHOICES[+$('hashRange').value],nodeLimit:NODE_CHOICES[+$('nodeRange').value],caution:+$('cautionRange').value,threads:+$('threadRange').value,ponderEnabled:$('ponderSwitch').checked};
+      settingsDraft={...settingsDraft,difficulty:['easy','normal','hard','master'][+$('difficultyRange').value],thinkMs:+$('thinkRange').value*1000,maxDepth:+$('depthRange').value,scanCount:+$('countRange').value,scanFormat:$('scanFormat').value,hashMB:HASH_CHOICES[+$('hashRange').value],nodeLimit:NODE_CHOICES[+$('nodeRange').value],caution:+$('cautionRange').value,threads:+$('threadRange').value,ponderEnabled:$('ponderSwitch').checked};
       syncSettingsFields(settingsDraft);
     });
   });
