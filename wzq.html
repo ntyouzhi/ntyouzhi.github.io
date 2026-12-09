@@ -20,7 +20,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-2a2a0c30f8ce6cd2">
+<meta name="wzq-build" content="room-59b41b4f324d5544">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
 <style>
@@ -951,7 +951,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-2a2a0c30f8ce6cd2","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-59b41b4f324d5544","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
   function render(){
@@ -992,7 +992,32 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 #scoreHelpDialog{width:min(370px,calc(100vw - 24px));margin:auto;border:1px solid #dce6df;border-radius:14px;padding:18px;color:#344e44;background:#fff;font-size:13px;line-height:1.7}#scoreHelpDialog::backdrop{background:#19332c66}#scoreHelpDialog .modalHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}#scoreHelpDialog h2{font-size:17px;margin:0}#scoreHelpDialog p{margin:10px 0}#scoreHelpDialog button{width:30px;height:30px;border:0;border-radius:7px;background:#edf3ef;color:#47675a}
 @media(max-height:450px){#scoreHelpDialog{width:min(620px,calc(100vw - 24px));font-size:12px;padding:12px;line-height:1.5}#scoreHelpDialog p{margin:7px 0}#scoreHelpDialog .modalHead{margin-bottom:7px}}
 @media(max-width:580px){.evaluationRow{font-size:9px}.evaluationRow #rateHint{font-size:9px}.analysisCard #scoreHelpBtn{font-size:10px}}
-</style></head>
+</style><style id="appearance-styles">
+:root{--board-frame:#ead9b9}.boardWrap{background:var(--board-frame);border-color:var(--board-frame)}#settingsAppearance:not(.hidden),#settingsKeys:not(.hidden){display:grid!important}.shortcutGuide b{font-size:12px;color:var(--text)}.shortcutGuide p{font-size:11px;color:var(--muted);line-height:1.7;margin:6px 0 0}.settingsTabs button{min-width:0}.shortcutGuide{gap:14px!important}
+html[data-theme="dark"]{--bg:#101b18;--panel:#1b2b25;--panel-2:#22382e;--line:#3c5146;--text:#e2ede6;--muted:#abbdb0;--accent:#87cbaa;--accent-2:#a4dbbb;--ok:#87cbaa;color-scheme:dark}
+html[data-theme="dark"] body{background:radial-gradient(ellipse at 0 0,#20372e,transparent 60%),#101b18;color:var(--text)}
+html[data-theme="dark"] :is(.card,.modalBox,#scoreHelpDialog,#engineLoadPanel){background:#1b2b25;color:var(--text);border-color:#3c5146;box-shadow:0 4px 15px #0002}
+html[data-theme="dark"] :is(h1,h2,.card h2,.modalHead h2,.winLabels b,.analyzer .azStat b,.shortcutGuide b){color:#e2ede6}
+html[data-theme="dark"] :is(.hint,.meta,.settingLabel,.field label,.settingsControl label,.winLabels>span,.positionHead label,.evaluationRow,.evaluationRow #rateHint,.analyzer .azLabel,.routeHeading,.routeHeading span,.rangeEnds,.settingsNotice,.shortcutGuide p,footer,.emptyRecord,.aiLabel span,#transformScope,#transformState,#transformHint,.replayMeta,.replayHint){color:#abbdb0}
+html[data-theme="dark"] :is(button,select,textarea){background:#233a30;color:#dfede3;border-color:#486152}
+html[data-theme="dark"] :is(.textBtn,.modalHead button,#scoreHelpDialog button){background:transparent;color:#9cd6b7}
+html[data-theme="dark"] :is(.btn.primary,.quizGrid #quizHint){background:#387f60;color:#fff;border-color:#5aa47d}
+html[data-theme="dark"] :is(.seg,.settingsTabs,.compactWorkspaceTabs,.analyzer,.codeBox,.moveToken,.routeChoice select,.routeLine button,.positionTools button,.freeTools .toolBtn){background:#15261e;color:#c1d7c8;border-color:#3e5747}
+html[data-theme="dark"] :is(.seg button.on,.seg button[aria-pressed="true"],.settingsTabs button[aria-selected="true"],.compactWorkspaceTabs button[aria-pressed="true"],.moveToken.current,.positionTools button.on){background:#335c46;color:#f0fff4;border-color:#78b28e}
+html[data-theme="dark"] :is(button:hover:not(:disabled),.btn:hover:not(:disabled),.quizGrid button:hover:not(:disabled)){background:#345a45;color:#f2fff5;border-color:#7bb890}
+html[data-theme="dark"] button:disabled{color:#9bafa0;opacity:.52}
+html[data-theme="dark"] :is(.positionHead,.routeHeading,.routeLabel,.replayPanel){border-color:#3c5146}
+html[data-theme="dark"] .engineBadge{background:#243e30!important;color:#a2d8b8!important}
+html[data-theme="dark"] .probability{background:#e5eee5;border-color:#758f7a}html[data-theme="dark"] .probability i{background:#142019}
+html[data-theme="dark"] :is(#engineCacheBadge[data-ready="true"],.engineCacheStatus){background:#203c2c;color:#a2d8b8}
+html[data-theme="dark"] .brandMark{background:#4e9473}html[data-theme="dark"] .modal{background:#020c08a8}html[data-theme="dark"] #scoreHelpDialog::backdrop{background:#020c08a8}
+html[data-theme="dark"] :is(#engineLoadTitle,#engineLoadStage,#engineLoadSize,#engineLoadHint,#engineCacheStatus,#engineLoadFiles,.settingsControl output,.capability b,.analyzer .azTime,.routeStudy,.textBtn){color:#b6d9c1}
+html[data-theme="dark"] :is(#engineLoadBar,.engineFileTrack){accent-color:#87cbaa;background:#344d3e}html[data-theme="dark"] :is(.moveToken small,.codeBox,.codeBox::placeholder){color:#b3c8b9}
+html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizGrid #quizReset{background:#594425;border-color:#987b48;color:#ffe0ab}.winLabels>span{white-space:nowrap}
+@media(min-width:581px) and (max-height:700px){.winLabels{gap:5px}.winLabels>span{font-size:10px;gap:3px}.winLabels b{font-size:18px}.winLabels b span{font-size:9px;margin-left:1px}.winLabels .chip{width:10px;height:10px}}
+@media(max-height:450px){.shortcutGuide p{font-size:10px;line-height:1.5}.shortcutGuide b{font-size:11px}}
+</style>
+<script id="early-appearance">(function(){try{const p=JSON.parse(localStorage.getItem('gomoku_appearance_v1')||'{}'),m=['light','dark','system'].includes(p.themeMode)?p.themeMode:'system',dark=m==='dark'||m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.style.colorScheme=dark?'dark':'light';}catch(e){}})();</script></head>
 <body>
 <div class="app">
 <header class="appHeader"><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋室</h1><div class="sub">落子之间，见下一步。</div></div></div><nav class="topModeNav" aria-label="游戏模式"><div class="seg" id="modeSeg"><button data-mode="pve">对战研究</button><button data-mode="quiz">习题练习</button></div></nav><div class="headerRight"><span class="localBadge">单机棋室 · 15 × 15</span><button id="engineStatusBtn" class="engineStatusBtn" aria-controls="engineLoadPanel" aria-expanded="true">引擎连接中</button><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection">      <div class="boardStage"><div class="boardWrap">
@@ -1045,7 +1070,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
       </div>
 <div class="card recordCard"><div class="cardHead"><h2>棋谱</h2><span id="moveCount" class="meta">0 手</span><div class="recordPager"><button id="recordPrev" aria-label="上一页棋谱">上页</button><span id="recordPage"></span><button id="recordNext" aria-label="下一页棋谱">下页</button></div></div><div id="moveList" class="moveList" aria-label="落子记录"></div>      <div class="replayPanel" id="replayPanel">
 <div class="studyHead"><h2>回放</h2><span id="replayPosition">0 / 0 手</span></div>
-<div class="replayNav"><button id="replayFirst" aria-label="回到开头">⏮</button><button id="replayPrev" aria-label="上一步">‹</button><input type="range" id="replayRange" min="0" max="0" value="0" step="1" aria-label="棋谱回放进度"><button id="replayNext" aria-label="下一步">›</button><button id="replayLast" aria-label="跳到最后">⏭</button></div>
+<div class="replayNav"><button id="replayFirst" title="开头（Home）" aria-label="回到开头">⏮</button><button id="replayPrev" title="上一手（← / Ctrl+Z）" aria-label="上一步">‹</button><input type="range" id="replayRange" min="0" max="0" value="0" step="1" aria-label="棋谱回放进度"><button id="replayNext" title="下一手（→ / Ctrl+Y）" aria-label="下一步">›</button><button id="replayLast" title="最后（End）" aria-label="跳到最后">⏭</button></div>
 <div class="studyFoot"><span id="replayHint">自由落子 · 可点棋谱回看</span></div></div>
 <div class="positionHead"><label for="posCode">局面代码</label><button class="textBtn" id="codeGen" title="复制含棋子颜色和行棋方的完整代码">完整局面</button></div><textarea id="posCode" rows="3" class="codeBox" spellcheck="false" aria-label="局面代码" placeholder="H8I7H7…"></textarea><div class="codeBtns"><button id="codeCopy">复制局面</button><button id="codeLoad">载入局面</button><button id="copyRecord">复制棋谱</button></div><div class="hint">连续坐标按黑白交替载入；任意摆子请复制「完整局面」。</div></div>      <div class="card" id="scoreCard">
         <h2>比分</h2>
@@ -1780,7 +1805,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <dialog id="scoreHelpDialog" aria-labelledby="scoreHelpTitle"><div class="modalHead"><h2 id="scoreHelpTitle">评分说明</h2><button id="scoreHelpClose" aria-label="关闭评分说明">×</button></div><p><b>统一按黑方视角：</b>正分偏黑优，负分偏白优；分数不是胜率百分比。</p><p><b>+M5 / −M5：</b>引擎给出的黑方必胜／必败距离。一步是一方落一子，不是双方各下一子；“待验证”表示当前搜索尚不足以确认。</p><p><b>未评估：</b>尚无有效结果，横条只作占位。胜率是引擎估计，不能保证实际胜负；停止分析保留当前结果，改变局面或设置清除旧结果。</p></dialog>
 <div class="modal hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="modalBox searchSettings">
 <div class="modalHead"><div><h2 id="settingsTitle">设置</h2><p class="hint">保留棋局 · 应用后生效</p></div><button id="settingsClose" aria-label="关闭设置">×</button></div>
-<div class="settingsTabs" role="tablist" aria-label="设置分类"><button role="tab" id="settingsBasicTab" aria-selected="true" aria-controls="settingsBasic">常用</button><button role="tab" id="settingsAdvancedTab" aria-selected="false" aria-controls="settingsAdvanced">搜索</button><button role="tab" id="settingsBoardTab" aria-selected="false" aria-controls="settingsBoard">棋盘</button></div>
+<div class="settingsTabs" role="tablist" aria-label="设置分类"><button role="tab" id="settingsBasicTab" aria-selected="true" aria-controls="settingsBasic">常用</button><button role="tab" id="settingsAdvancedTab" aria-selected="false" aria-controls="settingsAdvanced">搜索</button><button role="tab" id="settingsBoardTab" aria-selected="false" aria-controls="settingsBoard">棋盘</button><button role="tab" id="settingsAppearanceTab" aria-selected="false" aria-controls="settingsAppearance">外观</button><button role="tab" id="settingsKeysTab" aria-selected="false" aria-controls="settingsKeys">快捷</button></div>
 <div class="modalBody"><div id="settingsBasic" role="tabpanel" aria-labelledby="settingsBasicTab" class="settingsGrid">
 <div id="pveBox"><div id="diffBox"><div class="sliderField settingsControl"><label for="difficultyRange">对手难度<output id="difficultyRangeValue"></output></label><input type="range" id="difficultyRange" min="0" max="3" step="1" aria-label="对手难度"><div class="rangeEnds"><span>入门</span><span>极强</span></div><p class="hint">AI思考时长由难度控制。</p></div></div></div>
 <div class="sliderField settingsControl"><label for="thinkRange">分析时限<output id="thinkRangeValue"></output></label><input type="range" id="thinkRange" min="1" max="30" step="1" aria-label="分析时限"><div class="rangeEnds"><span>1 秒</span><span>30 秒</span></div><p class="hint">单轮预算；持续分析可随时停止。</p></div>
@@ -1796,6 +1821,15 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 </div><div id="settingsBoard" role="tabpanel" aria-labelledby="settingsBoardTab" class="settingsGrid hidden">
 <div class="settingsControl"><label for="coordinateDirection">坐标方向</label><select id="coordinateDirection"><option value="top">原版 · 1 行在上</option><option value="bottom">Meter · 1 行在下</option></select><p class="hint">只改变显示方向；H1 仍为 H1，棋谱、引擎与习题答案不变。</p></div>
 <div class="settingsControl ponderControl"><label for="touchPrecision">手机精确选点<input type="checkbox" role="switch" id="touchPrecision" aria-label="手机精确选点"></label><p class="hint">按住预览，拖动调整，松手落子；移出棋盘取消。关闭后点按落子。</p></div>
+</div><div id="settingsAppearance" role="tabpanel" aria-labelledby="settingsAppearanceTab" class="settingsGrid hidden">
+<div class="settingsControl"><label for="themeMode">页面主题</label><select id="themeMode"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select><p class="hint">跟随系统时自动适应深浅外观。</p></div>
+<div class="settingsControl"><label for="boardPalette">棋盘配色</label><select id="boardPalette"><option value="wood">原木</option><option value="ivory">米白</option><option value="bamboo">竹青</option><option value="slate">青灰</option></select><p class="hint">盘线、坐标与棋子描边同步配色。</p></div>
+<div class="settingsControl"><label for="stoneStyle">棋子样式</label><select id="stoneStyle"><option value="real">仿真</option><option value="flat">扁平</option></select><p class="hint">只改变外观，保留棋谱与习题。</p></div>
+</div><div id="settingsKeys" role="tabpanel" aria-labelledby="settingsKeysTab" class="settingsGrid shortcutGuide hidden">
+<div><b>棋谱回放</b><p>← / →：上一手 / 下一手<br>Home / End：开头 / 最后</p></div>
+<div><b>常用前进后退</b><p>Ctrl / ⌘ + Z：上一手<br>Ctrl / ⌘ + Shift + Z：下一手<br>Ctrl / ⌘ + Y：下一手</p></div>
+<div><b>局面代码</b><p>Enter：载入<br>Shift + Enter：换行，粘贴后确认载入</p></div>
+<div><b>退出预览</b><p>Esc：取消选点、关闭变化预览或弹层。输入文字时保留原有快捷键；习题不启用回放键。</p></div>
 </div><p class="settingsNotice" id="settingsNotice" role="status">修改期间停止旧计算；AI保持暂停。</p>
 <div class="settingsFooter"><button class="textBtn" id="settingsReset">恢复默认</button><button class="btn" id="settingsCancel">取消</button><button class="btn primary" id="settingsDone">应用设置</button></div>
 <div class="hidden" id="diffSeg"><button data-diff="easy">入门</button><button data-diff="normal">普通</button><button data-diff="hard">较强</button><button data-diff="master">极强</button></div><div class="hidden" id="timeSeg"></div><div class="hidden" id="depthSeg"></div><div class="hidden" id="multiSeg"></div><div class="hidden" id="threadSeg"></div><div class="hidden" id="fmtSeg"></div></div></div></div>
@@ -1919,6 +1953,9 @@ function getAIWorker() {
     nodeLimit: 0,
     caution: 1,
     showNumbers: false,
+    themeMode: 'system',
+    boardPalette: 'wood',
+    stoneStyle: 'real',
     coordinateBottom: false,
     touchPrecision: true,
     quizIndex: 0,
@@ -2302,16 +2339,17 @@ function getAIWorker() {
     if (!s) return;
     ctx.clearRect(0, 0, s, s);
 
-    // 木底
+    // Palette only changes paint, never board coordinates.
+    const palette=boardPalette();
     const g = ctx.createLinearGradient(0, 0, s, s);
-    g.addColorStop(0, "#efdfba");
-    g.addColorStop(0.45, "#e8d3a6");
-    g.addColorStop(1, "#e0c797");
+    g.addColorStop(0, palette.colors[0]);
+    g.addColorStop(0.45, palette.colors[1]);
+    g.addColorStop(1, palette.colors[2]);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, s, s);
     if (!woodLines) buildWood();
     ctx.save();
-    for (const l of woodLines) {
+    for (const l of (state.boardPalette==='wood'||!state.boardPalette?woodLines:[])) {
       ctx.strokeStyle = "rgba(120,78,38," + l.a + ")";
       ctx.lineWidth = l.w;
       const y = l.t * s;
@@ -2329,7 +2367,7 @@ function getAIWorker() {
     ctx.fillRect(0, 0, s, s);
 
     // 网格
-    ctx.strokeStyle = "rgba(88,54,24,.78)";
+    ctx.strokeStyle = palette.ink;
     ctx.lineWidth = Math.max(1, s / 660);
     ctx.beginPath();
     for (let i = 0; i < N; i++) {
@@ -2340,12 +2378,12 @@ function getAIWorker() {
     ctx.stroke();
 
     // 外框
-    ctx.strokeStyle = "rgba(70,42,16,.9)";
+    ctx.strokeStyle = palette.ink;
     ctx.lineWidth = Math.max(1.4, s / 420);
     ctx.strokeRect(px(0), px(0), px(N - 1) - px(0), px(N - 1) - px(0));
 
     // 星位
-    ctx.fillStyle = "rgba(70,42,16,.85)";
+    ctx.fillStyle = palette.ink;
     for (const y of [3, 7, 11]) {
       for (const x of [3, 7, 11]) {
         ctx.beginPath();
@@ -2357,7 +2395,7 @@ function getAIWorker() {
     // 坐标
     const fs = Math.max(8, s * 0.026);
     ctx.font = "500 " + fs + "px system-ui,sans-serif";
-    ctx.fillStyle = "rgba(88,54,24,.72)";
+    ctx.fillStyle = palette.ink;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (let i = 0; i < N; i++) {
@@ -2521,8 +2559,8 @@ function getAIWorker() {
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.shadowColor = "rgba(0,0,0,.35)";
-    ctx.shadowBlur = r * 0.5;
-    ctx.shadowOffsetY = r * 0.16;
+    ctx.shadowBlur = state.stoneStyle==='flat'?0:r * 0.5;
+    ctx.shadowOffsetY = state.stoneStyle==='flat'?0:r * 0.16;
     const grd = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.38, r * 0.12, cx, cy, r);
     if (color === BLACK) {
       grd.addColorStop(0, "#7b7b7b");
@@ -2535,13 +2573,13 @@ function getAIWorker() {
     }
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.fillStyle = grd;
+    ctx.fillStyle = state.stoneStyle==='flat'?(color===BLACK?'#14211d':'#f8faf4'):grd;
     ctx.fill();
     ctx.restore();
     // 描边
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.strokeStyle = color === BLACK ? "rgba(0,0,0,.55)" : "rgba(120,112,100,.55)";
+    ctx.strokeStyle = color === BLACK ? (boardPalette().dark?'#a1b8ae':'rgba(0,0,0,.65)') : 'rgba(100,112,106,.8)';
     ctx.lineWidth = 1;
     ctx.stroke();
   }
@@ -4243,6 +4281,23 @@ function renderAnalysis(info) {
   });
 
   function threadLimit(){return Math.max(1,Math.min(8,(navigator.hardwareConcurrency||2)-1));}
+  function boardPalette(){
+    const palettes={wood:{name:'原木',colors:['#efdfba','#e8d3a6','#e0c797'],ink:'#634721',frame:'#ead9b9'},ivory:{name:'米白',colors:['#faf8ef','#eeeade','#e5dfce'],ink:'#6b6553',frame:'#ebe7d9'},bamboo:{name:'竹青',colors:['#e6eedb','#d3e1c5','#bed2ae'],ink:'#466348',frame:'#d0ddc3'},slate:{name:'青灰',colors:['#435950','#354b43','#2b4038'],ink:'#b4c9b9',frame:'#3c5349',dark:true}};
+    return palettes[state.boardPalette]||palettes.wood;
+  }
+  function applyAppearance(){
+    const root=document.documentElement,mode=['light','dark','system'].includes(state.themeMode)?state.themeMode:'system';
+    const dark=mode==='dark'||mode==='system'&&!!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+    (root.dataset||={}).theme=dark?'dark':'light';root.dataset.themeMode=mode;
+    root.style?.setProperty('--board-frame',boardPalette().frame);root.style?.setProperty('color-scheme',dark?'dark':'light');
+  }
+  function loadAppearance(){
+    try{const saved=JSON.parse(localStorage.getItem('gomoku_appearance_v1')||'{}');
+      if(['light','dark','system'].includes(saved.themeMode))state.themeMode=saved.themeMode;
+      if(['wood','ivory','bamboo','slate'].includes(saved.boardPalette))state.boardPalette=saved.boardPalette;
+      if(['real','flat'].includes(saved.stoneStyle))state.stoneStyle=saved.stoneStyle;
+    }catch(e){}applyAppearance();
+  }
   function syncSearchCapabilities(){
     const multi=!!(window.RAPFI&&RAPFI.multi),ready=!!(window.RAPFI&&RAPFI.ready);
     if(!$('threadCapability'))return;
@@ -4256,7 +4311,7 @@ function renderAnalysis(info) {
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(typeof cancelPointGesture==='function'){cancelPointGesture();draw();}if(window.RAPFI&&RAPFI.pondering){state.version++;resetAnalyzer();syncUI();}}});
   let settingsDraft=null;
   const HASH_CHOICES=[32,64,128,256],NODE_CHOICES=[0,1000000,10000000,50000000,200000000];
-  function currentSettings(){return {coordinateBottom:!!state.coordinateBottom,touchPrecision:state.touchPrecision!==false,difficulty:state.difficulty,thinkMs:state.thinkMs,maxDepth:state.maxDepth,scanCount:state.scanCount,scanFormat:state.scanFormat,hashMB:state.hashMB||64,nodeLimit:state.nodeLimit||0,caution:state.caution||1,threads:state.threads||1,ponderEnabled:!!state.ponderEnabled};}
+  function currentSettings(){return {themeMode:state.themeMode||'system',boardPalette:state.boardPalette||'wood',stoneStyle:state.stoneStyle||'real',coordinateBottom:!!state.coordinateBottom,touchPrecision:state.touchPrecision!==false,difficulty:state.difficulty,thinkMs:state.thinkMs,maxDepth:state.maxDepth,scanCount:state.scanCount,scanFormat:state.scanFormat,hashMB:state.hashMB||64,nodeLimit:state.nodeLimit||0,caution:state.caution||1,threads:state.threads||1,ponderEnabled:!!state.ponderEnabled};}
   function syncSettingsFields(draft){
     const difficulty=['easy','normal','hard','master'].indexOf(draft.difficulty),nodes=NODE_CHOICES.indexOf(draft.nodeLimit);
     const values={difficultyRange:Math.max(0,difficulty),thinkRange:draft.thinkMs/1000,depthRange:draft.maxDepth,countRange:draft.scanCount,hashRange:HASH_CHOICES.indexOf(draft.hashMB),nodeRange:Math.max(0,nodes),cautionRange:draft.caution,threadRange:Math.min(threadLimit(),draft.threads||1)};
@@ -4264,6 +4319,7 @@ function renderAnalysis(info) {
     for(const id of Object.keys(values)){const e=$(id);if(e){e.value=values[id];e.disabled=false;$(id+'Value').textContent=labels[id];}}
     $('coordinateDirection').value=draft.coordinateBottom?'bottom':'top';
     $('touchPrecision').checked=draft.touchPrecision!==false;
+    for(const id of ['themeMode','boardPalette','stoneStyle'])$(id).value=draft[id];
     $('scanFormat').value=draft.scanFormat;
     $('ponderSwitch').checked=!!draft.ponderEnabled;syncSearchCapabilities();
   }
@@ -4273,6 +4329,7 @@ function renderAnalysis(info) {
     hover=null;resetAnalyzer();syncUI();
   }
   function settingsPage(advanced){
+    for(const name of ['Appearance','Keys']){$('settings'+name).classList.add('hidden');$('settings'+name+'Tab').setAttribute('aria-selected','false');}
     $('settingsBoard').classList.add('hidden');$('settingsBoardTab').setAttribute('aria-selected','false');
     $('settingsBasic').classList.toggle('hidden',advanced);$('settingsAdvanced').classList.toggle('hidden',!advanced);
     $('settingsBasicTab').setAttribute('aria-selected',String(!advanced));$('settingsAdvancedTab').setAttribute('aria-selected',String(advanced));
@@ -4288,7 +4345,8 @@ function renderAnalysis(info) {
     const draft={...settingsDraft};stopForSettings();Object.assign(state,draft);state.threads=Math.min(threadLimit(),draft.threads||1);
     try{for(const [key,value] of [['gomoku_think_ms',draft.thinkMs],['gomoku_depth',draft.maxDepth],['gomoku_scan_n',draft.scanCount],['gomoku_scan_fmt',draft.scanFormat]])localStorage.setItem(key,String(value));localStorage.setItem('gomoku_search_v1',JSON.stringify({hashMB:draft.hashMB,nodeLimit:draft.nodeLimit,caution:draft.caution,threads:draft.threads,ponderEnabled:draft.ponderEnabled}));}catch(e){}
     try{localStorage.setItem('gomoku_board_view_v1',JSON.stringify({coordinateBottom:!!draft.coordinateBottom,touchPrecision:draft.touchPrecision!==false}));}catch(e){}
-    closeSettings();syncUI();draw();toast('设置已应用 · 棋局已保留');
+    try{localStorage.setItem('gomoku_appearance_v1',JSON.stringify({themeMode:draft.themeMode,boardPalette:draft.boardPalette,stoneStyle:draft.stoneStyle}));}catch(e){}
+    applyAppearance();closeSettings();syncUI();draw();toast('设置已应用 · 棋局已保留');
   }
   $('settingsBtn').addEventListener('click',openSettings);
   $('settingsClose').addEventListener('click',closeSettings);
@@ -4297,11 +4355,13 @@ function renderAnalysis(info) {
   $('settingsBasicTab').addEventListener('click',()=>settingsPage(false));
   $('settingsAdvancedTab').addEventListener('click',()=>settingsPage(true));
   $('settingsBoardTab').addEventListener('click',()=>{settingsPage(false);$('settingsBasic').classList.add('hidden');$('settingsBasicTab').setAttribute('aria-selected','false');$('settingsBoard').classList.remove('hidden');$('settingsBoardTab').setAttribute('aria-selected','true');});
+  for(const name of ['Appearance','Keys'])$('settings'+name+'Tab').addEventListener('click',()=>{settingsPage(false);$('settingsBasic').classList.add('hidden');$('settingsBasicTab').setAttribute('aria-selected','false');$('settings'+name).classList.remove('hidden');$('settings'+name+'Tab').setAttribute('aria-selected','true');});
+  for(const id of ['themeMode','boardPalette','stoneStyle'])$(id).addEventListener('change',function(){if(settingsDraft)settingsDraft[id]=this.value;});
   $('coordinateDirection').addEventListener('change',function(){if(settingsDraft)settingsDraft.coordinateBottom=this.value==='bottom';});
   $('touchPrecision').addEventListener('change',function(){if(settingsDraft)settingsDraft.touchPrecision=this.checked;});
   $('scoreHelpBtn').addEventListener('click',()=>{cancelPointGesture();draw();$('scoreHelpDialog').showModal();});
   $('scoreHelpClose').addEventListener('click',()=>$('scoreHelpDialog').close());
-  $('settingsReset').addEventListener('click',()=>{settingsDraft={coordinateBottom:false,touchPrecision:true,difficulty:'normal',thinkMs:3000,maxDepth:64,scanCount:8,scanFormat:'score',hashMB:64,nodeLimit:0,caution:1,threads:Math.min(navigator.maxTouchPoints?2:4,threadLimit()),ponderEnabled:false};syncSettingsFields(settingsDraft);$('settingsNotice').textContent='已恢复默认草稿，点击应用生效。';});
+  $('settingsReset').addEventListener('click',()=>{settingsDraft={themeMode:'system',boardPalette:'wood',stoneStyle:'real',coordinateBottom:false,touchPrecision:true,difficulty:'normal',thinkMs:3000,maxDepth:64,scanCount:8,scanFormat:'score',hashMB:64,nodeLimit:0,caution:1,threads:Math.min(navigator.maxTouchPoints?2:4,threadLimit()),ponderEnabled:false};syncSettingsFields(settingsDraft);$('settingsNotice').textContent='已恢复默认草稿，点击应用生效。';});
   $('clearHashBtn').addEventListener('click',function(){
     const button=this;button.disabled=true;stopForSettings();
     RAPFI.clearHash().then(()=>{$('settingsNotice').textContent='搜索缓存已清空，棋局已保留。';},()=>{$('settingsNotice').textContent='引擎尚未就绪，请稍后重试。';}).finally(()=>{button.disabled=false;});
@@ -4328,8 +4388,7 @@ function renderAnalysis(info) {
   });
   const codeLoadEl = $("codeLoad");
   if (codeLoadEl) codeLoadEl.addEventListener("click", function () {
-    const el = $("posCode");
-    if (el && loadPositionFromCode(el.value)) toast("局面已载入 · AI已暂停", 2400);
+    loadCodeFromInput();
   });
 
   const timeSegEl = $("timeSeg");
@@ -4445,7 +4504,7 @@ function renderAnalysis(info) {
   $('analyzeBtn').addEventListener('click',function(){toggleInteractiveAnalysis('analysis');});
   $('balanceBtn').addEventListener('click',function(){toggleInteractiveAnalysis('balance');});
   $('settingsDone').addEventListener('click',applySettings);
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSettings();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('settingsModal').classList.contains('hidden')){e.preventDefault();closeSettings();}});
   $('copyRecord').addEventListener('click',function(){const text=state.history.map(function(h,k){return (k+1)+'. '+(h.color===BLACK?'黑':'白')+' '+String.fromCharCode(65+h.i%N)+(Math.floor(h.i/N)+1);}).join(' ');if(!text){toast('还没有落子记录');return;} const fallback=()=>window.prompt('复制棋谱',text); if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('棋谱已复制'),fallback);else fallback();});
   const settingsOpen=$('settingsBtn');settingsOpen.addEventListener('click',function(){ $('settingsClose').focus(); });
   $('settingsModal').addEventListener('keydown',function(e){if(e.key!=='Tab')return;const items=Array.from(this.querySelectorAll('button,input,select')).filter(x=>!x.disabled&&x.getClientRects().length);const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
@@ -4471,14 +4530,21 @@ function renderAnalysis(info) {
   });
   $('routePagePrev').addEventListener('click',()=>{if(routePreview)setPreviewStep(routePreview.step-1);else{routeOffset-=3;renderRouteStudy();}});
   $('routePageNext').addEventListener('click',()=>{if(routePreview)setPreviewStep(routePreview.step+1);else{routeOffset+=3;renderRouteStudy();}});
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&routePreview){routePreview=null;renderRouteStudy();draw();return;}
-    if(e.target.closest('input,textarea,select,[contenteditable="true"]')||!$('settingsModal').classList.contains('hidden'))return;
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
-      if(routePreview){e.preventDefault();setPreviewStep(routePreview.step+(e.key==='ArrowRight'?1:-1));}
-      else if(state.mode!=='quiz'){e.preventDefault();jumpReplay(state.history.length+(e.key==='ArrowRight'?1:-1));}
+  function handleBoardShortcut(e){
+    if(e.defaultPrevented||e.isComposing||e.altKey||e.target.closest('input,textarea,select,[contenteditable="true"]')||!$('settingsModal').classList.contains('hidden')||$('scoreHelpDialog').open)return;
+    if(e.key==='Escape'){
+      if(pointGesture){e.preventDefault();cancelPointGesture();draw();}
+      if(routePreview){e.preventDefault();routePreview=null;renderRouteStudy();draw();}return;
     }
-  });
+    const command=e.ctrlKey||e.metaKey,key=e.key.toLowerCase();let direction=0,edge=null;
+    if(command){if(key==='z')direction=e.shiftKey?1:-1;else if(key==='y')direction=1;else return;}
+    else if(!e.shiftKey){if(e.key==='ArrowLeft')direction=-1;else if(e.key==='ArrowRight')direction=1;else if(e.key==='Home')edge=0;else if(e.key==='End')edge=1;else return;}else return;
+    if(routePreview){e.preventDefault();setPreviewStep(edge===null?routePreview.step+direction:edge?routePreview.line.line.length:0);}
+    else if(state.mode!=='quiz'){e.preventDefault();jumpReplay(edge===null?state.history.length+direction:edge?studyRecord().length:0);}
+  }
+  document.addEventListener('keydown',handleBoardShortcut);
+  function loadCodeFromInput(){const el=$('posCode');if(el&&loadPositionFromCode(el.value))toast('局面已载入 · AI已暂停',2400);}
+  $('posCode').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.isComposing&&!e.repeat&&$('settingsModal').classList.contains('hidden')&&!$('scoreHelpDialog').open){e.preventDefault();loadCodeFromInput();}});
   $('positionTools').addEventListener('click',e=>{const b=e.target.closest('[data-transform]');if(b)transformPosition(displayTransformKind(b.dataset.transform));});
   $('transformUndo').addEventListener('click',undoPositionTransform);
   document.querySelector('.compactWorkspaceTabs').addEventListener('click',e=>{
@@ -4489,6 +4555,8 @@ function renderAnalysis(info) {
   });  /* ---------------- 启动 ---------------- */
   try { if (localStorage.getItem(SOUND_KEY) === "0") state.sound = false; } catch (e) { /* 忽略 */ }
   loadCfg();
+  loadAppearance();
+  window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(state.themeMode==='system'){cancelPointGesture();applyAppearance();draw();}});
   initializePositionStorage();
   window.addEventListener('pagehide',pauseAndSavePosition);
   window.addEventListener('beforeunload',savePositionNow);
