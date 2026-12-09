@@ -20,7 +20,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-ad4a18b94f5c9727">
+<meta name="wzq-build" content="room-b714bb824b3bedc6">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
 <style>
@@ -957,7 +957,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-ad4a18b94f5c9727","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-b714bb824b3bedc6","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
   api.snapshot=()=>({...current,error:cacheError,busy});
@@ -1082,7 +1082,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
 <div class="studyHead"><h2>回放</h2><span id="replayPosition">0 / 0 手</span></div>
 <div class="replayNav"><button id="replayFirst" title="开头（Home）" aria-label="回到开头">⏮</button><button id="replayPrev" title="上一手（← / Ctrl+Z）" aria-label="上一步">‹</button><input type="range" id="replayRange" min="0" max="0" value="0" step="1" aria-label="棋谱回放进度"><button id="replayNext" title="下一手（→ / Ctrl+Y）" aria-label="下一步">›</button><button id="replayLast" title="最后（End）" aria-label="跳到最后">⏭</button></div>
 <div class="studyFoot"><span id="replayHint">自由落子 · 可点棋谱回看</span></div></div>
-<div class="positionHead"><label for="posCode">局面代码</label><button class="textBtn" id="codeGen" title="复制含棋子颜色和行棋方的完整代码">完整局面</button></div><textarea id="posCode" rows="3" class="codeBox" spellcheck="false" aria-label="局面代码" placeholder="H8I7H7…"></textarea><div class="codeBtns"><button id="codeCopy">复制局面</button><button id="codeLoad">载入局面</button><button id="copyRecord">复制棋谱</button></div><div class="hint">连续坐标按黑白交替载入；任意摆子请复制「完整局面」。</div></div>      <div class="card" id="scoreCard">
+<div class="positionHead"><label for="posCode">局面代码</label><button class="textBtn" id="codeGen" title="复制含棋子颜色和行棋方的完整代码">完整局面</button></div><textarea id="posCode" rows="3" class="codeBox" spellcheck="false" aria-label="局面代码" placeholder="H8I7H7…"></textarea><div class="codeBtns"><button id="codeCopy">复制局面</button><button id="codeLoad">载入局面</button><button id="copyRecord" title="保存当前局面的连续坐标文本（.wzq）">保存文件</button></div><div class="hint">连续坐标按黑白交替载入；任意摆子请复制「完整局面」。</div></div>      <div class="card" id="scoreCard">
         <h2>比分</h2>
         <div class="score">
           <div class="side"><span class="chip b"></span>黑 <b id="scoreBlack">0</b></div>
@@ -4567,7 +4567,17 @@ function renderAnalysis(info) {
   $('balanceBtn').addEventListener('click',function(){toggleInteractiveAnalysis('balance');});
   $('settingsDone').addEventListener('click',applySettings);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('settingsModal').classList.contains('hidden')){e.preventDefault();closeSettings();}});
-  $('copyRecord').addEventListener('click',function(){const text=state.history.map(function(h,k){return (k+1)+'. '+(h.color===BLACK?'黑':'白')+' '+String.fromCharCode(65+h.i%N)+(Math.floor(h.i/N)+1);}).join(' ');if(!text){toast('还没有落子记录');return;} const fallback=()=>window.prompt('复制棋谱',text); if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('棋谱已复制'),fallback);else fallback();});
+  function savePositionFile(){
+    const text=encodePositionCode();
+    if(!text){toast('还没有落子记录');return;}
+    const now=new Date(),pad=n=>String(n).padStart(2,'0');
+    const stamp=now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'_'+pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds());
+    const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})),link=document.createElement('a');
+    link.href=url;link.download='爱五子棋室_'+stamp+'.wzq';document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    toast('已下载 .wzq 棋谱文件');
+  }
+  $('copyRecord').addEventListener('click',savePositionFile);
   const settingsOpen=$('settingsBtn');settingsOpen.addEventListener('click',function(){ $('settingsClose').focus(); });
   $('settingsModal').addEventListener('keydown',function(e){if(e.key!=='Tab')return;const items=Array.from(this.querySelectorAll('button,input,select')).filter(x=>!x.disabled&&x.getClientRects().length);const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
   $('replayFirst').addEventListener('click',()=>jumpReplay(0));
