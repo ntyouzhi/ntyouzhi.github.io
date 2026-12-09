@@ -20,7 +20,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-11ae79448bc36dde">
+<meta name="wzq-build" content="room-08dcba600f565edc">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
 <style>
@@ -957,7 +957,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-11ae79448bc36dde","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-08dcba600f565edc","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
   api.snapshot=()=>({...current,error:cacheError,busy});
@@ -1045,7 +1045,11 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
 @media(max-width:580px) and (max-height:700px),(min-width:581px) and (max-height:500px){.recordCard textarea.codeBox{height:64px;min-height:64px;max-height:64px;font-size:11px;line-height:1.4;padding:5px 7px}.recordCard .codeBtns{gap:3px}.recordCard .codeBtns :is(#openRecord,#copyRecord){font-size:10px;padding:5px 2px}}
 
 @media(min-width:581px) and (max-height:500px){#pveControls:not(.hidden){display:grid;grid-template-columns:1fr 1fr;gap:5px}#pveControls .field{margin:0}#pveControls .aiLabel span{display:none}#pveControls .settingLabel{margin-bottom:3px}#pveControls #ruleSelect{font-size:9px;padding:4px 1px}#pveControls .seg button{font-size:8px;padding:5px 0}.recordCard{gap:3px}}
-#libNoteDialog #libNoteText[hidden],#libNoteDialog label[hidden]{display:none}
+@media(max-height:450px){#libNoteDialog{grid-template-columns:1fr}#libNoteDialog label[for=libNoteLabel],#libNoteLabel,#libNoteDialog .libNoteCheck{grid-column:1;grid-row:auto}}
+
+.recordCard .replayPanel{display:block}.recordCard .replayNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0}
+.recordCard .replayNav button{min-width:0;padding:6px 1px;font-size:10px;white-space:nowrap}
+@media(max-height:500px){.recordCard .replayNav button{font-size:8px;padding:4px 0}.recordCard .replayNav{gap:2px}}
 </style>
 <script id="renlib-reader">
 /* RenLib binary reader. Layout checked against gomoku/RenLib LibraryFile,
@@ -1220,8 +1224,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
         <div class="hint" id="quizInfo">—</div>
       </div>
 <div class="card recordCard"><div class="cardHead"><h2>棋谱</h2><span id="moveCount" class="meta">0 手</span><div class="recordPager"><button id="recordPrev" aria-label="上一页棋谱">上页</button><span id="recordPage"></span><button id="recordNext" aria-label="下一页棋谱">下页</button></div></div><div id="moveList" class="moveList" aria-label="落子记录"></div>      <div class="replayPanel" id="replayPanel">
-<div class="studyHead"><h2>回放</h2><span id="replayPosition">0 / 0 手</span></div>
-<div class="replayNav"><button id="replayFirst" title="开头（Home）" aria-label="回到开头">⏮</button><button id="replayPrev" title="上一手（← / Ctrl+Z）" aria-label="上一步">‹</button><input type="range" id="replayRange" min="0" max="0" value="0" step="1" aria-label="棋谱回放进度"><button id="replayNext" title="下一手（→ / Ctrl+Y）" aria-label="下一步">›</button><button id="replayLast" title="最后（End）" aria-label="跳到最后">⏭</button></div>
+<div class="replayNav" role="group" aria-label="棋谱路线导航"><button id="replayFirst" title="开头（Home）" aria-label="回到开头">开头</button><button id="replayLast" title="结尾（End）" aria-label="跳到结尾">结尾</button><button id="branchPrev" title="切换到上一条兄弟分支">上一分支</button><button id="branchNext" title="切换到下一条兄弟分支">下一分支</button></div>
 <div class="studyFoot"><span id="replayHint">自由落子 · 可点棋谱回看</span><div id="libBranchBar" class="libBranchBar hidden"><button id="libBranchBack" title="返回上一个分支点" aria-label="返回上一个分支点">↰</button><select id="libBranchSelect" aria-label="棋谱后续分支"></select><button id="libClose" title="退出棋谱库，保留当前局面和当前路线" aria-label="退出棋谱库">×</button></div></div></div>
 <div class="positionHead"><label for="posCode" id="positionCodeLabel">局面代码</label><div class="libViewTabs"><button id="libCommentTab" class="textBtn hidden" aria-pressed="true">棋谱注释</button><button id="libCodeTab" class="textBtn hidden" aria-pressed="false">局面代码</button></div><button class="textBtn" id="libEditNote" title="设置当前落点文字与重点局面">盘面标记</button><button class="textBtn" id="codeGen" title="复制含棋子颜色和行棋方的完整代码">完整局面</button></div><textarea id="posCode" rows="3" class="codeBox" spellcheck="false" aria-label="局面代码" placeholder="H8I7H7…"></textarea><textarea id="libComment" rows="3" class="codeBox hidden" aria-label="当前棋谱节点的注释" maxlength="1048576" placeholder="暂无注释，直接输入即可自动保存"></textarea><input id="recordFile" type="file" accept=".lib,.wzq,.txt" hidden><div class="codeBtns"><button id="openRecord" title="打开 RenLib 棋谱库或 .wzq 坐标文件">打开棋谱</button><button id="copyRecord" title="保存完整 .lib 棋谱，保留全部分支、注释和棋盘标记">保存棋谱</button><button id="codeCopy">复制局面</button><button id="codeLoad">载入局面</button></div><div class="hint">连续坐标按黑白交替载入；任意摆子请复制「完整局面」。</div></div>      <div class="card" id="scoreCard">
         <h2>比分</h2>
@@ -1238,7 +1241,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
     <span>爱五子棋室 · 南通陈有志 · ntcyz@126.com</span><button id="engineCacheBadge" aria-controls="engineLoadPanel">缓存检查中</button>
   </footer>
 </div>
-<div class="toast" id="toast"></div><dialog id="libNoteDialog" aria-labelledby="libNoteTitle"><div class="libNoteHead"><h2 id="libNoteTitle">盘面标记</h2><button id="libNoteClose" aria-label="取消编辑注释">×</button></div><p id="libNoteLocation"></p><label for="libNoteText" hidden>注释</label><textarea hidden id="libNoteText" rows="4" maxlength="1048576" placeholder="记录当前变化的思路或说明"></textarea><label for="libNoteLabel">当前落点文字</label><input type="text" id="libNoteLabel" placeholder="例如 A、!、胜"><label class="libNoteCheck"><input type="checkbox" id="libNoteMark" title="在分支列表中用星号突出这个局面；随 .lib 保存，不影响落子">重点局面 ★</label><p class="hint">★ 在分支列表中标出重点局面，不影响行棋。注释与标记随 .lib 保存。</p><div class="libNoteActions"><button id="libNoteCancel">取消</button><button id="libNoteApply">保留修改</button></div></dialog>
+<div class="toast" id="toast"></div><dialog id="libNoteDialog" aria-labelledby="libNoteTitle"><div class="libNoteHead"><h2 id="libNoteTitle">盘面标记</h2><button id="libNoteClose" aria-label="取消编辑注释">×</button></div><p id="libNoteLocation"></p><label for="libNoteLabel">当前落点文字</label><input type="text" id="libNoteLabel" placeholder="例如 A、!、胜"><label class="libNoteCheck"><input type="checkbox" id="libNoteMark" title="在分支列表中用星号突出这个局面；随 .lib 保存，不影响落子">重点局面 ★</label><p class="hint">★ 在分支列表中标出重点局面，不影响行棋。注释与标记随 .lib 保存。</p><div class="libNoteActions"><button id="libNoteCancel">取消</button><button id="libNoteApply">保留修改</button></div></dialog>
 <section id="engineLoadPanel" class="engineLoadPanel hidden" aria-label="引擎加载详情">
 <div class="engineLoadHead"><h2 id="engineLoadTitle">正在准备棋力引擎</h2><button id="engineLoadClose" aria-label="收起引擎加载详情">×</button></div>
 <div class="enginePanelTabs" role="tablist" aria-label="引擎详情分类"><button id="engineLoadTab" role="tab" aria-selected="true" aria-controls="engineLoadBody">加载</button><button id="engineDiagnosticTab" role="tab" aria-selected="false" aria-controls="engineDiagnosticBody">诊断</button></div><div id="engineLoadBody" role="tabpanel" aria-labelledby="engineLoadTab"><div class="engineLoadStage"><span id="engineLoadStage">连接资源服务器</span><strong id="engineLoadPercent">0%</strong></div>
@@ -2146,6 +2149,7 @@ function getAIWorker() {
     $('libComment')?.classList.toggle('hidden',state.mode==='quiz'||libView!=='comment');
     $('libCodeTab').setAttribute('aria-pressed',String(libView==='code'));
     $('libCommentTab').setAttribute('aria-pressed',String(libView==='comment'));
+    $('branchPrev').disabled=!libBranchTarget(-1);$('branchNext').disabled=!libBranchTarget(1);
     if(!active){$('libComment').value='';return;}
     const children=libCursor.children;
     const select=$('libBranchSelect');
@@ -2160,7 +2164,8 @@ function getAIWorker() {
     $('libCodeTab').setAttribute('aria-pressed',String(libView==='code'));
     $('libCommentTab').setAttribute('aria-pressed',String(libView==='comment'));
     const note=libCursor.comment||'';
-    if($('libComment').value!==note){$('libComment').value=note;$('libComment').scrollTop=0;}
+    const composing=inlineCommentComposition&&isCurrentCommentSession(inlineCommentComposition.session);
+    if(!composing&&$('libComment').value!==note){$('libComment').value=note;$('libComment').scrollTop=0;}
   }
   function selectLibNode(node,keepLine=false){
     if(!libBook||!node)return false;
@@ -2187,6 +2192,16 @@ function getAIWorker() {
     return selectLibNode(n?moves[n-1]:libBook.root,true);
   }
   function previousLibBranch(){let n=libCursor.parent;while(n&&n!==libBook.root&&libMoves(n).length<2)n=n.parent;selectLibNode(n||libBook.root);}
+  function libBranchContext(){
+    if(!libBook||state.mode==='quiz')return null;
+    const context=node=>{if(!node?.parent)return null;const siblings=libMoves(node.parent),index=siblings.indexOf(node);return siblings.length>1&&index>=0?{siblings,index}:null;};
+    for(let node=libCursor;node?.parent;node=node.parent){const found=context(node);if(found)return found;}
+    // At the opening, use the first fork in the selected continuation.
+    for(const node of libLine){const found=context(node);if(found)return found;}
+    return null;
+  }
+  function libBranchTarget(direction){const context=libBranchContext();return context?.siblings[context.index+direction]||null;}
+  function navigateLibBranch(direction){const node=libBranchTarget(direction);return node?selectLibNode(node):false;}
   function closeLibBook(){if(!libBook)return;cancelAIWork();aiSeq++;state.version++;resetAnalyzer();state.aiPaused=!!state.aiMask;libBook=null;libCursor=null;libLine=[];syncLibUI();syncUI();draw();}
   function followLibPoint(i,continuePlay=false){
     if(!libBook||state.mode==='quiz')return false;
@@ -2233,26 +2248,58 @@ function getAIWorker() {
     const book=state.mode!=='quiz'&&libBook?libBook:RenLibReader.fromRecord(studyRecord(),replayRecord&&state.mode!=='quiz'?replayEndTurn:state.turn);
     return RenLibReader.serialize(book);
   }
-  let inlineCommentSession=null;
+  // Annotation ownership follows the library node, independently of the engine
+  // generation. A composition retains its original node even across replay.
+  let inlineCommentSession=null,inlineCommentComposition=null,ignoreCompositionInput=false;
+  function isCurrentCommentSession(session){return !!session&&state.mode!=='quiz'&&session.book===libBook&&session.node===libCursor;}
   function beginInlineComment(){
     if(state.mode==='quiz')return;
     cancelAIWork();aiSeq++;state.version++;state.aiPaused=!!state.aiMask;resetAnalyzer();ensureLibraryTree();
-    inlineCommentSession={book:libBook,node:libCursor,version:state.version};syncUI();
+    inlineCommentSession={book:libBook,node:libCursor};syncUI();
   }
-  function saveInlineComment(){
-    const session=inlineCommentSession;
-    if(!session||state.mode==='quiz'||session.book!==libBook||session.node!==libCursor||session.version!==state.version){syncLibUI();return false;}
-    const comment=$('libComment').value.replace(/\r\n?/g,'\n');
-    if(comment.includes('\0')||comment.length>1048576){toast('注释中不能包含空字符，且长度不能超过上限');return false;}
-    libCursor.comment=comment;libBook.stats.comments=libBook.nodes.filter(n=>n.comment).length;
+  function writeInlineComment(session,value){
+    if(!session||state.mode==='quiz'||session.book!==libBook)return false;
+    const comment=String(value).replace(/\r\n?/g,'\n');
+    if(/[\0\x08]/.test(comment)||comment.length>1048576||typeof comment.isWellFormed==='function'&&!comment.isWellFormed()){toast('注释含不能保存的字符或超过长度上限');return false;}
+    libBook.stats.comments+=Number(!!comment)-Number(!!session.node.comment);session.node.comment=comment;
     if(typeof schedulePositionSave==='function')schedulePositionSave();return true;
+  }
+  function prepareInlineCommentInput(e){
+    // Canvas/replay actions can leave the textarea focused. The next ordinary
+    // keystroke starts an edit on the now displayed node; old IME input cannot.
+    if(e?.isComposing||/composition/i.test(e?.inputType||''))return;
+    if(!isCurrentCommentSession(inlineCommentSession))beginInlineComment();
+  }
+  function saveInlineComment(e){
+    // Some browsers emit one final composition input after compositionend. If
+    // replay already replaced the field, that event belongs to the old node.
+    if(ignoreCompositionInput&&(e?.isComposing||/composition/i.test(e?.inputType||''))){syncLibUI();return false;}
+    ignoreCompositionInput=false;
+    const session=inlineCommentSession;
+    if(!isCurrentCommentSession(session)){syncLibUI();return false;}
+    const value=$('libComment').value;
+    if(inlineCommentComposition?.session===session)inlineCommentComposition.draft=value;
+    return writeInlineComment(session,value);
+  }
+  function beginInlineComposition(){
+    if(!isCurrentCommentSession(inlineCommentSession))beginInlineComment();
+    if(!isCurrentCommentSession(inlineCommentSession))return;
+    const field=$('libComment'),value=field.value,start=field.selectionStart??value.length,end=field.selectionEnd??start;
+    inlineCommentComposition={session:inlineCommentSession,before:value.slice(0,start),after:value.slice(end),draft:value};ignoreCompositionInput=false;
+  }
+  function endInlineComposition(e){
+    const composition=inlineCommentComposition;inlineCommentComposition=null;if(!composition)return;
+    const switched=!isCurrentCommentSession(composition.session);
+    const value=switched?(typeof e?.data==='string'?composition.before+e.data+composition.after:composition.draft):$('libComment').value;
+    writeInlineComment(composition.session,value);
+    ignoreCompositionInput=switched;syncLibUI();
   }
   let libNoteSession=null;
   function openLibNoteEditor(){
     if(state.mode==='quiz')return;
     cancelAIWork();aiSeq++;state.version++;state.aiPaused=!!state.aiMask;resetAnalyzer();
     ensureLibraryTree();libNoteSession={book:libBook,node:libCursor,version:state.version};
-    $('libNoteText').value=libCursor.comment||'';$('libNoteLabel').value=libCursor.boardText||'';$('libNoteMark').checked=!!libCursor.mark;
+    $('libNoteLabel').value=libCursor.boardText||'';$('libNoteMark').checked=!!libCursor.mark;
     $('libNoteLabel').disabled=libCursor.i===null;$('libNoteMark').disabled=libCursor.i===null;
     $('libNoteLocation').textContent=libCursor.i===null?'棋谱说明':coordinate([libCursor.i%N,Math.floor(libCursor.i/N)])+' · 当前节点';
     syncUI();syncLibUI();$('libNoteDialog').showModal();
@@ -2262,7 +2309,6 @@ function getAIWorker() {
     const session=libNoteSession;
     if(!session||session.book!==libBook||session.node!==libCursor||session.version!==state.version||state.mode==='quiz'){closeLibNoteEditor();toast('局面已变化，请重新编辑');return false;}
     const old={comment:libCursor.comment,boardText:libCursor.boardText,mark:libCursor.mark};
-    libCursor.comment=$('libNoteText').value.replace(/\r\n?/g,'\n');
     if(libCursor.i!==null){libCursor.boardText=$('libNoteLabel').value;libCursor.mark=$('libNoteMark').checked;}
     try{RenLibReader.serialize(libBook);}catch(e){Object.assign(libCursor,old);toast('未保存注释：'+e.message,4500);return false;}
     libBook.stats.comments=libBook.nodes.filter(n=>n.comment).length;libBook.stats.texts=libBook.nodes.filter(n=>n.boardText).length;libBook.stats.marks=libBook.nodes.filter(n=>n.mark).length;
@@ -2423,15 +2469,9 @@ function getAIWorker() {
     hideWinBanner(); codeDirty=false; recordPage=Math.floor(Math.max(0,n-1)/(document.documentElement.clientWidth<=580?2:4)); syncUI(); updateCodeBox(true);
   }
   function syncReplayControls() {
-    if (!$('replayRange')) return;
     const n=state.history.length,total=studyRecord().length;
-    $('replayRange').max=total; $('replayRange').value=n;
-    $('replayRange').disabled=!total;
-    $('replayPosition').textContent=n+' / '+total+' 手';
-    $('replayRange').setAttribute('aria-valuetext','第 '+n+' 手，共 '+total+' 手');
-    ['replayFirst','replayPrev'].forEach(id=>{$(id).disabled=n===0;});
-    ['replayNext','replayLast'].forEach(id=>{$(id).disabled=n===total;});
-    $('replayHint').textContent=n<total?'回放中 · 落不同一手自动新增分支':'点棋谱回看 · 回放时自动暂停AI';
+    $('replayFirst').disabled=n===0;$('replayLast').disabled=n===total;
+    $('replayHint').textContent=n<total?'右键逐手回退 · 落不同一手自动新增分支':'右键回退 · 点棋谱定位';
     syncPositionTools();syncLibUI();
   }
   function clearRouteStudy() {
@@ -2730,7 +2770,7 @@ function getAIWorker() {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     for (let i = 0; i < N; i++) {
-      ctx.fillText(String.fromCharCode(65 + i), px(i), geo.pad * 0.44);
+      ctx.fillText(String.fromCharCode(65 + i), px(i), s - geo.pad * 0.44);
       ctx.fillText(String(i + 1), geo.pad * 0.44, py(i));
     }
 
@@ -3155,13 +3195,13 @@ function getAIWorker() {
   function updatePointGesture(e){
     if(!pointGesture||e.pointerId!==pointGesture.id)return;
     const p=pointFromEvent(e);pointGesture.point=p;
-    hover=p&&!state.board[idx(p.x,p.y)]?p:null;draw();
+    hover=p;draw();
   }
   function drawPointFeedback(){
     const p=pointGesture?.point||hover;if(!p)return;
     const active=!!pointGesture,valid=!state.board[idx(p.x,p.y)],cx=px(p.x),cy=py(p.y);
-    ctx.save();ctx.font='700 '+Math.max(10,Math.min(15,geo.cell*.5))+'px system-ui';ctx.textAlign='right';ctx.textBaseline='bottom';ctx.fillStyle=valid?'#1b604e':'#a13b31';
-    ctx.fillText(coordinate([p.x,p.y])+(active?(valid?' · 松手确认':' · 已有棋子'):''),geo.size-geo.pad*.3,geo.size-2);
+    ctx.save();ctx.font='700 '+Math.max(10,Math.min(15,geo.cell*.5))+'px system-ui';ctx.textAlign='right';ctx.textBaseline='top';ctx.fillStyle=valid?'#1b604e':'#a13b31';
+    ctx.fillText(coordinate([p.x,p.y])+(active?(valid?' · 松手确认':' · 已有棋子'):''),geo.size-geo.pad*.35,Math.max(2,geo.pad*.18));
     if(active){ctx.strokeStyle=valid?'#176a50':'#a13b31';ctx.lineWidth=2;const r=geo.cell*.55;ctx.beginPath();ctx.moveTo(cx-r,cy);ctx.lineTo(cx+r,cy);ctx.moveTo(cx,cy-r);ctx.lineTo(cx,cy+r);ctx.stroke();
       // A lifted preview remains above the finger, including near board edges.
       const labelY=Math.max(geo.pad+12,Math.min(geo.size-geo.pad-12,cy-geo.cell*2)),labelX=Math.max(geo.pad+23,Math.min(geo.size-geo.pad-23,cx));
@@ -3181,7 +3221,7 @@ function getAIWorker() {
   canvas.addEventListener('pointermove',e=>{
     if(pointGesture){updatePointGesture(e);return;}
     if(e.pointerType!=='mouse')return;
-    const p=pointFromEvent(e),next=p&&!state.board[idx(p.x,p.y)]?p:null;
+    const p=pointFromEvent(e),next=p;
     if((next&&hover&&next.x===hover.x&&next.y===hover.y)||(!next&&!hover))return;
     hover=next;draw();
   });
@@ -3195,9 +3235,20 @@ function getAIWorker() {
   canvas.addEventListener('lostpointercapture',()=>{if(pointGesture){cancelPointGesture();draw();}});
   canvas.addEventListener('pointerleave',()=>{if(!pointGesture&&hover){hover=null;draw();}});
 
-  // 右键点棋盘 = 回放上一手：暂停旧计算，保留后续，落不同一手自动新增分支。
+  // 右键点棋盘：对战逐手回退并保留后续；习题撤回最近一次作答，保留题面。
+  function rewindQuiz(){
+    const floor=state.quizBase||0;if(state.mode!=='quiz'||state.history.length<=floor)return false;
+    cancelAIWork();aiSeq++;state.version++;
+    if(typeof cancelPointGesture==='function')cancelPointGesture();
+    let target=state.history.length-1;
+    if(state.history.at(-1).color!==state.humanColor&&target>floor)target--;
+    while(state.history.length>target){const move=state.history.pop();state.board[move.i]=EMPTY;}
+    state.turn=state.humanColor;state.thinking=false;Object.assign(state,copyOutcome(null));hover=null;codeDirty=false;recordPage=-1;
+    hideWinBanner();resetAnalyzer();syncUI();updateCodeBox(true);draw();return true;
+  }
   canvas.addEventListener("contextmenu", (e) => {
     e.preventDefault();
+    if(state.mode==='quiz'){rewindQuiz();return;}
     if (state.mode !== "pve" || !state.history.length) return;
     jumpReplay(state.history.length - 1);
   });
@@ -4903,7 +4954,10 @@ function renderAnalysis(info) {
   }
   $('copyRecord').addEventListener('click',savePositionFile);
   $('libComment').addEventListener('focus',beginInlineComment);
+  $('libComment').addEventListener('beforeinput',prepareInlineCommentInput);
   $('libComment').addEventListener('input',saveInlineComment);
+  $('libComment').addEventListener('compositionstart',beginInlineComposition);
+  $('libComment').addEventListener('compositionend',endInlineComposition);
   $('libComment').addEventListener('blur',()=>{inlineCommentSession=null;if(typeof savePositionNow==='function')savePositionNow();});
   $('libEditNote').addEventListener('click',openLibNoteEditor);
   $('libNoteApply').addEventListener('click',applyLibNotes);
@@ -4919,10 +4973,9 @@ function renderAnalysis(info) {
   const settingsOpen=$('settingsBtn');settingsOpen.addEventListener('click',function(){ $('settingsClose').focus(); });
   $('settingsModal').addEventListener('keydown',function(e){if(e.key!=='Tab')return;const items=Array.from(this.querySelectorAll('button,input,select')).filter(x=>!x.disabled&&x.getClientRects().length);const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
   $('replayFirst').addEventListener('click',()=>jumpReplay(0));
-  $('replayPrev').addEventListener('click',()=>jumpReplay(state.history.length-1));
-  $('replayNext').addEventListener('click',()=>jumpReplay(state.history.length+1));
   $('replayLast').addEventListener('click',()=>jumpReplay(studyRecord().length));
-  $('replayRange').addEventListener('input',e=>jumpReplay(e.target.value));
+  $('branchPrev').addEventListener('click',()=>navigateLibBranch(-1));
+  $('branchNext').addEventListener('click',()=>navigateLibBranch(1));
   $('moveList').addEventListener('click',e=>{const b=e.target.closest('[data-replay]');if(b&&state.mode!=='quiz')jumpReplay(+b.dataset.replay);});
   $('routeSelect').addEventListener('change',e=>selectStudyRoute(e.target.value,false));
   $('routePreviewBtn').addEventListener('click',()=>{
