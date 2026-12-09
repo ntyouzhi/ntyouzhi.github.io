@@ -20,7 +20,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-b714bb824b3bedc6">
+<meta name="wzq-build" content="room-144d61d4c3e9c6cc">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
 <style>
@@ -957,7 +957,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-b714bb824b3bedc6","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-144d61d4c3e9c6cc","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
   api.snapshot=()=>({...current,error:cacheError,busy});
@@ -1027,7 +1027,74 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
 <script id="early-appearance">(function(){try{const p=JSON.parse(localStorage.getItem('gomoku_appearance_v1')||'{}'),m=['light','dark','system'].includes(p.themeMode)?p.themeMode:'system',dark=m==='dark'||m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.style.colorScheme=dark?'dark':'light';}catch(e){}})();</script><style id="standard-diagnostics-style">
 #ruleSelect{width:100%;min-width:0;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--text);font-size:11px}.enginePanelTabs{display:flex;gap:3px;margin:8px 0;background:#edf2ef;padding:3px;border-radius:7px}.enginePanelTabs button{flex:1;border:0;border-radius:5px;padding:4px;background:transparent;color:#637d70;font-size:11px}.enginePanelTabs button[aria-selected="true"]{background:#fff;color:#256b50;font-weight:650}.engineDiagnostics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:10px 0}.engineDiagnostics>div{min-width:0}.engineDiagnostics dt{color:var(--muted);font-size:10px;margin-bottom:2px}.engineDiagnostics dd{margin:0;color:var(--text);font-size:11px;line-height:1.4;overflow-wrap:anywhere}#copyEngineDiagnostics{border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:11px;background:var(--panel);color:var(--accent)}.diagnosticPrivacy{font-size:9px;color:var(--muted);margin:6px 0 0}html[data-theme="dark"] .enginePanelTabs{background:#14261e}html[data-theme="dark"] .enginePanelTabs button[aria-selected="true"]{background:#335c46;color:#f0fff4}
 @media(max-height:450px){.engineLoadPanel[data-view="diagnostics"]{width:min(620px,calc(100vw - 24px));max-width:none}.engineDiagnostics{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 10px}.engineDiagnostics dd{font-size:10px}.enginePanelTabs{margin:5px 0}.engineLoadPanel .engineLoadHead h2{font-size:12px}.diagnosticPrivacy{margin:4px 0 0}}
-</style></head>
+</style><style id="renlib-styles">
+.libBranchBar{display:flex;align-items:center;gap:4px;width:100%;min-width:0}.libBranchBar select{flex:1;width:0;min-width:0;padding:2px 4px;font-size:10px;height:24px;background:var(--panel);color:var(--text)}.libBranchBar button{flex:none;width:25px;height:24px;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--text)}.libViewTabs{display:flex;gap:6px}.libViewTabs button{padding:0;font-size:11px}.libViewTabs button[aria-pressed="true"]{font-weight:750;text-decoration:underline;text-underline-offset:4px}#libComment{font-family:system-ui,sans-serif;resize:none;white-space:pre-wrap}.codeBtns{grid-template-columns:repeat(4,minmax(0,1fr))!important}.codeBtns button{min-width:0;white-space:nowrap}.recordCard .studyFoot:has(.libBranchBar:not(.hidden)){margin:0;min-height:24px}
+@media(max-width:580px){.codeBtns{gap:4px}.codeBtns button{font-size:10px;padding-left:2px;padding-right:2px}.libBranchBar select{height:22px;font-size:10px}.libBranchBar button{height:22px}.recordCard .studyFoot:has(.libBranchBar:not(.hidden)){min-height:22px}.libViewTabs{gap:5px}.libViewTabs button{font-size:10px}}
+</style>
+<script id="renlib-reader">
+/* RenLib binary reader. Layout checked against gomoku/RenLib LibraryFile,
+ * MoveNode and RenLibDoc. No executable code or HTML is read from a library. */
+(function(root){
+  'use strict';
+  function decode(bytes,old,encoding){
+    if(old)bytes=Uint8Array.from(bytes,b=>b&127);
+    let text;
+    text=new TextDecoder(encoding||'gb18030').decode(bytes);
+    return text.replace(/\x08/g,'\n').replace(/\r\n?/g,'\n').replace(/[\x00-\x07\x0b\x0c\x0e-\x1f]/g,'');
+  }
+  function parse(input){
+    const b=input instanceof Uint8Array?input:new Uint8Array(input);
+    if(b.length<22||b.length>20*1024*1024)throw Error('棋谱为空、过短或超过20MB');
+    const signature=[255,82,101,110,76,105,98,255];
+    if(!signature.every((v,i)=>b[i]===v))throw Error('不是带 RenLib 文件头的 .lib 棋谱');
+    if(b[8]!==3||b[9]>4)throw Error('暂不支持此 RenLib 文件版本（'+b[8]+'.'+b[9]+'）');
+    let p=20,parent=null,ended=false;
+    const nodes=[],stack=[],rootNode={id:0,i:null,isMove:false,parent:null,children:[],comment:'',boardText:'',mark:false};
+    let comments=0,texts=0,marks=0,branches=0;const payloads=[];
+    function pair(){if(p+2>b.length)throw Error('棋谱数据不完整（字节 '+p+'）');return [b[p++],b[p++]];}
+    function text(old){const out=[];let done=false;while(!done){const a=pair();for(const v of a){if(old?(v&128):v===0){if(old)out.push(v);done=true;break;}out.push(v);}if(out.length>1024*1024)throw Error('棋谱注释过长');}const bytes=Uint8Array.from(out);if(!old)payloads.push(bytes);return {bytes,old};}
+    while(p<b.length){
+      if(nodes.length>=500000)throw Error('棋谱节点过多');
+      if(ended)throw Error('棋谱末尾存在多余节点');
+      const [pos,flags]=pair();let ext=0;
+      if(flags&1){const [hi,lo]=pair();ext=(hi<<8)|lo;if(ext&~1)throw Error('棋谱含暂不支持的扩展标记');}
+      const x=(pos&15)-1,y=pos>>4;
+      if(pos&& (x<0||x>14||y>14))throw Error('棋谱含越界坐标');
+      const first=nodes.length===0;
+      // RenLib stores screen rows from the top (Utils::PosToPoint). Our stable
+      // coordinate codes count from the bottom; normalize on import, once.
+      const n=first&&pos===0?rootNode:{id:nodes.length,i:pos?(14-y)*15+x:null,isMove:!(flags&2),parent:parent||rootNode,children:[],comment:'',boardText:'',mark:false};
+      if(n!==rootNode)n.parent.children.push(n);
+      n.mark=!!(flags&16);n.start=!!(flags&4);
+      if(flags&32)n.comment=text(true);else if(flags&8)n.comment=text(false);
+      if(ext&1)n.boardText=text(false);
+      if(n.mark)marks++;
+      nodes.push(n);
+      if(flags&128)stack.push(n.parent||rootNode);
+      if(flags&64){if(stack.length)parent=stack.pop();else ended=true;}
+      else parent=n;
+    }
+    if(stack.length)throw Error('棋谱分支未结束，文件可能被截断');
+    // Decide once for the whole file: some GBK words are valid UTF-8 byte
+    // sequences by accident (e.g. 直指). Per-comment detection corrupts them.
+    let encoding='utf-8';try{for(const bytes of payloads)new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch(_){encoding='gb18030';}
+    for(const n of nodes){for(const field of ['comment','boardText']){const t=n[field];if(t&&typeof t!=='string')n[field]=decode(t.bytes,t.old,encoding);}if(n.comment)comments++;if(n.boardText)texts++;}
+    // Validate every variation independently; labels on occupied cells are legal.
+    const todo=[{n:rootNode,board:new Uint8Array(225),turn:1,depth:0}],seen=new Set();
+    while(todo.length){const {n,board,turn,depth}=todo.pop();if(seen.has(n))throw Error('棋谱结构异常');seen.add(n);
+      if(depth>512)throw Error('棋谱分支过深');
+      if(n.children.filter(c=>c.isMove).length>1)branches++;
+      for(const c of n.children){const next=board.slice();if(c.isMove&&c.i!==null){if(next[c.i])throw Error('棋谱分支含重复落子');next[c.i]=turn;}todo.push({n:c,board:next,turn:c.isMove?3-turn:turn,depth:depth+1});}
+    }
+    if(nodes[0]!==rootNode)nodes.unshift(rootNode);
+    nodes.forEach((n,i)=>n.id=i);
+    return {root:rootNode,nodes,version:b[8]+'.'+b[9],stats:{nodes:nodes.length-1,comments,texts,marks,branches}};
+  }
+  const api={parse};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.RenLibReader=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+</head>
 <body>
 <div class="app">
 <header class="appHeader"><div class="brand"><div class="brandMark"><i></i><i></i></div><div><h1>爱五子棋室</h1><div class="sub">落子之间，见下一步。</div></div></div><nav class="topModeNav" aria-label="游戏模式"><div class="seg" id="modeSeg"><button data-mode="pve">对战研究</button><button data-mode="quiz">习题练习</button></div></nav><div class="headerRight"><span class="localBadge">单机棋室 · 15 × 15</span><button id="engineStatusBtn" class="engineStatusBtn" aria-controls="engineLoadPanel" aria-expanded="true">引擎连接中</button><button class="btn" id="settingsBtn">设置</button></div></header><main><section class="boardSection">      <div class="boardStage"><div class="boardWrap">
@@ -1081,8 +1148,8 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
 <div class="card recordCard"><div class="cardHead"><h2>棋谱</h2><span id="moveCount" class="meta">0 手</span><div class="recordPager"><button id="recordPrev" aria-label="上一页棋谱">上页</button><span id="recordPage"></span><button id="recordNext" aria-label="下一页棋谱">下页</button></div></div><div id="moveList" class="moveList" aria-label="落子记录"></div>      <div class="replayPanel" id="replayPanel">
 <div class="studyHead"><h2>回放</h2><span id="replayPosition">0 / 0 手</span></div>
 <div class="replayNav"><button id="replayFirst" title="开头（Home）" aria-label="回到开头">⏮</button><button id="replayPrev" title="上一手（← / Ctrl+Z）" aria-label="上一步">‹</button><input type="range" id="replayRange" min="0" max="0" value="0" step="1" aria-label="棋谱回放进度"><button id="replayNext" title="下一手（→ / Ctrl+Y）" aria-label="下一步">›</button><button id="replayLast" title="最后（End）" aria-label="跳到最后">⏭</button></div>
-<div class="studyFoot"><span id="replayHint">自由落子 · 可点棋谱回看</span></div></div>
-<div class="positionHead"><label for="posCode">局面代码</label><button class="textBtn" id="codeGen" title="复制含棋子颜色和行棋方的完整代码">完整局面</button></div><textarea id="posCode" rows="3" class="codeBox" spellcheck="false" aria-label="局面代码" placeholder="H8I7H7…"></textarea><div class="codeBtns"><button id="codeCopy">复制局面</button><button id="codeLoad">载入局面</button><button id="copyRecord" title="保存当前局面的连续坐标文本（.wzq）">保存文件</button></div><div class="hint">连续坐标按黑白交替载入；任意摆子请复制「完整局面」。</div></div>      <div class="card" id="scoreCard">
+<div class="studyFoot"><span id="replayHint">自由落子 · 可点棋谱回看</span><div id="libBranchBar" class="libBranchBar hidden"><button id="libBranchBack" title="返回上一个分支点" aria-label="返回上一个分支点">↰</button><select id="libBranchSelect" aria-label="棋谱后续分支"></select><button id="libClose" title="退出棋谱库，保留当前局面和当前路线" aria-label="退出棋谱库">×</button></div></div></div>
+<div class="positionHead"><label for="posCode" id="positionCodeLabel">局面代码</label><div class="libViewTabs"><button id="libCommentTab" class="textBtn hidden" aria-pressed="true">棋谱注释</button><button id="libCodeTab" class="textBtn hidden" aria-pressed="false">局面代码</button></div><button class="textBtn" id="codeGen" title="复制含棋子颜色和行棋方的完整代码">完整局面</button></div><textarea id="posCode" rows="3" class="codeBox" spellcheck="false" aria-label="局面代码" placeholder="H8I7H7…"></textarea><textarea id="libComment" rows="3" class="codeBox hidden" readonly aria-label="当前棋谱节点的注释和标记"></textarea><input id="recordFile" type="file" accept=".lib,.wzq,.txt" hidden><div class="codeBtns"><button id="openRecord" title="打开 RenLib 棋谱库或 .wzq 坐标文件">打开棋谱</button><button id="codeCopy">复制局面</button><button id="codeLoad">载入局面</button><button id="copyRecord" title="保存当前局面的连续坐标文本（.wzq）">保存文件</button></div><div class="hint">连续坐标按黑白交替载入；任意摆子请复制「完整局面」。</div></div>      <div class="card" id="scoreCard">
         <h2>比分</h2>
         <div class="score">
           <div class="side"><span class="chip b"></span>黑 <b id="scoreBlack">0</b></div>
@@ -1830,7 +1897,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
 <div class="sliderField settingsControl"><label for="cautionRange">选点范围<output id="cautionRangeValue"></output></label><input type="range" id="cautionRange" min="1" max="5" step="1" aria-label="选点范围"><div class="rangeEnds"><span>邻近</span><span>全盘</span></div><p class="hint">扩大范围会检查更远的候选点。</p></div>
 <div class="sliderField settingsControl"><label for="threadRange">计算线程<output id="threadRangeValue"></output></label><input type="range" id="threadRange" min="1" max="8" step="1" aria-label="计算线程"><div class="rangeEnds"><span>1 线程</span><span id="threadLimitLabel">最多 8 线程</span></div><p class="hint" id="threadSettingHint">按设备可用核心限制上限。</p></div><div class="settingsControl ponderControl"><label for="ponderSwitch">后台预读<input type="checkbox" role="switch" id="ponderSwitch" aria-label="后台预读"></label><p class="hint" id="ponderSettingHint">AI落子后继续思考；轮到你时会占用计算资源。</p></div><div class="settingsControl cacheControl"><label>搜索缓存</label><button class="btn" id="clearHashBtn">清空缓存</button><p class="hint">清除缓存评估，保留当前棋局。</p></div>
 </div><div id="settingsBoard" role="tabpanel" aria-labelledby="settingsBoardTab" class="settingsGrid hidden">
-<div class="settingsControl"><label for="coordinateDirection">坐标方向</label><select id="coordinateDirection"><option value="top">原版 · 1 行在上</option><option value="bottom">Meter · 1 行在下</option></select><p class="hint">只改变显示方向；H1 仍为 H1，棋谱、引擎与习题答案不变。</p></div>
+<div class="settingsControl"><label>棋盘坐标</label><p class="hint">横坐标 A–O；纵坐标固定从下往上 1–15。棋谱坐标、引擎与习题答案保持一致。</p></div>
 <div class="settingsControl ponderControl"><label for="touchPrecision">手机精确选点<input type="checkbox" role="switch" id="touchPrecision" aria-label="手机精确选点"></label><p class="hint">按住预览，拖动调整，松手落子；移出棋盘取消。关闭后点按落子。</p></div>
 </div><div id="settingsAppearance" role="tabpanel" aria-labelledby="settingsAppearanceTab" class="settingsGrid hidden">
 <div class="settingsControl"><label for="themeMode">页面主题</label><select id="themeMode"><option value="system">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select><p class="hint">跟随系统时自动适应深浅外观。</p></div>
@@ -1968,7 +2035,6 @@ function getAIWorker() {
     themeMode: 'system',
     boardPalette: 'wood',
     stoneStyle: 'real',
-    coordinateBottom: false,
     touchPrecision: true,
     quizIndex: 0,
     quizBase: 0
@@ -1988,6 +2054,106 @@ function getAIWorker() {
 
   /* ---------------- 打谱回放与路线预览 ---------------- */
   let replayRecord = null, replayEndTurn = BLACK, replayEndState = null;
+  // Loaded libraries have their own tree; replay remains a linear view of the
+  // selected variation. Imported labels never enter engine analysis arrays.
+  let libBook=null,libCursor=null,libLine=[],libView='comment',libOpenSerial=0;
+  function libPath(node){const out=[];for(let n=node;n&&n!==libBook.root;n=n.parent)out.push(n);return out.reverse();}
+  function libRecord(line){let turn=BLACK;const out=[];for(const n of line){if(n.isMove){if(n.i!==null)out.push({i:n.i,color:turn});turn=other(turn);}}return {record:out,turn};}
+  function libMoves(node){return node.children.filter(n=>n.isMove);}
+  function libCurrentLabels(){return libBook&&state.mode!=='quiz'?[libCursor,...libCursor.children].filter(n=>n.i!==null&&(n.boardText||n.mark||n!==libCursor&&n.isMove)):[];}
+  function syncLibUI(){
+    const active=!!libBook&&state.mode!=='quiz';
+    for(const id of ['libBranchBar','libCodeTab','libCommentTab'])$(id)?.classList.toggle('hidden',!active);
+    $('positionCodeLabel')?.classList.toggle('hidden',active);
+    $('replayHint')?.classList.toggle('hidden',active);
+    $('posCode')?.classList.toggle('hidden',active&&libView==='comment');
+    $('libComment')?.classList.toggle('hidden',!active||libView!=='comment');
+    if(!active)return;
+    const children=libCursor.children;
+    const select=$('libBranchSelect');
+    select.innerHTML='';
+    // DOM text APIs keep library comments and labels inert.
+    const option=(value,text)=>{const el=document.createElement('option');el.value=String(value);el.textContent=text;select.appendChild(el);};
+    option('',libMoves(libCursor).length+' 个后续分支 · '+libBook.name);
+    children.forEach(n=>option(n.id,(n.isMove?(n.i===null?'跳过（换手）':coordinate([n.i%N,Math.floor(n.i/N)])):'标记 '+(n.i===null?'':coordinate([n.i%N,Math.floor(n.i/N)])))+(n.mark?' ★':'')+(n.boardText?' · '+n.boardText:'')+(n.comment?' · '+n.comment.split('\n')[0].slice(0,24):'')));
+    select.title=libBook.name+' · RenLib '+libBook.version;
+    select.disabled=!children.length;
+    $('libBranchBack').disabled=libCursor===libBook.root;
+    $('libCodeTab').setAttribute('aria-pressed',String(libView==='code'));
+    $('libCommentTab').setAttribute('aria-pressed',String(libView==='comment'));
+    const lines=[];
+    if(libCursor.comment)lines.push(libCursor.comment);
+    if(libCursor.boardText)lines.push('棋盘文字：'+libCursor.boardText);
+    if(libCursor.mark)lines.push('★ 此节点带有棋谱标记');
+    if(!libCursor.isMove&&libCursor!==libBook.root)lines.push('这是棋盘标注节点，不增加落子。');
+    if(libCursor===libBook.root){const s=libBook.stats;lines.push(libBook.name+'\n'+s.nodes+' 个节点 · '+s.branches+' 处分支 · '+s.comments+' 条注释 · '+s.texts+' 处棋盘文字');}
+    const note=lines.join('\n\n')||'本节点无注释。可点击棋盘上的字母或圆点，或从上方选择后续分支。';
+    if($('libComment').value!==note){$('libComment').value=note;$('libComment').scrollTop=0;}
+  }
+  function selectLibNode(node,keepLine=false){
+    if(!libBook||!node)return false;
+    cancelAIWork();aiSeq++;state.version++;state.aiPaused=!!state.aiMask;resetAnalyzer();
+    libCursor=node;
+    if(!keepLine){libLine=libPath(node);let tail=node;for(let k=0;k<512;k++){const next=libMoves(tail)[0];if(!next)break;libLine.push(next);tail=next;}}
+    const current=libRecord(libPath(node)),full=libRecord(libLine);
+    replayRecord=full.record;replayEndTurn=full.turn;replayEndState=null;
+    state.history=current.record;state.turn=current.turn;state.board=new Uint8Array(N*N);
+    state.history.forEach(h=>{state.board[h.i]=h.color;});
+    Object.assign(state,copyOutcome(null));state.thinking=false;hover=null;codeDirty=false;
+    transformUndoStack=[];hideWinBanner();recordPage=Math.floor(Math.max(0,state.history.length-1)/(document.documentElement.clientWidth<=580?2:4));syncUI();updateCodeBox(true);syncLibUI();draw();return true;
+  }
+  function openLibBook(book,name){
+    resetReplay();state.mode='pve';libBook=book;libBook.name=name;libView='comment';
+    selectLibNode(libBook.root);
+    // Show a unique opening immediately, stopping at the first branch/comment.
+    let first=libBook.root;while(!first.comment&&libMoves(first).length===1){first=libMoves(first)[0];if(first.comment||libMoves(first).length!==1)break;}
+    if(first!==libBook.root)selectLibNode(first);
+    toast('棋谱已打开 · '+book.stats.nodes+' 个节点 · AI已暂停',3200);
+  }
+  function jumpLibReplay(cursor){
+    const moves=libLine.filter(n=>n.isMove&&n.i!==null),n=Math.max(0,Math.min(moves.length,Math.round(Number(cursor)||0)));
+    return selectLibNode(n?moves[n-1]:libBook.root,true);
+  }
+  function previousLibBranch(){let n=libCursor.parent;while(n&&n!==libBook.root&&libMoves(n).length<2)n=n.parent;selectLibNode(n||libBook.root);}
+  function closeLibBook(){if(!libBook)return;cancelAIWork();aiSeq++;state.version++;resetAnalyzer();state.aiPaused=!!state.aiMask;libBook=null;libCursor=null;libLine=[];syncLibUI();syncUI();draw();}
+  function followLibPoint(i,continuePlay=false){
+    if(!libBook||state.mode==='quiz')return false;
+    const candidate=libCursor.children.find(n=>n.i===i&&n.isMove)||libCursor.children.find(n=>n.i===i);
+    if(candidate){const paused=state.aiPaused;selectLibNode(candidate);if(continuePlay){state.aiPaused=paused;syncUI();maybeAI();}return true;}
+    return false;
+  }
+  function appendLibMove(i){
+    const node={id:libBook.nodes.length,i,isMove:true,parent:libCursor,children:[],comment:'',boardText:'',mark:false};
+    if(libMoves(libCursor).length===1)libBook.stats.branches++;
+    libCursor.children.push(node);libBook.nodes.push(node);libBook.stats.nodes++;libCursor=node;
+    libLine=libPath(node);replayRecord=null;replayEndState=null;transformUndoStack=[];
+  }
+  function drawLibLabels(){
+    if(!libBook||state.mode==='quiz'||routePreview)return;
+    const labels=libCurrentLabels();ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+    for(const n of labels){const x=px(n.i%N),y=py(Math.floor(n.i/N)),occupied=!!state.board[n.i],r=geo.cell*.32;
+      ctx.strokeStyle='#b42d35';ctx.fillStyle=occupied?(state.board[n.i]===BLACK?'#fff2bd':'#ac2632'):'#a72430';ctx.lineWidth=Math.max(1.4,geo.cell*.05);
+      if(n.mark){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();}
+      const label=n.boardText||(n.mark?'★':occupied?'':'·');
+      ctx.font='700 '+Math.max(10,geo.cell*.48)+'px system-ui';
+      if(label){if(!occupied){ctx.fillStyle=boardPalette().colors[1];ctx.fillRect(x-r,y-r,r*2,r*2);ctx.fillStyle='#a72430';}ctx.fillText(label,x,y,geo.cell*.92);}
+    }ctx.restore();
+  }
+  async function openRecordFile(file){
+    if(!file)return false;
+    const serial=++libOpenSerial,version=state.version,mode=state.mode;
+    try{
+      if(file.size>20*1024*1024)throw Error('棋谱文件不能超过20MB');
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      const isLib=/\.lib$/i.test(file.name)||bytes[0]===255;
+      const parsed=isLib?RenLibReader.parse(bytes):parsePositionCode(new TextDecoder().decode(bytes));
+      if(serial!==libOpenSerial||state.version!==version||state.mode!==mode){toast('局面已变化，请重新打开棋谱');return false;}
+      if(isLib)openLibBook(parsed,file.name);
+      else {loadPositionFromCode(new TextDecoder().decode(bytes));toast('棋谱已打开 · AI已暂停');}
+      return true;
+    }catch(e){if(serial===libOpenSerial)toast('无法打开棋谱：'+e.message,5000);return false;}
+  }
+
   function nativeRule(rule){return rule==='renju'?2:rule==='standard'?1:0;}
   function ruleName(rule){return {renju:'连珠禁手',free:'自由规则',standard:'长连不赢'}[rule]||'连珠禁手';}
   function copyOutcome(source) { return {over:!!source?.over,winner:source?.winner||EMPTY,winLine:source?.winLine?.map(p=>({...p}))||null,reason:source?.reason||''}; }
@@ -1996,7 +2162,7 @@ function getAIWorker() {
   const coordinate = p => String.fromCharCode(65 + p[0]) + (p[1] + 1);
   let transformUndoStack = [], quizOrientation = [];
   function displayTransformKind(kind) {
-    return state.coordinateBottom ? ({rotate:'rotateBack',up:'down',down:'up',main:'anti',anti:'main'}[kind]||kind) : kind;
+    return {rotate:'rotateBack',up:'down',down:'up',main:'anti',anti:'main'}[kind]||kind;
   }
   function mapQuizPoint(point) {
     let x=point.x,y=point.y;
@@ -2005,6 +2171,7 @@ function getAIWorker() {
   }
   function transformWithinBounds(kind,record) {
     if(!mapPositionRecord(kind,record))return false;
+    if(libBook&&!libBook.nodes.every(n=>n.i===null||inb(...positionTransforms[kind].map(n.i%N,Math.floor(n.i/N)))))return false;
     if(state.mode!=="quiz")return true;
     const q=QUIZ_BANK[state.quizIndex];
     return (q?.answer||[]).every(point=>{const p=mapQuizPoint(point),[x,y]=positionTransforms[kind].map(p.x,p.y);return inb(x,y);});
@@ -2022,6 +2189,7 @@ function getAIWorker() {
     right: {id:'xfRight',label:'右移一格',map:(x,y)=>[x+1,y]}
   };
   function resetReplay() {
+    libBook=null;libCursor=null;libLine=[];syncLibUI();
     replayRecord = null; replayEndState=null; transformUndoStack=[]; quizOrientation=[]; closePositionTools(false);
   }
   function mapPositionRecord(kind,record) {
@@ -2074,6 +2242,7 @@ function getAIWorker() {
     const mapped=mapPositionRecord(kind,record);
     if(!mapped||!transformWithinBounds(kind,record)){$('transformHint').textContent='棋谱或习题答案已到边界，无法'+positionTransforms[kind].label+'。';return false;}
     transformUndoStack.push({record:record.map(h=>({...h})),orientation:quizOrientation.slice(),endState:replayEndState&&copyOutcome(replayEndState),outcome:copyOutcome(state)});
+    if(libBook){transformUndoStack[transformUndoStack.length-1].libIndices=libBook.nodes.map(n=>n.i);for(const n of libBook.nodes){if(n.i===null)continue;const [x,y]=positionTransforms[kind].map(n.i%N,Math.floor(n.i/N));n.i=idx(x,y);}}
     if(state.mode==='quiz')quizOrientation.push(kind);
     if(transformUndoStack.length>32)transformUndoStack.shift();
     if(replayEndState)replayEndState=transformedOutcome(replayEndState,kind);
@@ -2085,6 +2254,7 @@ function getAIWorker() {
   function undoPositionTransform() {
     if(!transformUndoStack.length)return;
     const previous=transformUndoStack.pop();quizOrientation=previous.orientation;
+    if(libBook&&previous.libIndices)libBook.nodes.forEach((n,k)=>{n.i=previous.libIndices[k];});
     if(replayRecord)replayEndState=copyOutcome(previous.endState||previous.outcome);
     commitPositionTransform(previous.record,replayRecord&&state.history.length!==previous.record.length?null:(previous.endState||previous.outcome));
     if(state.mode==='quiz')maybeAI();
@@ -2093,6 +2263,7 @@ function getAIWorker() {
   function studyRecord() { return state.mode !== 'quiz' && replayRecord ? replayRecord : state.history; }
   function jumpReplay(cursor) {
     if (state.mode === 'quiz') return;
+    if(libBook){jumpLibReplay(cursor);return;}
     if (!replayRecord) { replayRecord = state.history.map(h=>({...h})); replayEndTurn = state.turn; replayEndState=copyOutcome(state); }
     const n = Math.max(0, Math.min(replayRecord.length, Math.round(Number(cursor)||0)));
     if (n === state.history.length) return;
@@ -2115,7 +2286,7 @@ function getAIWorker() {
     ['replayFirst','replayPrev'].forEach(id=>{$(id).disabled=n===0;});
     ['replayNext','replayLast'].forEach(id=>{$(id).disabled=n===total;});
     $('replayHint').textContent=n<total?'回放中 · 落子将改写后续':'点棋谱回看 · 回放时自动暂停AI';
-    syncPositionTools();
+    syncPositionTools();syncLibUI();
   }
   function clearRouteStudy() {
     routeLines=[]; routeSelectedKey=''; routePreview=null; routeOffset=0;
@@ -2335,7 +2506,7 @@ function getAIWorker() {
 
   const px = (x) => geo.pad + x * geo.cell;
   // View only: all stored/engine/puzzle coordinates keep their original indices.
-  const py = (y) => px(state.coordinateBottom ? N-1-y : y);
+  const py = (y) => px(N-1-y);
 
   let woodSeed = 12345;
   function rnd() { woodSeed = (woodSeed * 9301 + 49297) % 233280; return woodSeed / 233280; }
@@ -2470,6 +2641,8 @@ function getAIWorker() {
       }
       ctx.restore();
     }
+
+    drawLibLabels();
 
     // 扫描分析标记
     if (!routePreview && state.mode !== "quiz" && scanMarks && scanMarks.length) {
@@ -2746,7 +2919,8 @@ function getAIWorker() {
 
   function placeStone(i) {
     if (state.over || routePreview) return;
-    if(state.mode!=='quiz') resetReplay();
+    if(state.mode!=='quiz'&&libBook){if(followLibPoint(i,true))return;appendLibMove(i);}
+    else if(state.mode!=='quiz') resetReplay();
     else transformUndoStack=[];
     state.version++;
     resetAnalyzer();
@@ -2803,7 +2977,7 @@ function getAIWorker() {
     const cy = e.clientY - rect.top;
     const x = Math.round((cx - geo.pad) / geo.cell);
     const viewY = Math.round((cy - geo.pad) / geo.cell);
-    const y = state.coordinateBottom ? N-1-viewY : viewY;
+    const y = N-1-viewY;
     if (!inb(x, y)) return null;
     const dx = cx - px(x), dy = cy - py(y);
     if (Math.hypot(dx, dy) > geo.cell * 0.62) return null;
@@ -2826,6 +3000,7 @@ function getAIWorker() {
   function selectableRoute(p){return state.mode!=='quiz'&&!state.thinking&&!routePreview&&p&&scanMarks?.some(m=>m.x===p.x&&m.y===p.y);}
   function acceptBoardPoint(p){
     if(!p)return;
+    if(typeof libBook!=='undefined'&&libBook&&!routePreview&&followLibPoint(idx(p.x,p.y)))return;
     if(selectableRoute(p)){const mark=scanMarks.find(m=>m.x===p.x&&m.y===p.y);selectStudyRoute(mark.routeKey||[p.x,p.y].join(','),true);return;}
     if(humanAllowed()&&!state.board[idx(p.x,p.y)])placeStone(idx(p.x,p.y));
   }
@@ -3364,7 +3539,7 @@ function getAIWorker() {
     maybeAI();
   }
 
-  try {const boardView=JSON.parse(localStorage.getItem('gomoku_board_view_v1')||'{}');state.coordinateBottom=boardView.coordinateBottom===true;state.touchPrecision=boardView.touchPrecision!==false;}catch(e){}
+  try {const boardView=JSON.parse(localStorage.getItem('gomoku_board_view_v1')||'{}');state.touchPrecision=boardView.touchPrecision!==false;}catch(e){}
   try {
     const savedMs = Number(localStorage.getItem("gomoku_think_ms"));
     if (savedMs >= 1000 && savedMs <= 30000) state.thinkMs = savedMs;
@@ -4373,13 +4548,12 @@ function renderAnalysis(info) {
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(typeof cancelPointGesture==='function'){cancelPointGesture();draw();}if(window.RAPFI&&RAPFI.pondering){state.version++;resetAnalyzer();syncUI();}}});
   let settingsDraft=null;
   const HASH_CHOICES=[32,64,128,256],NODE_CHOICES=[0,1000000,10000000,50000000,200000000];
-  function currentSettings(){return {themeMode:state.themeMode||'system',boardPalette:state.boardPalette||'wood',stoneStyle:state.stoneStyle||'real',coordinateBottom:!!state.coordinateBottom,touchPrecision:state.touchPrecision!==false,difficulty:state.difficulty,thinkMs:state.thinkMs,maxDepth:state.maxDepth,scanCount:state.scanCount,scanFormat:state.scanFormat,hashMB:state.hashMB||64,nodeLimit:state.nodeLimit||0,caution:state.caution||1,threads:state.threads||1,ponderEnabled:!!state.ponderEnabled};}
+  function currentSettings(){return {themeMode:state.themeMode||'system',boardPalette:state.boardPalette||'wood',stoneStyle:state.stoneStyle||'real',touchPrecision:state.touchPrecision!==false,difficulty:state.difficulty,thinkMs:state.thinkMs,maxDepth:state.maxDepth,scanCount:state.scanCount,scanFormat:state.scanFormat,hashMB:state.hashMB||64,nodeLimit:state.nodeLimit||0,caution:state.caution||1,threads:state.threads||1,ponderEnabled:!!state.ponderEnabled};}
   function syncSettingsFields(draft){
     const difficulty=['easy','normal','hard','master'].indexOf(draft.difficulty),nodes=NODE_CHOICES.indexOf(draft.nodeLimit);
     const values={difficultyRange:Math.max(0,difficulty),thinkRange:draft.thinkMs/1000,depthRange:draft.maxDepth,countRange:draft.scanCount,hashRange:HASH_CHOICES.indexOf(draft.hashMB),nodeRange:Math.max(0,nodes),cautionRange:draft.caution,threadRange:Math.min(threadLimit(),draft.threads||1)};
     const labels={difficultyRange:['入门','普通','较强','极强'][values.difficultyRange],thinkRange:values.thinkRange+' 秒',depthRange:draft.maxDepth+' 层',countRange:draft.scanCount+' 个',hashRange:draft.hashMB+' MB',nodeRange:draft.nodeLimit?draft.nodeLimit/1e6+'M':'不限',cautionRange:['','邻近','较近','扩展','宽广','全盘'][draft.caution],threadRange:values.threadRange+' 线程'};
     for(const id of Object.keys(values)){const e=$(id);if(e){e.value=values[id];e.disabled=false;$(id+'Value').textContent=labels[id];}}
-    $('coordinateDirection').value=draft.coordinateBottom?'bottom':'top';
     $('touchPrecision').checked=draft.touchPrecision!==false;
     for(const id of ['themeMode','boardPalette','stoneStyle'])$(id).value=draft[id];
     $('scanFormat').value=draft.scanFormat;
@@ -4406,7 +4580,7 @@ function renderAnalysis(info) {
     if(!settingsDraft)return;
     const draft={...settingsDraft};stopForSettings();Object.assign(state,draft);state.threads=Math.min(threadLimit(),draft.threads||1);
     try{for(const [key,value] of [['gomoku_think_ms',draft.thinkMs],['gomoku_depth',draft.maxDepth],['gomoku_scan_n',draft.scanCount],['gomoku_scan_fmt',draft.scanFormat]])localStorage.setItem(key,String(value));localStorage.setItem('gomoku_search_v1',JSON.stringify({hashMB:draft.hashMB,nodeLimit:draft.nodeLimit,caution:draft.caution,threads:draft.threads,ponderEnabled:draft.ponderEnabled}));}catch(e){}
-    try{localStorage.setItem('gomoku_board_view_v1',JSON.stringify({coordinateBottom:!!draft.coordinateBottom,touchPrecision:draft.touchPrecision!==false}));}catch(e){}
+    try{localStorage.setItem('gomoku_board_view_v1',JSON.stringify({touchPrecision:draft.touchPrecision!==false}));}catch(e){}
     try{localStorage.setItem('gomoku_appearance_v1',JSON.stringify({themeMode:draft.themeMode,boardPalette:draft.boardPalette,stoneStyle:draft.stoneStyle}));}catch(e){}
     applyAppearance();closeSettings();syncUI();draw();toast('设置已应用 · 棋局已保留');
   }
@@ -4419,11 +4593,10 @@ function renderAnalysis(info) {
   $('settingsBoardTab').addEventListener('click',()=>{settingsPage(false);$('settingsBasic').classList.add('hidden');$('settingsBasicTab').setAttribute('aria-selected','false');$('settingsBoard').classList.remove('hidden');$('settingsBoardTab').setAttribute('aria-selected','true');});
   for(const name of ['Appearance','Keys'])$('settings'+name+'Tab').addEventListener('click',()=>{settingsPage(false);$('settingsBasic').classList.add('hidden');$('settingsBasicTab').setAttribute('aria-selected','false');$('settings'+name).classList.remove('hidden');$('settings'+name+'Tab').setAttribute('aria-selected','true');});
   for(const id of ['themeMode','boardPalette','stoneStyle'])$(id).addEventListener('change',function(){if(settingsDraft)settingsDraft[id]=this.value;});
-  $('coordinateDirection').addEventListener('change',function(){if(settingsDraft)settingsDraft.coordinateBottom=this.value==='bottom';});
   $('touchPrecision').addEventListener('change',function(){if(settingsDraft)settingsDraft.touchPrecision=this.checked;});
   $('scoreHelpBtn').addEventListener('click',()=>{cancelPointGesture();draw();$('scoreHelpDialog').showModal();});
   $('scoreHelpClose').addEventListener('click',()=>$('scoreHelpDialog').close());
-  $('settingsReset').addEventListener('click',()=>{settingsDraft={themeMode:'system',boardPalette:'wood',stoneStyle:'real',coordinateBottom:false,touchPrecision:true,difficulty:'normal',thinkMs:3000,maxDepth:64,scanCount:8,scanFormat:'score',hashMB:64,nodeLimit:0,caution:1,threads:Math.min(navigator.maxTouchPoints?2:4,threadLimit()),ponderEnabled:false};syncSettingsFields(settingsDraft);$('settingsNotice').textContent='已恢复默认草稿，点击应用生效。';});
+  $('settingsReset').addEventListener('click',()=>{settingsDraft={themeMode:'system',boardPalette:'wood',stoneStyle:'real',touchPrecision:true,difficulty:'normal',thinkMs:3000,maxDepth:64,scanCount:8,scanFormat:'score',hashMB:64,nodeLimit:0,caution:1,threads:Math.min(navigator.maxTouchPoints?2:4,threadLimit()),ponderEnabled:false};syncSettingsFields(settingsDraft);$('settingsNotice').textContent='已恢复默认草稿，点击应用生效。';});
   $('clearHashBtn').addEventListener('click',function(){
     const button=this;button.disabled=true;stopForSettings();
     RAPFI.clearHash().then(()=>{$('settingsNotice').textContent='搜索缓存已清空，棋局已保留。';},()=>{$('settingsNotice').textContent='引擎尚未就绪，请稍后重试。';}).finally(()=>{button.disabled=false;});
@@ -4578,6 +4751,13 @@ function renderAnalysis(info) {
     toast('已下载 .wzq 棋谱文件');
   }
   $('copyRecord').addEventListener('click',savePositionFile);
+  $('openRecord').addEventListener('click',()=>{$('recordFile').value='';$('recordFile').click();});
+  $('recordFile').addEventListener('change',e=>openRecordFile(e.target.files[0]));
+  $('libBranchSelect').addEventListener('change',e=>{if(libBook&&e.target.value!=='')selectLibNode(libBook.nodes[Number(e.target.value)]);});
+  $('libBranchBack').addEventListener('click',previousLibBranch);
+  $('libClose').addEventListener('click',closeLibBook);
+  $('libCodeTab').addEventListener('click',()=>{libView='code';syncLibUI();});
+  $('libCommentTab').addEventListener('click',()=>{libView='comment';syncLibUI();});
   const settingsOpen=$('settingsBtn');settingsOpen.addEventListener('click',function(){ $('settingsClose').focus(); });
   $('settingsModal').addEventListener('keydown',function(e){if(e.key!=='Tab')return;const items=Array.from(this.querySelectorAll('button,input,select')).filter(x=>!x.disabled&&x.getClientRects().length);const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}});
   $('replayFirst').addEventListener('click',()=>jumpReplay(0));
