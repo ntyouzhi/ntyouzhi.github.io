@@ -20,7 +20,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-08dcba600f565edc">
+<meta name="wzq-build" content="room-ebef7afbc44d350a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
 <style>
@@ -957,7 +957,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-08dcba600f565edc","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-ebef7afbc44d350a","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
   api.snapshot=()=>({...current,error:cacheError,busy});
@@ -2187,10 +2187,19 @@ function getAIWorker() {
     if(first!==libBook.root)selectLibNode(first);
     toast('棋谱已打开 · '+book.stats.nodes+' 个节点 · AI已暂停',3200);
   }
-  function jumpLibReplay(cursor){
-    const moves=libLine.filter(n=>n.isMove&&n.i!==null),n=Math.max(0,Math.min(moves.length,Math.round(Number(cursor)||0)));
-    return selectLibNode(n?moves[n-1]:libBook.root,true);
+  function libReplayTarget(cursor){
+    if(!libBook)return null;
+    const total=libLine.filter(n=>n.isMove&&n.i!==null).length,target=Math.max(0,Math.min(total,Math.round(Number(cursor)||0)));
+    let count=0,node=libBook.root;
+    for(const next of libLine){
+      if(next.isMove&&next.i!==null){if(count===target)break;count++;}
+      // A board position includes its following pass/annotation nodes, up to
+      // the next stone. Never infer the side just from the last stone's color.
+      node=next;
+    }
+    return node;
   }
+  function jumpLibReplay(cursor){const node=libReplayTarget(cursor);return node?selectLibNode(node,true):false;}
   function previousLibBranch(){let n=libCursor.parent;while(n&&n!==libBook.root&&libMoves(n).length<2)n=n.parent;selectLibNode(n||libBook.root);}
   function libBranchContext(){
     if(!libBook||state.mode==='quiz')return null;
@@ -2464,13 +2473,14 @@ function getAIWorker() {
     state.history = replayRecord.slice(0,n).map(h=>({...h}));
     state.board = new Uint8Array(N*N);
     state.history.forEach(h=>{state.board[h.i]=h.color;});
-    state.turn = n === replayRecord.length ? replayEndTurn : n ? other(state.history[n-1].color) : (replayRecord[0]?.color || BLACK);
+    state.turn = n === replayRecord.length ? replayEndTurn : replayRecord[n].color;
     Object.assign(state,copyOutcome(n===replayRecord.length?replayEndState:null));hover=null;
     hideWinBanner(); codeDirty=false; recordPage=Math.floor(Math.max(0,n-1)/(document.documentElement.clientWidth<=580?2:4)); syncUI(); updateCodeBox(true);
   }
   function syncReplayControls() {
     const n=state.history.length,total=studyRecord().length;
-    $('replayFirst').disabled=n===0;$('replayLast').disabled=n===total;
+    $('replayFirst').disabled=libBook?libCursor===libReplayTarget(0):n===0;
+    $('replayLast').disabled=libBook?libCursor===libReplayTarget(total):n===total;
     $('replayHint').textContent=n<total?'右键逐手回退 · 落不同一手自动新增分支':'右键回退 · 点棋谱定位';
     syncPositionTools();syncLibUI();
   }
