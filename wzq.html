@@ -943,6 +943,10 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 .quizGrid #quizHint{background:#27745b;border:1px solid #22664f;color:#fff;font-weight:750;box-shadow:0 2px 6px #246a4826}.quizGrid #quizHint:hover:not(:disabled){background:#1b5e47;border-color:#174f3c}.quizGrid #quizReset{background:#fff0d4;border:1px solid #d7a752;color:#85520d;font-weight:750;box-shadow:0 2px 5px #b8802720}.quizGrid #quizReset:hover:not(:disabled){background:#ffe5b5;border-color:#bf8a32}.quizGrid #quizHint:focus-visible,.quizGrid #quizReset:focus-visible{outline:2px solid #448f73;outline-offset:2px}.quizGrid #quizHint:disabled,.quizGrid #quizReset:disabled{opacity:.5;box-shadow:none}
 @media(max-width:580px){#quizBox .quizGrid #quizHint,#quizBox .quizGrid #quizReset{font-size:11px;padding:5px 1px;line-height:1.3}}
 </style>
+<style id="recovery-controls-style">.transformExtras button{min-width:0;white-space:nowrap}.transformExtras .confirmClear{background:#b54d3d;color:#fff;border-color:#a64234}#undoClearBtn{background:#edf5ef;color:#337151}#undoClearBtn:disabled{opacity:.38}@media(max-width:1100px){.transformExtras button{font-size:9px;padding-left:1px;padding-right:1px}}@media(min-width:581px) and (max-height:700px){.transformExtras button{font-size:8px}}</style>
+<style id="scan-session-style">.scanLegend{display:flex;align-items:center;gap:5px;font-size:9px;color:#657e70;margin-top:5px;min-height:13px}.scanLegend i{height:6px;flex:1;border-radius:4px;background:linear-gradient(90deg,rgb(189,197,240),rgb(247,240,214))}.scanLegend i:last-of-type{background:linear-gradient(90deg,rgb(247,240,214),rgb(137,202,166))}.analyzer .azTime{white-space:nowrap;font-variant-numeric:tabular-nums}.analyzer .azStat b{font-variant-numeric:tabular-nums}@media(min-width:581px) and (max-height:700px){.scanLegend{font-size:8px;gap:3px;margin-top:3px}}@media(max-width:580px){.scanLegend{margin-top:4px;font-size:9px}}
+</style>
+<style>@media(min-width:581px) and (max-height:820px){.analysisColumn{gap:5px}#positionTools.positionTools{padding-top:6px;padding-bottom:6px}#positionTools .boardUtilities{margin:4px 0}}</style>
 </head>
 <body>
 <div class="app">
@@ -962,7 +966,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
         <span class="chip none" id="turnChip"></span>
         <span id="status">准备开始</span><span id="compactStatus">黑方 · 1手</span><span class="engineBadge" id="engineBadge">算法引擎加载中…</span><button class="engineRetry hidden" id="engineRetry" type="button">尝试加载超级引擎</button>
         <span class="live" id="addr"></span>
-      </div></div><div class="boardFoot"><span>右键棋盘可悔棋</span><span>本机计算 · 安心对弈</span></div></section><aside data-panel="play"><nav class="compactWorkspaceTabs" aria-label="棋盘操作区"><button data-panel="analysis" aria-pressed="false">分析</button><button data-panel="play" aria-pressed="true" id="compactPlayLabel">对局棋谱</button><button data-panel="tools" aria-pressed="false">盘面</button></nav><div class="workspaceColumn analysisColumn"><div class="card analysisCard"><div class="cardHead"><h2>局面分析</h2></div><div class="winLabels"><span><i class="chip b"></i>黑方 <b id="blackPercent">50<span>%</span></b></span><span><b id="whitePercent">50<span>%</span></b>白方 <i class="chip w"></i></span></div><div class="probability" role="img" aria-label="黑白预估胜率各 50%" id="probability"><i id="probBlack" style="width:50%"></i></div><div class="hint rateHint" id="rateHint">等待引擎评估 · 胜率为引擎估计</div><div class="analysisActions"><button class="btn" id="stepBtn" title="替当前行棋方计算并落一手；人机对手随后正常应答">计算一手</button><button class="btn primary" id="analyzeBtn">计算分析</button><button class="btn" id="scanBtn">扫描分析</button><div class="balanceTools"><button class="btn" id="balanceBtn">平衡点</button><button id="balanceCountBtn" class="balanceCountBtn" title="1点搜索一手；2点搜索连续两手的平衡方案">1点</button></div></div><div class="hint" id="analysisHelp">候选点实时显示数值；再次点击停止。</div><div class="analyzer idle" id="analyzer"><span class="azLabel"><i class="azDot"></i>搜索统计</span><span class="azBar hidden"><i id="azBlack"></i><i id="azWhite"></i></span><span class="azTime" id="anaTime">—</span><span class="azStat" id="azStat"><span>深度 <b>—</b></span><span>速度 <b>—</b></span><span>节点 <b>—</b></span><span>用时 <b>—</b></span><span class="azEval">黑方评估 <b>—</b></span></span><span class="azPv hidden" id="azPv"></span></div><div id="routeStudy" class="routeStudy"><div class="routeHeading"><label for="routeSelect">候选路线</label><span id="routeProgress">路线 · —</span></div><div class="routeChoice"><select id="routeSelect" aria-label="候选路线"><option>暂无候选路线</option></select><button id="routePreviewBtn" aria-pressed="false" disabled>预览变化</button></div><div class="routeLine"><button id="routePagePrev" aria-label="上一段路线或上一步预览">‹</button><div id="routeMoves"></div><button id="routePageNext" aria-label="下一段路线或下一步预览">›</button></div><div id="previewSteps" class="hidden"><input id="previewRange" type="range" min="0" max="0" value="0" step="1" aria-label="变化预览进度"><button id="previewApply" title="将此路线的第一手正式落到棋盘上">落此点</button></div></div><div class="mateBadge" id="mateBadge"></div></div><div id="positionTools" class="card positionTools" role="region" aria-labelledby="positionToolsTitle" aria-describedby="transformScope">
+      </div></div><div class="boardFoot"><span>右键棋盘可悔棋</span><span>本机计算 · 安心对弈</span></div></section><aside data-panel="play"><nav class="compactWorkspaceTabs" aria-label="棋盘操作区"><button data-panel="analysis" aria-pressed="false">分析</button><button data-panel="play" aria-pressed="true" id="compactPlayLabel">对局棋谱</button><button data-panel="tools" aria-pressed="false">盘面</button></nav><div class="workspaceColumn analysisColumn"><div class="card analysisCard"><div class="cardHead"><h2>局面分析</h2></div><div class="winLabels"><span><i class="chip b"></i>黑方 <b id="blackPercent">50<span>%</span></b></span><span><b id="whitePercent">50<span>%</span></b>白方 <i class="chip w"></i></span></div><div class="probability" role="img" aria-label="黑白预估胜率各 50%" id="probability"><i id="probBlack" style="width:50%"></i></div><div class="hint rateHint" id="rateHint">等待引擎评估 · 胜率为引擎估计</div><div class="analysisActions"><button class="btn" id="stepBtn" title="替当前行棋方计算并落一手；人机对手随后正常应答">计算一手</button><button class="btn primary" id="analyzeBtn">计算分析</button><button class="btn" id="scanBtn">扫描分析</button><div class="balanceTools"><button class="btn" id="balanceBtn">平衡点</button><button id="balanceCountBtn" class="balanceCountBtn" title="1点搜索一手；2点搜索连续两手的平衡方案">1点</button></div></div><div id="scanLegend" class="scanLegend hidden" title="按黑方视角显示：紫色偏白优，浅色均势，绿色偏黑优"><span>白优</span><i></i><span>均势</span><i></i><span>黑优</span></div><div class="hint" id="analysisHelp">候选点实时显示数值；再次点击停止。</div><div class="analyzer idle" id="analyzer"><span class="azLabel"><i class="azDot"></i>搜索统计</span><span class="azBar hidden"><i id="azBlack"></i><i id="azWhite"></i></span><span class="azTime" id="anaTime">—</span><span class="azStat" id="azStat"><span>深度 <b>—</b></span><span>速度 <b>—</b></span><span>节点 <b>—</b></span><span>用时 <b>—</b></span><span class="azEval">黑方评估 <b>—</b></span></span><span class="azPv hidden" id="azPv"></span></div><div id="routeStudy" class="routeStudy"><div class="routeHeading"><label for="routeSelect">候选路线</label><span id="routeProgress">路线 · —</span></div><div class="routeChoice"><select id="routeSelect" aria-label="候选路线"><option>暂无候选路线</option></select><button id="routePreviewBtn" aria-pressed="false" disabled>预览变化</button></div><div class="routeLine"><button id="routePagePrev" aria-label="上一段路线或上一步预览">‹</button><div id="routeMoves"></div><button id="routePageNext" aria-label="下一段路线或下一步预览">›</button></div><div id="previewSteps" class="hidden"><input id="previewRange" type="range" min="0" max="0" value="0" step="1" aria-label="变化预览进度"><button id="previewApply" title="将此路线的第一手正式落到棋盘上">落此点</button></div></div><div class="mateBadge" id="mateBadge"></div></div><div id="positionTools" class="card positionTools" role="region" aria-labelledby="positionToolsTitle" aria-describedby="transformScope">
 <div class="transformDialog">
 <div class="transformHead"><h2 id="positionToolsTitle">盘面变换</h2></div><div class="boardUtilities" role="group" aria-label="棋盘显示与保存"><button class="iconBtn" id="shotBtn" title="截图保存（含当前局面）" aria-label="截图保存">📷</button><button class="iconBtn" id="soundBtn" title="落子音效开关" aria-label="落子音效开关">🔊</button><button class="btn" id="numberBtn" aria-pressed="false" aria-label="显示序号">序号</button></div>
 <p id="transformScope">保留手数与执子；作用于整份棋谱，含回放后续。</p>
@@ -979,7 +983,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <button id="xfRight" data-transform="right"><b>→</b><span>右移</span></button>
 </div>
 <p class="transformHint" id="transformHint" role="status">变换后清除旧分析；到边界时禁用对应方向。</p>
-<div class="transformExtras"><button id="clearBoardBtn">清空棋盘</button></div>
+<div class="transformExtras"><button id="clearBoardBtn" title="再次点击确认清空；可撤销最近一次清空">清空棋盘</button><button id="undoClearBtn" disabled title="恢复最近一次清空的完整棋谱；恢复后AI保持暂停">撤销清空</button></div>
 <div class="transformFooter"><button id="transformUndo" disabled>撤销变换</button></div>
 </div></div>
 </div><div class="workspaceColumn playColumn"><div class="card" id="pveControls"><h2>对局</h2><div id="ruleField"><label class="settingLabel">对局规则</label><div class="seg" id="ruleSeg"><button data-rule="renju">连珠禁手</button><button data-rule="free">自由规则</button></div><div class="hint" id="ruleHint"></div></div><div class="field"><label class="aiLabel">AI执子 <span id="aiControlHint">可同时选黑白</span></label><div class="seg aiControlSeg" id="colorSeg"><button id="aiBlackBtn" data-ai="1" aria-pressed="false">AI执黑</button><button id="aiWhiteBtn" data-ai="2" aria-pressed="true">AI执白</button><button id="aiPauseBtn" aria-pressed="false">暂停</button></div></div></div>      <div class="card hidden" id="quizBox">
@@ -1927,6 +1931,8 @@ function getAIWorker() {
   function syncPositionTools() {
     if(!$('positionTools'))return;
     const record=studyRecord(),locked=false;
+    if(typeof clearConfirmVersion!=='undefined'&&clearConfirmVersion!==null&&clearConfirmVersion!==state.version)cancelClearConfirmation();
+    if($('undoClearBtn')){$('undoClearBtn').disabled=state.mode==='quiz'||!!record.length||!(typeof clearBackup!=='undefined'&&clearBackup);$('undoClearBtn').classList.toggle('hidden',state.mode==='quiz');}
     Object.keys(positionTransforms).forEach(kind=>{
       const t=positionTransforms[kind],b=$(t.id),boundary=record.length&&!transformWithinBounds(kind,record);
       if(!b)return;
@@ -2361,7 +2367,7 @@ function getAIWorker() {
         const cx = px(m.x), cy = px(m.y);
         const s = geo.cell * 0.9;
         ctx.save();
-        ctx.fillStyle = m.kind === "balance" ? "rgba(160,224,219,.96)" : m.kind === "analysis" ? "rgba(196,232,202,.96)" : "rgba(255,214,120,.94)";
+        ctx.fillStyle = m.kind === "scan" && m.fill ? m.fill : m.kind === "balance" ? "rgba(160,224,219,.96)" : m.kind === "analysis" ? "rgba(196,232,202,.96)" : "rgba(255,214,120,.94)";
         ctx.strokeStyle = "rgba(74,48,8,.92)";
         const selected = m.x+","+m.y === routeSelectedKey;
         ctx.lineWidth = Math.max(1.2, geo.cell * (selected ? 0.11 : 0.04));
@@ -2372,7 +2378,7 @@ function getAIWorker() {
         ctx.fillStyle = "#1a1208";
         ctx.font = "800 " + Math.max(10, Math.round(geo.cell * 0.32)) + "px system-ui,sans-serif";
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(m.text, cx, cy + 1);
+        ctx.fillText(m.text, cx, cy + 1, Math.max(4,s-2));
         if(m.order){ctx.font='800 '+Math.max(7,Math.round(geo.cell*.23))+'px system-ui';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle=m.color===BLACK?'#173f35':'#6e5174';ctx.fillText(String(m.order),cx-s/2+1,cy-s/2+1);}
         ctx.restore();
       });
@@ -2951,9 +2957,70 @@ function getAIWorker() {
   }
 
   /* ---------------- 打谱分析 ---------------- */
+  /* ---------------- 局面保存与清空恢复 ---------------- */
+  const POSITION_KEY='gomoku_position_v1', CLEAR_BACKUP_KEY='gomoku_clear_backup_v1';
+  let positionStorageReady=false,positionSaveTimer=null,clearBackup=null,clearConfirmVersion=null,clearConfirmTimer=null,clearConfirmUntil=0;
+  function capturePositionSnapshot() {
+    return {schema:1,mode:state.mode==='quiz'?'quiz':'pve',rule:state.rule,difficulty:state.difficulty,record:studyRecord().map(h=>({i:h.i,color:h.color})),cursor:state.history.length,turn:state.turn,endTurn:replayRecord?replayEndTurn:state.turn,outcome:copyOutcome(state),endOutcome:copyOutcome(replayRecord?replayEndState:state),aiMask:state.aiMask,humanColor:state.humanColor,score:{...state.score},showNumbers:!!state.showNumbers,quizIndex:state.quizIndex||0,quizId:state.mode==='quiz'?QUIZ_BANK[state.quizIndex]?.id:null,quizBase:state.mode==='quiz'?state.quizBase:0,orientation:state.mode==='quiz'?quizOrientation.slice():[]};
+  }
+  function validatePositionSnapshot(value) {
+    if(!value||value.schema!==1||!['pve','quiz'].includes(value.mode)||!['renju','free'].includes(value.rule)||!Array.isArray(value.record)||value.record.length>225||!Number.isInteger(value.cursor)||value.cursor<0||value.cursor>value.record.length||![BLACK,WHITE].includes(value.turn)||![BLACK,WHITE].includes(value.endTurn))return null;
+    if(!Number.isInteger(value.quizIndex)||value.quizIndex<0||!QUIZ_BANK[value.quizIndex])return null;
+    if(value.difficulty!=null&&!['easy','normal','hard','master'].includes(value.difficulty))return null;
+    const seen=new Set();for(const move of value.record){if(!move||!Number.isInteger(move.i)||move.i<0||move.i>=225||![BLACK,WHITE].includes(move.color)||seen.has(move.i))return null;seen.add(move.i);}
+    if(!Number.isInteger(value.aiMask)||value.aiMask<0||value.aiMask>3||![BLACK,WHITE].includes(value.humanColor))return null;
+    if(!Array.isArray(value.orientation)||value.orientation.length>1024||value.orientation.some(kind=>!Object.hasOwn(positionTransforms,kind)))return null;
+    if(value.mode==='quiz'){
+      const q=QUIZ_BANK[value.quizIndex];if(!q||q.id!==value.quizId||value.quizBase!==q.setup.length||value.cursor!==value.record.length||value.cursor<value.quizBase)return null;
+      for(let n=0;n<q.setup.length;n++){let {x,y,c}=q.setup[n];for(const kind of value.orientation)[x,y]=positionTransforms[kind].map(x,y);if(!inb(x,y)||value.record[n].i!==idx(x,y)||value.record[n].color!==(c==='b'?BLACK:WHITE))return null;}
+    } else if(value.quizBase!==0||value.orientation.length)return null;
+    for(const outcome of [value.outcome,value.endOutcome]){if(!outcome||typeof outcome.over!=='boolean'||![EMPTY,BLACK,WHITE].includes(outcome.winner)||typeof outcome.reason!=='string'||outcome.reason.length>200)return null;if(outcome.winLine!==null&&(!Array.isArray(outcome.winLine)||outcome.winLine.length>225||outcome.winLine.some(p=>!Number.isInteger(p?.x)||!Number.isInteger(p?.y)||!inb(p.x,p.y))))return null;}
+    return JSON.parse(JSON.stringify(value));
+  }
+  function savePositionNow() {
+    clearTimeout(positionSaveTimer);positionSaveTimer=null;if(!positionStorageReady)return;
+    try{localStorage.setItem(POSITION_KEY,JSON.stringify(capturePositionSnapshot()));}catch(e){}
+  }
+  function schedulePositionSave() { if(!positionStorageReady)return;clearTimeout(positionSaveTimer);positionSaveTimer=setTimeout(savePositionNow,180); }
+  function cancelClearConfirmation() {
+    clearTimeout(clearConfirmTimer);clearConfirmTimer=null;clearConfirmVersion=null;clearConfirmUntil=0;
+    const b=$('clearBoardBtn');if(b){b.textContent='清空棋盘';b.classList.remove('confirmClear');}
+  }
+  function requestClearBoard() {
+    if(state.mode==='quiz')return;
+    if(clearConfirmVersion===state.version&&Date.now()<clearConfirmUntil){cancelClearConfirmation();clearBoard();return;}
+    cancelAIWork();state.version++;if(state.aiMask)state.aiPaused=true;resetAnalyzer();syncUI();
+    clearConfirmVersion=state.version;clearConfirmUntil=Date.now()+4000;
+    $('clearBoardBtn').textContent='确认清空？';$('clearBoardBtn').classList.add('confirmClear');
+    clearConfirmTimer=setTimeout(cancelClearConfirmation,4000);
+  }
+  function restorePositionSnapshot(snapshot) {
+    const saved=validatePositionSnapshot(snapshot);if(!saved)return false;
+    cancelAIWork();state.version++;resetReplay();resetAnalyzer();
+    state.mode=saved.mode;state.rule=saved.rule;state.difficulty=saved.difficulty||state.difficulty;state.history=saved.record.slice(0,saved.cursor).map(h=>({...h}));state.board=new Uint8Array(N*N);state.history.forEach(h=>state.board[h.i]=h.color);state.turn=saved.turn;
+    state.aiMask=saved.aiMask;state.aiPaused=!!saved.aiMask;state.humanColor=saved.humanColor;state.thinking=false;state.showNumbers=saved.showNumbers;
+    state.score={black:Math.max(0,Math.floor(Number(saved.score?.black)||0)),white:Math.max(0,Math.floor(Number(saved.score?.white)||0))};Object.assign(state,copyOutcome(saved.outcome));
+    state.quizIndex=saved.quizIndex;state.quizBase=saved.quizBase;quizOrientation=saved.orientation.slice();
+    if(saved.mode!=='quiz'){replayRecord=saved.record.map(h=>({...h}));replayEndTurn=saved.endTurn;replayEndState=copyOutcome(saved.endOutcome);}
+    else{const q=QUIZ_BANK[saved.quizIndex];if($('quizGroup'))$('quizGroup').value=q.group;fillQuizPickers(q.group);if($('quizPick'))$('quizPick').value=String(saved.quizIndex);updateQuizInfo();}
+    hover=null;codeDirty=false;recordPage=-1;hideWinBanner();syncUI();updateCodeBox(true);savePositionNow();return true;
+  }
+  function restoreClearedPosition() {
+    if(state.mode==='quiz'||studyRecord().length||!clearBackup)return;
+    if(restorePositionSnapshot(clearBackup)){clearBackup=null;try{localStorage.removeItem(CLEAR_BACKUP_KEY);}catch(e){}syncPositionTools();toast('已撤销清空 · AI保持暂停',2400);}
+  }
+  function pauseAndSavePosition() {if(!positionStorageReady)return;cancelAIWork();state.version++;if(state.aiMask)state.aiPaused=true;resetAnalyzer();syncUI();savePositionNow();}
+  function readStoredPosition(key) {try{return validatePositionSnapshot(JSON.parse(localStorage.getItem(key)||'null'));}catch(e){return null;}}
+  function initializePositionStorage() {
+    clearBackup=readStoredPosition(CLEAR_BACKUP_KEY);const saved=readStoredPosition(POSITION_KEY);
+    if(saved&&restorePositionSnapshot(saved))toast('已恢复上次局面 · AI保持暂停',2600);
+    positionStorageReady=true;
+  }
+
   function clearBoard() {
-    resetReplay();
     if (state.mode === 'quiz') return;
+    if(typeof capturePositionSnapshot==='function'&&studyRecord().length){clearBackup=capturePositionSnapshot();try{localStorage.setItem(CLEAR_BACKUP_KEY,JSON.stringify(clearBackup));}catch(e){}}
+    resetReplay();
     cancelAIWork();state.aiPaused=!!state.aiMask;
     aiSeq++;
     state.version++;
@@ -2974,7 +3041,8 @@ function getAIWorker() {
     hideMate();
     resetBars();
     syncUI();
-    if (!researchSnapshot) toast("盘面已清空");
+    if(typeof savePositionNow==='function')savePositionNow();
+    if (!researchSnapshot) toast("盘面已清空 · 可撤销清空");
   }
 
   function encodeLegacyPositionCode() {
@@ -3154,12 +3222,13 @@ function getAIWorker() {
   } catch (e) { /* 忽略 */ }
 
   let cdTimer = null, cdStart = 0, cdTotal = 0;
-  function startCountdown(ms, label) {
+  function startCountdown(ms, label, session) {
     stopCountdown();
-    cdStart = Date.now();
+    cdStart = session?.stats?.started||Date.now();
     cdTotal = Math.max(0, ms || 0);
     const el = $("anaTime");
     const tick = function () {
+      if(session){if(interactiveJob!==session||session.cancelled){stopCountdown();return;}const seconds=(Math.max(0,Date.now()-cdStart)/1000).toFixed(1);if(el)el.textContent=label+' · 累计 '+seconds+'s';const clock=$('azSessionTime');if(clock)clock.textContent=seconds+'s';return;}
       const left = Math.max(0, cdTotal - (Date.now() - cdStart));
       if (el && cdTotal) el.textContent = (label || "计算中") + " " + (left / 1000).toFixed(1) + "s / " + (cdTotal / 1000).toFixed(0) + "s";
       if (left <= 0) stopCountdown();
@@ -3359,6 +3428,28 @@ function getAIWorker() {
     if(state.mode!=='free'&&state.rule==='renju'&&side===BLACK){const board=state.board.slice();board[move.y*N+move.x]=side;if(forbiddenReason(board,move.x,move.y))return false;}
     return true;
   }
+  function scanPointColor(value,winrate,side) {
+    const text=String(value||''),mate=/^([+-]?)M/.exec(text);let probability;
+    if(mate)probability=mate[1]==='-'?0:1;
+    else if(Number.isFinite(winrate))probability=side===BLACK?winrate:1-winrate;
+    else{const score=Number(text);probability=Number.isFinite(score)?1/(1+Math.exp(-Math.max(-5000,Math.min(5000,score))/300)):.5;}
+    probability=Math.max(0,Math.min(1,probability));
+    const white=[189,197,240],even=[247,240,214],black=[137,202,166],low=probability<.5?white:even,high=probability<.5?even:black,t=probability<.5?probability*2:(probability-.5)*2;
+    return 'rgb('+low.map((n,k)=>Math.round(n+(high[k]-n)*t)).join(',')+')';
+  }
+  function collectSessionStats(job,info) {
+    if(!job||job.kind==='step')return null;
+    if(!job.stats)job.stats={nodes:0,time:0,roundNodes:0,roundTime:0,depth:0,seldepth:0,committed:false,rounds:0,started:Date.now()};
+    const s=job.stats;
+    if(info&&info.tag===job.version&&!s.committed){s.roundNodes=Math.max(s.roundNodes,Number(info.totalnodes||info.nodes)||0);s.roundTime=Math.max(s.roundTime,Number(info.time)||0);s.depth=Math.max(s.depth,Number(info.depth)||0);s.seldepth=Math.max(s.seldepth,Number(info.seldepth)||0);}
+    return {nodes:s.nodes+(s.committed?0:s.roundNodes),time:Math.max(s.time+(s.committed?0:s.roundTime),Date.now()-s.started),depth:s.depth,seldepth:s.seldepth,rounds:s.rounds};
+  }
+  function beginSessionRound(job) {
+    if(job.kind==='step')return;collectSessionStats(job);const s=job.stats;s.roundNodes=0;s.roundTime=0;s.committed=false;s.rounds++;
+  }
+  function commitSessionRound(job,info) {
+    if(job.kind==='step')return;collectSessionStats(job,info);const s=job.stats;if(s.committed)return;s.nodes+=s.roundNodes;s.time+=s.roundTime;s.committed=true;
+  }
   function applyAnalysisPoints(info, job, move) {
     if(!info||!job||job.version!==state.version)return;
     let candidates=(info.pvs||[]).filter(p=>p&&p.bestline&&p.bestline.length);
@@ -3386,9 +3477,10 @@ function getAIWorker() {
       const key=head.join(',');if(seen.has(key))return;seen.add(key);
       const ev=evalForBlack(p.eval,job.side),raw=Number(p.winrate),wr=job.side===BLACK?raw:1-raw;
       if(ev==='-'||ev==='—'||ev==null)return;
-      marks.push({x:head[0],y:head[1],kind:job.kind,text:state.scanFormat==='rate'&&Number.isFinite(wr)?Math.round(wr*100)+'%':String(ev)});
+      marks.push({x:head[0],y:head[1],kind:job.kind,fill:job.kind==='scan'?scanPointColor(ev,Number.isFinite(raw)?raw:NaN,job.side):null,text:state.scanFormat==='rate'&&Number.isFinite(wr)?Math.round(wr*100)+'%':String(ev)});
     });
     scanMarks=marks.length?marks:null;
+    if($('scanLegend'))$('scanLegend').classList.toggle('hidden',job.kind!=='scan'||!marks.length);
     if(job.kind==='analysis'&&info.bestline)analysisRoute=null;
     if(job.kind==='balance'&&marks.length)window.engineBest=null;
     draw();
@@ -3405,11 +3497,13 @@ function getAIWorker() {
     if(!interactiveJob)return;
     const job=interactiveJob;
     applyAnalysisPoints(job.lastInfo||RAPFI.info,job);
+    if(typeof renderAnalysis==='function'&&RAPFI.info?.tag===job.version)renderAnalysis(RAPFI.info);
+    const totals=collectSessionStats(job,RAPFI.info);
     cancelInteractiveAnalysis();
     state.version++;
     anaLast=null;
     stopCountdown();
-    $('anaTime').textContent='已停止';
+    $('anaTime').textContent=totals?'已停止 · '+(totals.time/1000).toFixed(1)+'s':'已停止';
     $('rateHint').textContent='已停止 · 保留最后一次评估';
     syncAnalysisButtons();renderRouteStudy();
   }
@@ -3418,7 +3512,9 @@ function getAIWorker() {
     if(window.RAPFI&&RAPFI.restarting){RAPFI.restarting.then(()=>runInteractiveRound(job),()=>{});return;}
     if(!window.RAPFI||!RAPFI.ready||RAPFI.pending){stopInteractiveAnalysis();return;}
     anaColor=job.side;
-    startCountdown(state.thinkMs,job.kind==='step'?'计算一手':job.kind==='analysis'?'计算中':job.kind==='scan'?'扫描中':'平衡'+job.balanceCount+'点');
+    beginSessionRound(job);
+    if(job.kind==='step')startCountdown(state.thinkMs,'计算一手');
+    else if(!job.clockStarted){job.clockStarted=true;startCountdown(0,job.kind==='scan'?'扫描':job.kind==='balance'?'平衡点':'分析',job);}
     RAPFI.think({cells:state.board.slice(),history:state.history.map(h=>({x:h.i%N,y:Math.floor(h.i/N),c:h.color})),side:job.side,rule:state.rule==='renju'?2:0,timeMs:state.thinkMs,depth:state.maxDepth,strength:100,multipv:job.kind==='step'?1:state.scanCount,balanceCount:job.balanceCount||1,kind:job.kind,tag:job.version}).then(function(move){
       if(interactiveJob!==job||job.version!==state.version)return;
       if(job.kind==='step'){
@@ -3428,6 +3524,7 @@ function getAIWorker() {
       }
       const info=normalizeBalanceInfo(RAPFI.info,job);
       if(info&&info.tag===job.version){job.lastInfo=info;applyAnalysisPoints(info,job,move);}
+      commitSessionRound(job,info);
       job.timer=setTimeout(function(){runInteractiveRound(job);},80);
     },function(err){
       if(interactiveJob!==job||job.version!==state.version)return;
@@ -3466,6 +3563,8 @@ function getAIWorker() {
   function resetBars() { updateBars(0.5); if($("rateHint")) $("rateHint").textContent="等待引擎评估 · 胜率为引擎估计"; }
 
   function resetAnalyzer() {
+    if(typeof cancelClearConfirmation==='function')cancelClearConfirmation();
+    if($("scanLegend"))$("scanLegend").classList.add("hidden");
     clearTimeout(aiMoveTimer);aiMoveTimer=null;
     cancelInteractiveAnalysis();
     // Automatic evaluations and puzzle hints share the same worker too.
@@ -3765,10 +3864,12 @@ function renderAnalysis(info) {
   document.getElementById("azBlack").style.flexBasis = (blackRate * 100).toFixed(1) + "%";
   document.getElementById("azWhite").style.flexBasis = ((1 - blackRate) * 100).toFixed(1) + "%";
   const metric=info.depth>0||info.done?info:show;
-  const nodes=Math.max(0,Number(metric.totalnodes||metric.nodes)||0),ms=Math.max(0,Number(metric.time)||0);
+  const session=interactiveJob&&interactiveJob.version===state.version&&interactiveJob.kind===info.kind?collectSessionStats(interactiveJob,info):null;
+  const nodes=session?session.nodes:Math.max(0,Number(metric.totalnodes||metric.nodes)||0),ms=session?session.time:Math.max(0,Number(metric.time)||0);
   const speed=Number(metric.speed)>0?Number(metric.speed):ms>0?nodes*1000/ms:0;
   const compact=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(Math.round(n));
-  document.getElementById('azStat').innerHTML='<span>深度 <b>'+(show.depth||'—')+(show.seldepth?' / '+show.seldepth:'')+'</b></span><span>速度 <b>'+(speed?compact(speed)+'/s':'—')+'</b></span><span>节点 <b>'+compact(nodes)+'</b></span><span>用时 <b>'+(ms?(ms/1000).toFixed(2)+'s':'—')+'</b></span><span class="azEval">黑方评估 <b>'+evalText.replace('（远杀未采信）',' · 待验证').replace('（未算清）',' · 待验证')+'</b></span>';
+  document.getElementById('azStat').innerHTML='<span>'+(session?'最高深度':'深度')+' <b>'+((session?session.depth:show.depth)||'—')+((session?session.seldepth:show.seldepth)?' / '+(session?session.seldepth:show.seldepth):'')+'</b></span><span>速度 <b>'+(speed?compact(speed)+'/s':'—')+'</b></span><span>'+(session?'累计节点':'节点')+' <b>'+compact(nodes)+'</b></span><span>'+(session?'累计用时':'用时')+' <b'+(session?' id="azSessionTime"':'')+'>'+(ms?(ms/1000).toFixed(2)+'s':'—')+'</b></span><span class="azEval">黑方评估 <b>'+evalText.replace('（远杀未采信）',' · 待验证').replace('（未算清）',' · 待验证')+'</b></span>';
+  document.getElementById('azStat').title=session?'最高深度为本次分析的峰值；节点与用时跨轮累计，速度为当前搜索速度。':'';
   let route = (show.bestline || []).slice(0, 5).map(function (p) { return String.fromCharCode(65 + p[0]) + (p[1] + 1); }).join(" ");
   if (route) anaRoute = route;
   document.getElementById("azPv").textContent = state.mode === "quiz" ? "—" : (route || anaRoute || "—");
@@ -4145,7 +4246,8 @@ function renderAnalysis(info) {
     draw();
   });
   const clearBoardEl = $("clearBoardBtn");
-  if (clearBoardEl) clearBoardEl.addEventListener("click", clearBoard);
+  if (clearBoardEl) clearBoardEl.addEventListener("click", requestClearBoard);
+  $("undoClearBtn").addEventListener("click",restoreClearedPosition);
   const copyPosEl = $("copyPosBtn");
   if (copyPosEl) copyPosEl.addEventListener("click", copyPositionCode);
   const pastePosEl = $("pastePosBtn");
@@ -4200,6 +4302,7 @@ function renderAnalysis(info) {
     syncReplayControls();
     renderRouteStudy();
     renderMoveList();
+    schedulePositionSave();
   }
   let recordPage = -1, recordHistoryKey = '';
   function renderMoveList() {
@@ -4282,6 +4385,9 @@ function renderAnalysis(info) {
   });  /* ---------------- 启动 ---------------- */
   try { if (localStorage.getItem(SOUND_KEY) === "0") state.sound = false; } catch (e) { /* 忽略 */ }
   loadCfg();
+  initializePositionStorage();
+  window.addEventListener('pagehide',pauseAndSavePosition);
+  window.addEventListener('beforeunload',savePositionNow);
   syncSoundBtn();
   layout();
   syncUI();
