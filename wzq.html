@@ -20,7 +20,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-de88f5cf80d6533c">
+<meta name="wzq-build" content="room-06c7502e277b52e7">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
 <style>
@@ -957,7 +957,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-de88f5cf80d6533c","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-06c7502e277b52e7","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
   api.snapshot=()=>({...current,error:cacheError,busy});
@@ -1091,7 +1091,7 @@ html[data-theme="dark"] #aiPauseBtn{color:#f0ce9b}html[data-theme="dark"] .quizG
    for(const id of['localLibraryPlayer','localLibraryEvent']){$(id).addEventListener('input',e=>{if(e.isComposing)return;clearTimeout(searchTimer);searchTimer=setTimeout(()=>search(),180);});$(id).addEventListener('compositionend',()=>search());$(id).addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();search();}});}for(const id of['localLibraryYear','localLibraryRule','localLibraryPlayable'])$(id).addEventListener('change',()=>search());window.addEventListener('resize',()=>{if($('localLibraryDialog').open){clearTimeout(searchTimer);searchTimer=setTimeout(()=>search(),150);}});window.addEventListener('beforeunload',e=>{hooks.persistActive?.();if(dirty){e.preventDefault();e.returnValue='';}});
    const token=hooks.restoreToken(),bootEpoch=loadEpoch;try{await store.open();try{const j=JSON.parse(localStorage.getItem(JOURNAL)||'null');if(j?.datasetId&&j.meta?.key&&j.bytes){j.bytes=from64(j.bytes);revision=Math.max(revision,j.revision||0);session.set(j.key,j);await store.put('edits',j);}}catch(_){}await refreshFiles();const pref=await store.get('prefs','selection');if(loadEpoch!==bootEpoch)return;lastSelection=pref;$('localLibraryResume').disabled=!pref?.gameKey&&!Number.isInteger(pref?.treeNode);fileId=pref?.fileId||files.sort((a,b)=>b.updated-a.updated)[0]?.id||'';if(pref?.active&&(pref.gameKey||Number.isInteger(pref.treeNode))){await ensure(fileId);if(Number.isInteger(pref.treeNode))await browseTree(pref.treeNode,fileId,token,true);else await selectGame(pref.gameKey,fileId,true,token);}else if(fileId){summary=files.find(f=>f.id===fileId)?.summary;showSummary();}if(fileId)$('localLibraryBrowse').disabled=false;}catch(e){message('本机缓存不可用；仍可选择文件并保存完整LIB。',true);}
   }
-  return{boot,show,importFile,persist,flush,remember,rememberTree,browseTree,deactivate,exportFile,store,get currentFileId(){return fileId;}};
+  return{boot,show,importFile,persist,flush,remember,rememberTree,browseTree,deactivate,exportFile,store,studyEdit:(id,node)=>session.get(id+'\0study:'+node),get currentFileId(){return fileId;}};
  }
  const api={create,Store};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.WZQLocalLibrary=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
@@ -3207,7 +3207,7 @@ function getAIWorker() {
     if (state.over || routePreview) return;
     // Preserve the full replay as a tree before following or forking its tail.
     if(state.mode!=='quiz'&&!libBook&&replayRecord&&state.history.length<replayRecord.length)ensureLibraryTree();
-    if(state.mode!=='quiz'&&libBook){if(followLibPoint(i,true))return;if(typeof beginLocalTreeStudy==='function')beginLocalTreeStudy();appendLibMove(i);}
+    if(state.mode!=='quiz'&&libBook){if(followLibPoint(i,true))return;if(typeof beginLocalTreeStudy==='function')beginLocalTreeStudy();if(followLibPoint(i,true))return;appendLibMove(i);}
     else if(state.mode!=='quiz') resetReplay();
     else transformUndoStack=[];
     state.version++;
@@ -5203,9 +5203,9 @@ function renderAnalysis(info) {
   }
   function beginLocalTreeStudy(){
     if(!localTreeContext)return;
-    const ctx=localTreeContext,source=ctx.meta||{},path=libPath(libCursor),book=RenLibReader.fromRecord([],BLACK);book.root.comment=libBook.root.comment;let parent=book.root;
-    for(const old of path){const node={...old,id:book.nodes.length,parent,children:[]};delete node._catalogNode;parent.children.push(node);book.nodes.push(node);parent=node;}
-    const meta={key:'study:'+ctx.node,black:source.black||'自主研究',white:source.white||'',event:'自主研究 · 整库分支',year:source.year||0,rule:source.rule||ruleName(state.rule),category:source.category||0,playable:true};
+    const ctx=localTreeContext,source=ctx.meta||{},path=libPath(libCursor),prior=localLibraryUI.studyEdit?.(ctx.datasetId,ctx.node),book=prior?RenLibReader.parse(prior.bytes):RenLibReader.fromRecord([],BLACK);if(!prior)book.root.comment=libBook.root.comment;let parent=book.root;
+    for(const old of path){const found=prior&&parent.children.find(n=>n.i===old.i&&n.isMove===old.isMove);if(found){parent=found;continue;}const node={...old,id:book.nodes.length,parent,children:[]};delete node._catalogNode;parent.children.push(node);book.nodes.push(node);parent=node;}
+    const meta=prior?.meta||{key:'study:'+ctx.node,black:source.black||'自主研究',white:source.white||'',event:'自主研究 · 整库分支',year:source.year||0,rule:source.rule||ruleName(state.rule),category:source.category||0,playable:true};
     localTreeContext=null;libBook=book;libCursor=parent;libLine=libPath(parent);book.name='自主研究 · 原始整库保留';localGameContext={datasetId:ctx.datasetId,meta,book,view:localCurrentView()};localGameOwners.set(book,localGameContext);localLibraryUI.remember(localGameContext).catch(()=>{});queueLocalLibrarySave();syncLibUI();toast('已建立独立研究路线 · 原库全部分支保留',2800);
   }
 
