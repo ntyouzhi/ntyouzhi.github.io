@@ -20,7 +20,7 @@
 })();
 </script>
 
-<meta name="wzq-build" content="room-9706404890f2e581">
+<meta name="wzq-build" content="room-a5c8bed5c4bbf66a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>爱五子棋室</title>
 <style>
@@ -957,7 +957,7 @@ body[data-mode=quiz] .analysisCard .analyzer{display:none}body[data-mode=quiz] .
 <script id="wzq-cache-service">
 (function(){
   'use strict';
-  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-9706404890f2e581","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
+  const MANIFEST = {"engineVersion":"rapfi-00ad9d0d28d1daea","pageVersion":"room-a5c8bed5c4bbf66a","files":[{"name":"rapfi-single-simd128.js","size":39563,"sha256":"3b74607aac203d6033c3455c31af319e6a190e84aa54cc6955bc982b0e5aa052"},{"name":"rapfi-single-simd128.wasm","size":1105309,"sha256":"e9ad428a43d6f99c2f5394ddfd05a7e6132408fb85463477a5a9aa173a12c386"},{"name":"rapfi-multi-simd128.js","size":46434,"sha256":"413b60028342b8940540b48d4636d99083fe78b42b1a15f2f379c2b79a21d2c7"},{"name":"rapfi-multi-simd128.wasm","size":1137577,"sha256":"642c79f0fd929a3679053e1b52701e82f9c1749c797e177e1b14bb025fd5a166"},{"name":"rapfi.data","size":40306406,"sha256":"2fa58b1c9e005a7b39bbddb798097a8f1ff9ceaba4c9339d87ba7d324b9d846d"}]};
   let current=null,busy=false,prepared=false,refreshTimer=null,cacheError='',prepareSerial=0;
   const api=window.WZQ_CACHE={manifest:MANIFEST,needsReload:false};
   api.snapshot=()=>({...current,error:cacheError,busy});
@@ -2270,7 +2270,7 @@ function getAIWorker() {
     state.history=current.record;state.turn=current.turn;state.board=new Uint8Array(N*N);
     state.history.forEach(h=>{state.board[h.i]=h.color;});
     Object.assign(state,copyOutcome(null));state.thinking=false;hover=null;codeDirty=false;
-    transformUndoStack=[];hideWinBanner();recordPage=Math.floor(Math.max(0,state.history.length-1)/(document.documentElement.clientWidth<=580?2:4));syncUI();updateCodeBox(true);syncLibUI();draw();return true;
+    transformUndoStack=[];hideWinBanner();recordPage=Math.floor(Math.max(0,state.history.length-1)/(document.documentElement.clientWidth<=580?2:4));syncUI();updateCodeBox(true);syncLibUI();if(typeof canvas!=='undefined')canvas.focus?.({preventScroll:true});draw();return true;
   }
   function openLibBook(book,name){
     resetReplay();state.mode='pve';libBook=book;libBook.name=name;libView='comment';
@@ -2574,7 +2574,7 @@ function getAIWorker() {
     state.history.forEach(h=>{state.board[h.i]=h.color;});
     state.turn = n === replayRecord.length ? replayEndTurn : replayRecord[n].color;
     Object.assign(state,copyOutcome(n===replayRecord.length?replayEndState:null));hover=null;
-    hideWinBanner(); codeDirty=false; recordPage=Math.floor(Math.max(0,n-1)/(document.documentElement.clientWidth<=580?2:4)); syncUI(); updateCodeBox(true);
+    hideWinBanner(); codeDirty=false; recordPage=Math.floor(Math.max(0,n-1)/(document.documentElement.clientWidth<=580?2:4)); syncUI(); updateCodeBox(true);if(typeof canvas!=='undefined')canvas.focus?.({preventScroll:true});
   }
   function syncReplayControls() {
     const n=state.history.length,total=studyRecord().length;
