@@ -75,10 +75,9 @@ const FALLBACK_WORKS=[
 {"file":"Sci3D/bird-observation/?bird=kingfisher","title":"翠鸟","credit":"有志制作","desc":"观察翠鸟从站立、起飞、振翅飞行到降落站立的连续动作，支持慢放和多角度观察，欣赏蓝绿羽毛与橙色胸腹。","tag":"生命世界 · 观察","color":"#329aab"},
 {"file":"saima.html","title":"模型赛马场","credit":"有志制作","desc":"8 个 AI 模型同场答题，最多 3 匹同时出赛，赛后由硅基流动主模型汇总；支持自带 API Key 与本地对话记录。","tag":"AI · 竞技","color":"#d98a3d"},
 {"file":"lvxing.html","title":"小小旅行规划师","credit":"有志整合","desc":"教师端、观点激荡大屏、学生端与课堂用法四合一；内置演示数据，可选接入模型完成便签识别与手账评语。","tag":"综合实践 · 课堂","color":"#9c4a38"},
-{"file":"wzq/","title":"爱五子棋室","credit":"有志制作","desc":"15×15 棋盘，禁手与自由规则一键切换，黑棋禁手点红叉提示；双人同屏或人机对战，内嵌连珠引擎离线即下，四档难度可选，最高「极强」。","tag":"数学 · 逻辑","color":"#c9853c"},
+{"file":"wzq/","title":"爱五子棋室","credit":"有志制作","desc":"对战研究、棋谱分析和 348 道习题练习，支持本地保存棋谱。","tag":"数学 · 逻辑","color":"#c9853c"},
 {"file":"sjxzmap.html","title":"实践寻踪 · 校园与社区","credit":"有志制作","desc":"带学生从校园走向社区：五个校园线索点答题复原设计图，社区走访可按地理位置记录观察与访谈。","tag":"综合实践 · 调查","color":"#2f7d67"},
-{"file":"wzq/wzqxt.html","title":"在线习题库","credit":"有志制作","desc":"348 道五子棋习题（坂田三手胜、大道五目、天狗道场），原书答案提示加本机算法对手。","tag":"数学 · 逻辑","color":"#0f766e"},
-{"file":"daily/","title":"有志教育新闻日报","credit":"有志制作","desc":"每天一期，采集国家与江苏、北京、上海、浙江、广州、深圳的教育政策与动态，每条附官方原文链接与教研视角。","tag":"政策 · 资讯","color":"#b5322e"}
+{"coverNumber":34,"file":"daily/","title":"有志教育新闻日报","credit":"有志制作","desc":"每天一期，采集国家与江苏、北京、上海、浙江、广州、深圳的教育政策与动态，每条附官方原文链接与教研视角。","tag":"政策 · 资讯","color":"#b5322e"}
 ];
 const SITE_BASE='https://code.ntcyz.cn/';
 const searchInput=document.getElementById('searchInput'),heroCount=document.getElementById('heroCount'),statusText=document.getElementById('statusText'),emptyState=document.getElementById('emptyState'),topCategoryNav=document.getElementById('topCategoryNav'),categorySections=document.getElementById('categorySections'),recommendationSection=document.getElementById('recommendation'),carouselSlides=document.getElementById('carouselSlides'),carouselDots=document.getElementById('carouselDots'),randomGrid=document.getElementById('randomGrid'),catalogueSummary=document.getElementById('catalogueSummary');
@@ -97,7 +96,7 @@ const RECOMMENDED=['爱五子棋室','小小旅行规划师','模型赛马场','
 let carouselItems=[],carouselIndex=0,carouselTimer=0;
 function categoryFor(item){return CATEGORY_RULES.find(rule=>rule.match(item))||{name:'更多作品',id:'more',icon:'+'}}
 function workIndex(item){return Math.max(0,works.indexOf(item))}
-function thumbFor(item){return 'thumbnails/work-'+String(workIndex(item)+1).padStart(2,'0')+'.jpg'}
+function thumbFor(item){return 'thumbnails/work-'+String(item.coverNumber||workIndex(item)+1).padStart(2,'0')+'.jpg'}
 function workIcon(item){const category=categoryFor(item);if(/呼吸/.test(item.title))return '🫁';if(/消化/.test(item.title))return '◎';if(/鲫鱼/.test(item.title))return '🐟';if(/丹顶鹤|绿头鸭|老鹰|翠鸟/.test(item.title))return '🪶';if(/中国地形/.test(item.title))return '⛰';if(/自行车/.test(item.title))return '🚲';return category.icon}
 function thumbMarkup(item){return '<img src="'+safeText(thumbFor(item))+'" alt="" loading="lazy" onerror="this.remove()"><span class="thumb-fallback">'+safeText(workIcon(item))+'</span>'}
 function featuredTemplate(item){const href=workHref(item.file),eventName='work-click/'+item.file;return '<a class="featured-card" style="--accent:'+safeText(item.color||'#567')+'" href="'+href+'" target="_blank" rel="noopener" data-goatcounter-click="'+safeText(eventName)+'" data-goatcounter-title="打开推荐：'+safeText(item.title)+'">'+thumbMarkup(item)+'<div class="featured-info"><span>'+safeText(item.tag)+'</span><h3>'+safeText(item.title)+'</h3><p>'+safeText(item.desc)+'</p></div></a>'}
