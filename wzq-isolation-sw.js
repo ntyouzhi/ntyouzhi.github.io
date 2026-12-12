@@ -41,9 +41,14 @@ async function rememberShell(response){
   const text=await response.text();if(!text.includes('name="wzq-build" content="'+MANIFEST.pageVersion+'"'))return false;
   const cache=await caches.open(SHELL_CACHE);await cache.put(roomURL,new Response(text,{headers:{'Content-Type':'text/html; charset=utf-8','X-Wzq-Page':MANIFEST.pageVersion}}));await broadcast();return true;
 }
+// Legacy entry bridge: retain verified old caches for already-open/offline clients.
 async function roomResponse(request,event){
-  try{const response=await fetch(request);if(!response.ok)throw Error('页面下载失败');event.waitUntil(rememberShell(response.clone()).catch(()=>{}));return isolated(response,true);}
-  catch(e){const cache=await caches.open(SHELL_CACHE),hit=await cache.match(roomURL);return hit?isolated(hit,true,{'X-Wzq-Offline':'1'}):isolated(new Response('首次使用需要联网，轻量引擎包含在棋室页面中。',{status:503}),true);}
+  const target=new URL('/wzq/',base.origin),source=new URL(request.url);target.search=source.search;
+  try{const available=await fetch(new Request(target.href,{method:'HEAD',cache:'no-store'}));if(available.ok)return Response.redirect(target.href,302);}catch(e){}
+  const cache=await caches.open(SHELL_CACHE),modern=await cache.match(new URL('/wzq/index.html',base.origin).href);
+  if(modern&&/^room-[a-f0-9]{16}$/.test(modern.headers.get('X-Wzq-Page')||''))return Response.redirect(target.href,302);
+  const old=await cache.match(roomURL);
+  return old?isolated(old,true,{'X-Wzq-Offline':'1'}):isolated(new Response('爱五子棋室已迁移，请联网后访问 /wzq/。',{status:503}),true);
 }
 async function cacheStatus(version,pageVersion){
   const manifest=await manifestFor(version),cache=await caches.open(cacheName(version)),shell=await (await caches.open(SHELL_CACHE)).match(roomURL);let count=0;
