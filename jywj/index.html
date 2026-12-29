@@ -13036,6 +13036,17 @@ function bindFillEvents() {
 /* =====================================================================
  * 五、视图切换
  * ===================================================================== */
+/* 汇总中心已统一到 /jywj/summary/（线上访问 #summary / #add= 时自动跳转过去） */
+function maybeRedirectSummary() {
+  var h = location.hash || "";
+  if (h === "#summary" || h.indexOf("#add=") === 0) {
+    if (location.protocol !== "file:") {
+      location.replace("summary/" + h);
+      return true;
+    }
+  }
+  return false;
+}
 function showView() {
   var isSummary = location.hash === "#summary" || (location.hash || "").indexOf("#add=") === 0;
   document.getElementById("viewFill").hidden = isSummary;
@@ -13760,6 +13771,7 @@ async function importFromHash() {
  * 七、初始化
  * ===================================================================== */
 function init() {
+  if (maybeRedirectSummary()) return;
   loadDraft();
   renderSurvey();
   applyAnswers(draft.ans || {});
