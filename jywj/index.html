@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教研员书面问卷</title>
+<style>
+:root{
+  --bg:#f2efe8;--card:#fffefb;--ink:#1f2d3d;--muted:#6f7885;
+  --line:#e2dcd0;--line-strong:#cfc8b8;
+  --primary:#1e3a5f;--primary-2:#2c5785;--accent:#b5493a;--ok:#2f6b5e;
+  --serif:"Source Han Serif SC","Noto Serif SC","STZhongsong","SimSun",serif;
+  --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 var(--sans);
+  background-image:radial-gradient(rgba(30,58,95,.045) 1px,transparent 1px);background-size:22px 22px}
+a{color:var(--primary-2)}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,253,249,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:880px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:16px;justify-content:space-between}
+.brand{display:flex;flex-direction:column;line-height:1.3}
+.brand-kicker{font-size:11px;color:var(--muted);letter-spacing:.02em}
+.brand-name{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--primary);letter-spacing:.06em}
+.nav{display:flex;gap:4px}
+.nav-item{font-size:14px;color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.nav-item.active{background:var(--primary);color:#fff}
+.progress-track{height:3px}
+#progressBar{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+main{max-width:880px;margin:0 auto;padding:24px 20px 130px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px 32px;box-shadow:0 1px 2px rgba(30,45,70,.04)}
+.intro .kicker{margin:0;font-size:12.5px;letter-spacing:.18em;color:var(--accent);font-weight:600}
+.intro h1{margin:6px 0 0;font-family:var(--serif);font-size:31px;letter-spacing:.08em;color:var(--primary);line-height:1.35}
+.meta{display:grid;grid-template-columns:86px 1fr;gap:10px 16px;margin:20px 0 0;font-size:14.5px}
+.meta dt{color:var(--primary);font-weight:700;font-family:var(--serif);font-size:15px;letter-spacing:.04em}
+.meta dd{margin:0;color:#3b495b}
+.tips{margin-top:18px;padding:12px 14px;border-radius:10px;background:#f4f1e9;border-left:3px solid var(--accent);font-size:13.5px;color:#5a544a}
+.tips b{color:var(--accent)}
+.part{margin-top:36px}
+.part-head{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:2px solid var(--primary)}
+.part-no{font-family:var(--serif);font-size:12.5px;color:#fff;background:var(--primary);padding:2px 10px;border-radius:999px;letter-spacing:.1em;white-space:nowrap}
+.part-name{margin:0;font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.03em}
+.part-intro{margin:12px 0 0;color:var(--muted);font-size:14px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-top:14px}
+.q-head{display:flex;gap:10px;align-items:flex-start}
+.q-num{flex:none;min-width:26px;height:26px;border-radius:50%;background:#e9e4d8;color:var(--primary);font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;margin-top:2px;font-variant-numeric:tabular-nums}
+.q-title{margin:0;font-size:16px;line-height:1.6;font-weight:600;flex:1}
+.q-type{flex:none;font-size:11.5px;color:var(--muted);border:1px solid var(--line);padding:1px 7px;border-radius:6px;margin-top:4px;white-space:nowrap}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:8px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:#fbfaf5;font-size:14.5px;transition:.15s;position:relative}
+.opt:hover{border-color:#b9c4d3;background:#fff}
+.opt:has(input:checked){border-color:var(--primary);background:#edf2f8}
+.opt>input[type=radio],.opt>input[type=checkbox]{position:absolute;opacity:0;pointer-events:none}
+.box{flex:none;width:18px;height:18px;border:1.6px solid #b1a996;border-radius:4px;background:#fff;display:inline-flex;align-items:center;justify-content:center}
+.opt input:checked+.box{background:var(--primary);border-color:var(--primary)}
+.opt input:checked+.box::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg);margin-top:-2px}
+.opt input:focus-visible+.box{outline:2px solid var(--primary-2);outline-offset:2px}
+.opt-t{line-height:1.45}
+.other-input{flex:1;min-width:80px;border:none;border-bottom:1px dashed var(--line-strong);background:transparent;font:inherit;font-size:14px;padding:2px 4px;outline:none;color:var(--ink)}
+.other-input:focus{border-bottom-color:var(--primary)}
+.open-input{display:block;width:100%;margin-top:12px;font:inherit;font-size:14.5px;color:var(--ink);background:#fbfaf5;border:1px solid var(--line);border-radius:9px;padding:9px 12px;resize:vertical;line-height:1.7}
+.open-input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(30,58,95,.08);background:#fff}
+textarea.open-input{min-height:96px}
+.extra{margin-top:12px;padding-left:12px;border-left:2px dashed var(--line-strong)}
+.extra-label{display:block;font-size:13.5px;color:var(--primary);font-weight:600;margin-bottom:4px}
+.submit-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,253,249,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.submit-in{max-width:880px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.count{font-size:13.5px;color:var(--muted)}
+.count b{color:var(--primary);font-size:16px}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line-strong);background:#fff;color:var(--ink);border-radius:9px;padding:9px 16px;cursor:pointer;transition:.15s;line-height:1.4}
+.btn:hover{border-color:var(--primary);color:var(--primary)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:#2a4d78;color:#fff}
+.btn.danger{color:var(--accent);border-color:#e4c3bc}
+.btn.danger:hover{background:#fdf3f1}
+.btn:disabled{opacity:.5;cursor:default}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.end-card{margin-top:36px;text-align:center;padding:34px 24px}
+.end-card .thanks{font-family:var(--serif);font-size:20px;color:var(--primary);letter-spacing:.14em;margin:0 0 10px}
+.end-card .sign{color:var(--muted);font-size:14px;margin:0;line-height:2}
+.result-card{margin-top:24px;border-color:#b9d3c6;background:#fbfefb}
+.result-head{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:20px;color:var(--ok);font-weight:700}
+.result-head .okdot{width:26px;height:26px;border-radius:50%;background:var(--ok);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.result-id{color:var(--muted);font-size:13.5px;margin:6px 0 0}
+.code-box{width:100%;margin-top:8px;font:12.5px/1.6 ui-monospace,Consolas,"Courier New",monospace;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;color:#33414f;word-break:break-all;resize:vertical;min-height:70px}
+.result-step{font-size:14px;font-weight:600;color:var(--primary);margin:18px 0 4px}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(20,28,40,.45);padding:20px}
+.modal-box{background:#fffdf9;border-radius:14px;max-width:430px;width:100%;padding:24px 24px 18px;box-shadow:0 12px 40px rgba(20,30,45,.25)}
+.modal-box h3{margin:0 0 8px;font-family:var(--serif);font-size:19px;color:var(--primary)}
+.modal-box p{margin:0;font-size:14.5px;color:#3b495b}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(10px);background:#1f2d3d;color:#fff;padding:9px 18px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:90;max-width:80vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.sum-top h2{margin:0;font-family:var(--serif);font-size:24px;color:var(--primary);letter-spacing:.04em}
+.sum-top p.desc{color:var(--muted);font-size:14px;margin:8px 0 0}
+.import-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.paste-box{margin-top:12px}
+.paste-box textarea{width:100%;font:13px/1.6 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fbfaf5;resize:vertical;color:var(--ink)}
+.pool-line{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);font-size:14px;color:#3b495b;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pool-line .spacer{flex:1}
+.export-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sum-report{margin-top:6px}
+.stat-q{margin-top:12px}
+.stat-bars{margin-top:12px}
+.stat-row{display:grid;grid-template-columns:minmax(120px,1.25fr) minmax(70px,2.4fr) 108px;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.stat-label{line-height:1.45}
+.stat-bar{height:12px;background:#ece7da;border-radius:999px;overflow:hidden}
+.stat-bar i{display:block;height:100%;background:linear-gradient(90deg,#2c5785,#1e3a5f);border-radius:999px;min-width:2px}
+.stat-bar.zero i{width:0!important}
+.stat-num{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+.other-list{margin-top:10px;font-size:13.5px;color:#4a5563;background:#f8f6f0;border-radius:8px;padding:8px 12px}
+.other-list b{color:var(--primary);font-size:13px}
+.other-list p{margin:2px 0;line-height:1.65}
+details.answers{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+details.answers summary{cursor:pointer;font-size:13.5px;color:var(--primary-2);font-weight:600;list-style:none}
+details.answers summary::-webkit-details-marker{display:none}
+details.answers summary::before{content:"▸ ";color:var(--muted)}
+details.answers[open] summary::before{content:"▾ "}
+.ans-list{list-style:none;margin:8px 0 0;padding:0}
+.ans-list li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #efeae0;font-size:14px;line-height:1.7}
+.ans-list li:last-child{border-bottom:none}
+.ans-who{flex:none;font-size:12px;color:var(--primary);background:#e9eef5;border-radius:6px;padding:1px 7px;height:fit-content;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ans-txt{margin:0;flex:1;word-break:break-word;white-space:pre-wrap}
+.empty-text{color:var(--muted);font-size:13.5px;margin:10px 0 0}
+.sum-part-head{margin-top:30px;display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:2px solid var(--primary)}
+.sum-part-head h3{margin:0;font-family:var(--serif);font-size:19px;color:var(--primary);letter-spacing:.03em}
+.empty-card{text-align:center;padding:50px 24px;color:var(--muted)}
+.empty-card .big{font-size:40px;opacity:.35;margin:0}
+.empty-card p{margin:10px 0 0;font-size:14px}
+@media(max-width:640px){
+  .card{padding:20px 16px;border-radius:12px}
+  .q{padding:16px;border-radius:11px}
+  .opts{grid-template-columns:1fr}
+  .brand-kicker{display:none}
+  main{padding:16px 12px 130px}
+  .intro h1{font-size:25px}
+  .meta{grid-template-columns:1fr;gap:2px 0}
+  .meta dd{margin-bottom:8px}
+  .q-title{font-size:15.5px}
+  .stat-row{grid-template-columns:1fr 70px;row-gap:2px}
+  .stat-bar{grid-column:1/-1;grid-row:2}
+  .stat-num{text-align:right}
+  .submit-in{flex-direction:column;align-items:stretch;gap:8px}
+  .count{text-align:center}
+  .q-type{display:none}
+}
+/* ===== 手机优先适配 ===== */
+@media(max-width:760px){
+  .opts{grid-template-columns:1fr}
+  .open-input,.other-input{font-size:16px}
+  .opt{padding:11px 13px;font-size:15px;min-height:46px}
+  .btn{padding:11px 16px;font-size:15px}
+  .q,.card{scroll-margin-top:70px}
+  .submit-bar .btn.primary{width:100%}
+  main{padding-bottom:150px}
+  .nav-item{padding:7px 13px;font-size:14px}
+  .brand-name{font-size:17px}
+  .q-title{font-size:16px}
+  .stat-row{font-size:13.5px}
+  .export-row .btn{flex:1 1 45%}
+  .import-actions .btn{width:100%;text-align:center}
+  .pool-line{font-size:13.5px}
+  .opt.sel{border-color:var(--primary);background:#edf2f8}
+}
+@media(max-width:380px){
+  .topbar-in{padding:8px 12px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-kicker">“教研员专业权威的合法性转型”研究</span>
+      <span class="brand-name">教研员书面问卷</span>
+    </div>
+    <nav class="nav">
+      <a href="#fill" id="navFill" class="nav-item active">填写问卷</a>
+      <a href="#summary" id="navSum" class="nav-item">汇总中心</a>
+    </nav>
+  </div>
+  <div class="progress-track"><i id="progressBar"></i></div>
+</header>
+
+<main id="viewFill">
+  <section class="card intro">
+    <p class="kicker">附件3</p>
+    <h1>教研员书面问卷</h1>
+    <dl class="meta">
+      <dt>填写说明</dt><dd>本问卷是“教研员专业权威的合法性转型”研究的书面调研工具。考虑到面谈时、地安排困难，特将访谈内容转化为书面问卷，供您自主填写。</dd>
+      <dt>填写对象</dt><dd>南通市市级 / 县级教育科学研究院（教研室）教研员</dd>
+      <dt>预计用时</dt><dd>约 30—50分钟　（盼能用更多时间，同时欢迎面对面访谈）</dd>
+      <dt>填写方式</dt><dd>选择题请在方框内打“√”，可以多选的题目已在题后注明；问答题请在横线上作答，越具体越好。</dd>
+      <dt>保密承诺</dt><dd>问卷匿名化处理，信息脱敏，仅用于本人学术研究，绝不外泄。</dd>
+    </dl>
+    <div class="tips">在线填写：答卷保存在您的浏览器里，<b>不会自动上传</b>。填完后点击页面底部的「完成并生成答卷」，把生成的<b>汇总码</b>或<b>答卷文件</b>发回给问卷发放人即可。填写进度会自动暂存在本机浏览器，误关页面不会丢。</div>
+  </section>
+
+  <section id="resultCard" class="card result-card hidden">
+    <div class="result-head"><span class="okdot">√</span>答卷已生成</div>
+    <p class="result-id" id="resultMeta"></p>
+    <p class="result-step">方式一：复制汇总码，发给问卷发放人（微信、邮件均可）</p>
+    <textarea class="code-box" id="resultCode" readonly></textarea>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="btnCopyCode">复制汇总码</button>
+      <button type="button" class="btn" id="btnDownload">下载答卷文件（.json）</button>
+      <button type="button" class="btn" id="btnEdit">返回修改</button>
+    </div>
+    <p class="result-step">方式二：把下载的答卷文件发给问卷发放人</p>
+    <p style="margin:0;font-size:13.5px;color:#5a544a">同一份答卷请勿重复发送；如果修改后重新生成，请使用最新生成的责任码与文件。</p>
+  </section>
+
+  <form id="surveyForm" novalidate autocomplete="off"></form>
+
+  <section class="card end-card">
+    <p class="thanks">问卷结束，衷心感谢您的支持！</p>
+    <p class="sign">南通市教育科学研究院　邢 晔　敬上</p>
+  </section>
+</main>
+
+<main id="viewSummary" hidden>
+  <section class="card sum-top">
+    <h2>汇总中心</h2>
+    <p class="desc">在此导入填写人发回的答卷：选择 .json 答卷文件，或粘贴汇总码（以 JNWJ1. 开头的一条字符串），可一次导入多份。数据只保存在本机浏览器，不会上传到网络。</p>
+    <div class="import-actions">
+      <label class="btn primary" for="fileInput">选择答卷文件…</label>
+      <input id="fileInput" type="file" accept=".json,.txt,application/json,text/plain" multiple hidden>
+      <button type="button" class="btn" id="pasteBtn">粘贴汇总码</button>
+    </div>
+    <div class="paste-box hidden" id="pasteBox">
+      <textarea id="pasteArea" rows="4" placeholder="每行粘贴一条汇总码（JNWJ1.xxxx），也可一次粘贴多条"></textarea>
+      <div class="btn-row"><button type="button" class="btn primary" id="pasteGo">导入</button><button type="button" class="btn" id="pasteCancel">收起</button></div>
+    </div>
+    <div class="pool-line">
+      <span>已导入 <b id="poolCount">0</b> 份答卷</span>
+      <span class="spacer"></span>
+      <button type="button" class="btn danger" id="clearPool">清空已导入</button>
+    </div>
+  </section>
+  <div id="sumReport" class="sum-report"></div>
+</main>
+
+<div class="modal hidden" id="modal">
+  <div class="modal-box">
+    <h3 id="modalTitle">提示</h3>
+    <p id="modalText"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="modalCancel">返回修改</button>
+      <button type="button" class="btn primary" id="modalOk">确定</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* =====================================================================
+ * 一、问卷题面（与《附件三：书面问卷（教研员版）》原文一致）
+ * ===================================================================== */
+var SURVEY = {
+  parts: [
+    { no: "第一部分", name: "基本信息", intro: "", questions: [
+      { id: "q1", n: 1, type: "single", title: "您目前所在的教研层级：", options: ["市级教科院/教研室", "县级教科院/教研室"] },
+      { id: "q2", n: 2, type: "single", title: "您负责的学段：", options: ["小学", "初中", "高中", "跨学段"] },
+      { id: "q3", n: 3, type: "text", title: "您负责的学科：", ph: "请填写所负责的学科" },
+      { id: "q4", n: 4, type: "single", title: "您从事教研工作的年限：", options: ["3 年及以下", "4—10 年", "11—20 年", "20 年以上"] },
+      { id: "q5", n: 5, type: "single", title: "您进入教研岗位的主要途径：", options: ["教学骨干选拔", "公开招考", "组织调动"], other: true }
+    ]},
+    { no: "第二部分", name: "您工作中的“判断”", intro: "本部分想了解您平时“需要拿主意、做判断”的具体情况。", questions: [
+      { id: "q6", n: 6, type: "multi", title: "在您一周的工作里，哪些场合需要您“拿主意、做判断”？（可多选）", options: ["听课评课", "命题审题", "指导青年教师", "审定教研方案", "回应学校咨询"], other: true },
+      { id: "q7", n: 7, type: "single", title: "这些判断里，由您自己独立拿主意的大约占多少？", options: ["大多数", "约一半", "少数（多数要请示或配合上级）"] },
+      { id: "q8", n: 8, type: "multi", title: "您做判断时，最常用的依据是哪些？（可多选）", options: ["自己的教学/教研经验", "教学理论", "课堂数据或报告", "领导、同行的意见"], other: true,
+        extras: [{ id: "q8a", type: "text", label: "其中最起决定作用的一项是：", ph: "请从上面所选或自行填写" }] },
+      { id: "q9", n: 9, type: "single", title: "当“数据/报告的结论”和“您的现场感觉”不一致时，您一般会：", options: ["更多采信数据/报告", "更多坚持现场感觉", "看情况，没有固定做法"],
+        extras: [{ id: "q9a", type: "textarea", rows: 2, label: "请举一个具体的例子：" }] }
+    ]},
+    { no: "第三部分", name: "一件具体的事", intro: "请您回忆最近一次（或印象最深的一次）给教师做判断、提指导意见的具体事情，尽量完整作答。", questions: [
+      { id: "q10", n: 10, type: "textarea", title: "这件事是怎么开始的？（谁来找您？什么场合？要解决什么问题？）", ph: "请作答，越具体越好" },
+      { id: "q11", n: 11, type: "textarea", title: "您做这个判断时，真正让您下决心的是什么？", ph: "请作答，越具体越好" },
+      { id: "q12", n: 12, type: "textarea", title: "从“有了想法”到“说出口”，您有没有拿不准、反复掂量的地方？具体是什么？", ph: "请作答，越具体越好" },
+      { id: "q13", n: 13, type: "multi", title: "您最后是怎么把这个判断讲给教师的？（可多选）", options: ["直接给结论", "说明理由和依据", "给出方法或示范", "和教师一起做"], other: true },
+      { id: "q14", n: 14, type: "textarea", title: "教师最后接受了没有？之后又发生了什么？", ph: "请作答，越具体越好" }
+    ]},
+    { no: "第四部分", name: "判断被采纳、被拒绝的情况", intro: "", questions: [
+      { id: "q15", n: 15, type: "textarea", title: "请举一个您很有把握、但教师最后没有接受的例子：", ph: "请作答，越具体越好" },
+      { id: "q16", n: 16, type: "textarea", title: "请举一个您当时也不太确定、但教师却很信服的例子：", ph: "请作答，越具体越好" },
+      { id: "q17", n: 17, type: "multi", title: "您一般怎么知道教师是不是信服您的？（可多选）", options: ["当场是否表示认可", "事后是否照做", "之后是否再来请教"], other: true },
+      { id: "q18", n: 18, type: "multi", title: "如果您的判断后来被证明不准确，接下来的情况一般是怎样的？（可多选）", options: ["教师依然信任", "信任有所下降，需要时间修复", "没有人再提这件事"], other: true,
+        extras: [{ id: "q18a", type: "textarea", rows: 2, label: "请举一个相关的例子：" }] }
+    ]},
+    { no: "第五部分", name: "数据、AI与教研工作", intro: "本部分想了解数据和人工智能工具进入教研工作后，对您做判断、搞教研带来的影响。", questions: [
+      { id: "q19", n: 19, type: "multi", title: "在您的教研工作中，您目前实际使用过哪些数据或智能工具？（可多选）", options: ["AI 课堂分析报告", "学业质量监测数据", "智能组卷/阅卷", "AI 备课或文本生成", "基本没用过"], other: true },
+      { id: "q20", n: 20, type: "single", title: "当“数据或 AI 给出的结论”和“您自己的专业判断”不一致时，您一般会怎么处理？", options: ["更多采信数据或 AI", "更多坚持自己的判断", "看情况，没有固定做法"],
+        extras: [{ id: "q20a", type: "textarea", rows: 2, label: "请举一个具体的例子：" }] },
+      { id: "q21", n: 21, type: "single", title: "您觉得，AI 课堂分析这类报告，对您平时听课评课的判断有帮助吗？", options: ["帮助较大", "有一些帮助", "帮助不大", "反而容易干扰我的判断"],
+        extras: [{ id: "q21a", type: "text", label: "具体体现在哪里：" }] },
+      { id: "q22", n: 22, type: "single", title: "数据或 AI 普及后，您觉得教研员“凭经验说话”这一套还立得住吗？", options: ["立得住，经验仍是根本", "有点吃紧，需要补充数据", "越来越难立住"],
+        extras: [{ id: "q22a", type: "textarea", rows: 2, label: "请说说您的看法：" }] },
+      { id: "q23", n: 23, type: "textarea", title: "您觉得，教研员身上最不可能被数据或 AI 替代的那部分是什么？请用一个具体场景说明：", ph: "请作答，越具体越好" }
+    ]},
+    { no: "第六部分", name: "行政与专业的关系", intro: "", questions: [
+      { id: "q24", n: 24, type: "single", title: "当“行政要求”和“您的专业判断”不一致时，您一般会：", options: ["按行政要求办", "坚持自己的专业判断", "表面按行政要求办，私下按专业调整", "先沟通，争取折中方案"], other: true },
+      { id: "q25", n: 25, type: "single", title: "您觉得市、县两级教研员，在“能不能按专业判断做事”上有没有差别？", options: ["有明显差别", "有一点差别", "没什么差别"],
+        extras: [{ id: "q25a", type: "text", label: "差别具体体现在哪里：" }] },
+      { id: "q26", n: 26, type: "single", title: "总体来看，您的判断多大程度上能“按自己的专业标准来”？", options: ["很大程度上能", "一般", "较小程度上能（受上级或政策影响较大）"] }
+    ]},
+    { no: "第七部分", name: "判断能力的养成与建议", intro: "", questions: [
+      { id: "q27", n: 27, type: "multi", title: "您的判断能力主要是怎么练出来的？（可多选）", options: ["长期上课、听课的积累", "碰过的“钉子”和教训", "某位师傅或前辈的带动", "某个关键岗位或阶段的历练"], other: true },
+      { id: "q28", n: 28, type: "textarea", title: "有没有哪个具体事件，让您觉得“从那一刻起，我判断事情的方式变了”？请简述：", ph: "请作答，越具体越好" },
+      { id: "q29", n: 29, type: "textarea", title: "如果要带一个年轻教研员学会“做判断”，您最想让他/她明白什么？", ph: "请作答，越具体越好" },
+      { id: "q30", n: 30, type: "textarea", title: "关于“教研员的判断”这件事，您还有什么想补充的？", ph: "请作答，越具体越好" }
+    ]}
+  ]
+};
+
+var ALLQ = [];
+SURVEY.parts.forEach(function (p) { p.questions.forEach(function (q) { ALLQ.push(q); }); });
+var OTHER = "__other__";
+var TYPE_NAME = { single: "单选", multi: "多选", text: "填空", textarea: "问答" };
+
+/* =====================================================================
+ * 二、通用工具
+ * ===================================================================== */
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+  });
+}
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
+function fmtTime(iso) {
+  if (!iso) return "";
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return String(iso);
+  return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+function todayTag() {
+  var d = new Date();
+  return "" + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+}
+function b64encode(str) {
+  var bytes = new TextEncoder().encode(str), bin = "";
+  for (var i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+function b64decode(b64) {
+  var bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+var CODE_PREFIX = "JNWJ1.";
+function makeCode(payload) { return CODE_PREFIX + b64encode(JSON.stringify(payload)); }
+function download(filename, text, mime) {
+  var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+var toastTimer = null;
+function toast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+}
+function copyText(text, done) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { done(true); }, function () { fallbackCopy(text, done); });
+  } else { fallbackCopy(text, done); }
+}
+function fallbackCopy(text, done) {
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.left = "-9999px";
+  document.body.appendChild(ta); ta.select();
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  ta.remove();
+  done(ok);
+}
+function modalAsk(title, text, okText, cancelText, onOk) {
+  var m = document.getElementById("modal");
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalText").textContent = text;
+  var ok = document.getElementById("modalOk"), cancel = document.getElementById("modalCancel");
+  ok.textContent = okText || "确定";
+  cancel.textContent = cancelText || "返回修改";
+  cancel.style.display = cancelText === "" ? "none" : "";
+  m.classList.remove("hidden");
+  function cleanup() {
+    m.classList.add("hidden");
+    ok.onclick = null; cancel.onclick = null;
+  }
+  ok.onclick = function () { cleanup(); if (onOk) onOk(); };
+  cancel.onclick = cleanup;
+}
+
+/* =====================================================================
+ * 三、问卷渲染与作答收集
+ * ===================================================================== */
+function optionHTML(q, o) {
+  var inputType = q.type === "single" ? "radio" : "checkbox";
+  return '<label class="opt"><input type="' + inputType + '" name="' + q.id + '" value="' + esc(o) + '"><span class="box"></span><span class="opt-t">' + esc(o) + "</span></label>";
+}
+function questionHTML(q) {
+  var body = "";
+  if (q.type === "single" || q.type === "multi") {
+    var opts = q.options.map(function (o) { return optionHTML(q, o); }).join("");
+    if (q.other) {
+      var inputType = q.type === "single" ? "radio" : "checkbox";
+      opts += '<label class="opt opt-other"><input type="' + inputType + '" name="' + q.id + '" value="' + OTHER + '"><span class="box"></span><span class="opt-t">其他：</span>' +
+        '<input type="text" class="other-input" data-other="' + q.id + '" placeholder="请填写"></label>';
+    }
+    body = '<div class="opts">' + opts + "</div>";
+  } else if (q.type === "text") {
+    body = '<input type="text" class="open-input" id="' + q.id + '" data-open="' + q.id + '" placeholder="' + esc(q.ph || "请填写") + '">';
+  } else {
+    body = '<textarea class="open-input" id="' + q.id + '" data-open="' + q.id + '" rows="' + (q.rows || 4) + '" placeholder="' + esc(q.ph || "请作答") + '"></textarea>';
+  }
+  var extras = "";
+  if (q.extras) {
+    extras = q.extras.map(function (x) {
+      var field = x.type === "textarea"
+        ? '<textarea id="' + x.id + '" data-extra="' + x.id + '" rows="' + (x.rows || 2) + '" placeholder="' + esc(x.ph || "") + '"></textarea>'
+        : '<input type="text" id="' + x.id + '" data-extra="' + x.id + '" placeholder="' + esc(x.ph || "") + '">';
+      return '<div class="extra"><label class="extra-label" for="' + x.id + '">' + esc(x.label) + "</label>" + field + "</div>";
+    }).join("");
+  }
+  return '<article class="q" id="q-' + q.id + '" data-q="' + q.id + '">' +
+    '<div class="q-head"><span class="q-num">' + q.n + '</span><h3 class="q-title">' + esc(q.title) + '</h3><span class="q-type">' + TYPE_NAME[q.type] + "</span></div>" +
+    body + extras + "</article>";
+}
+function renderSurvey() {
+  var html = "";
+  SURVEY.parts.forEach(function (p) {
+    html += '<section class="part"><div class="part-head"><span class="part-no">' + p.no + '</span><h2 class="part-name">' + esc(p.name) + "</h2></div>";
+    if (p.intro) html += '<p class="part-intro">' + esc(p.intro) + "</p>";
+    p.questions.forEach(function (q) { html += questionHTML(q); });
+    html += "</section>";
+  });
+  document.getElementById("surveyForm").innerHTML = html;
+}
+
+function collectAnswers() {
+  var ans = {};
+  ALLQ.forEach(function (q) {
+    if (q.type === "single") {
+      var el = document.querySelector('input[name="' + q.id + '"]:checked');
+      if (el) ans[q.id] = el.value;
+    } else if (q.type === "multi") {
+      var sel = $all('input[name="' + q.id + '"]:checked').map(function (e) { return e.value; });
+      if (sel.length) ans[q.id] = sel;
+    } else {
+      var open = document.getElementById(q.id);
+      var v = open ? open.value.trim() : "";
+      if (v) ans[q.id] = v;
+    }
+    if (q.other) {
+      var oi = document.querySelector('[data-other="' + q.id + '"]');
+      var ov = oi ? oi.value.trim() : "";
+      if (ov) ans[q.id + "_o"] = ov;
+    }
+    if (q.extras) {
+      q.extras.forEach(function (x) {
+        var xe = document.getElementById(x.id);
+        var xv = xe ? xe.value.trim() : "";
+        if (xv) ans[x.id] = xv;
+      });
+    }
+  });
+  return ans;
+}
+function isAnswered(q, ans) {
+  if (ans[q.id] !== undefined && (!Array.isArray(ans[q.id]) || ans[q.id].length)) return true;
+  if (q.other && ans[q.id + "_o"]) return true;
+  if (q.extras) for (var i = 0; i < q.extras.length; i++) if (ans[q.extras[i].id]) return true;
+  return false;
+}
+function applyAnswers(ans) {
+  ALLQ.forEach(function (q) {
+    if (q.type === "single" || q.type === "multi") {
+      $all('input[name="' + q.id + '"]').forEach(function (inp) {
+        inp.checked = q.type === "single" ? ans[q.id] === inp.value : (Array.isArray(ans[q.id]) && ans[q.id].indexOf(inp.value) >= 0);
+      });
+    } else {
+      var open = document.getElementById(q.id);
+      if (open) open.value = ans[q.id] || "";
+    }
+    if (q.other) {
+      var oi = document.querySelector('[data-other="' + q.id + '"]');
+      if (oi) oi.value = ans[q.id + "_o"] || "";
+    }
+    if (q.extras) q.extras.forEach(function (x) {
+      var xe = document.getElementById(x.id);
+      if (xe) xe.value = ans[x.id] || "";
+    });
+  });
+}
+
+/* =====================================================================
+ * 四、填写页：草稿、进度、提交
+ * ===================================================================== */
+var DRAFT_KEY = "jnwj_draft_v1";
+var draft = { id: "", at: "", ans: {} };
+
+function loadDraft() {
+  try {
+    var raw = localStorage.getItem(DRAFT_KEY);
+    if (raw) {
+      var d = JSON.parse(raw);
+      if (d && typeof d === "object") {
+        draft = { id: d.id || "", at: d.at || "", ans: d.ans || {} };
+        return draft;
+      }
+    }
+  } catch (e) { /* 忽略损坏的草稿 */ }
+  draft = { id: "", at: "", ans: {} };
+  return draft;
+}
+function saveDraft() {
+  draft.ans = collectAnswers();
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) { /* 隐私模式下忽略 */ }
+  updateProgress();
+}
+var saveTimer = null;
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveDraft, 350);
+}
+function updateProgress() {
+  var ans = collectAnswers();
+  var done = 0;
+  ALLQ.forEach(function (q) { if (isAnswered(q, ans)) done++; });
+  var total = ALLQ.length;
+  document.getElementById("progressBar").style.width = (total ? done / total * 100 : 0) + "%";
+  var c = document.getElementById("countText");
+  if (c) c.innerHTML = "已答 <b>" + done + "</b> / " + total + " 题";
+  return { done: done, total: total, ans: ans };
+}
+function genId() {
+  var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  var out = "", rnd = new Uint8Array(6);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(rnd);
+  else for (var k = 0; k < 6; k++) rnd[k] = Math.floor(Math.random() * 256);
+  for (var i = 0; i < 6; i++) out += chars[rnd[i] % chars.length];
+  return "JNWJ-" + out;
+}
+
+var lastPayload = null;
+
+function finishSurvey() {
+  var info = updateProgress();
+  if (info.done < info.total) {
+    modalAsk("还有题目没有作答",
+      "还有 " + (info.total - info.done) + " 题未作答。未答题目将留空，确定现在生成答卷吗？",
+      "确定生成", "返回修改", function () { doFinish(); });
+  } else {
+    doFinish();
+  }
+}
+function doFinish() {
+  var ans = collectAnswers();
+  if (!draft.id) draft.id = genId();
+  draft.at = new Date().toISOString();
+  draft.ans = ans;
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) { /* ignore */ }
+  lastPayload = { app: "jnwj", ver: 1, id: draft.id, at: draft.at, ans: ans };
+  showResult(lastPayload);
+}
+function showResult(payload) {
+  var meta = document.getElementById("resultMeta");
+  meta.textContent = "答卷编号 " + payload.id + "　·　提交时间 " + fmtTime(payload.at);
+  document.getElementById("resultCode").value = makeCode(payload);
+  var rc = document.getElementById("resultCard");
+  rc.classList.remove("hidden");
+  rc.scrollIntoView({ behavior: "smooth", block: "start" });
+  document.getElementById("viewFill").classList.add("has-result");
+}
+
+function syncSel() {
+  $all(".opt").forEach(function (l) {
+    var inp = l.querySelector('input[type=radio],input[type=checkbox]');
+    if (inp) l.classList.toggle("sel", inp.checked);
+  });
+}
+function bindFillEvents() {
+  var form = document.getElementById("surveyForm");
+  form.addEventListener("input", function (e) {
+    var t = e.target;
+    /* 「其他」输入框：填写内容后自动勾选“其他” */
+    if (t && t.dataset && t.dataset.other && t.value.trim()) {
+      var label = t.closest(".opt");
+      var box = label ? label.querySelector('input[type=radio],input[type=checkbox]') : null;
+      if (box && !box.checked) box.checked = true;
+    }
+    scheduleSave();
+    updateProgress();
+  });
+  form.addEventListener("change", function () { syncSel(); updateProgress(); scheduleSave(); });
+  document.getElementById("btnCopyCode").addEventListener("click", function () {
+    copyText(document.getElementById("resultCode").value, function (ok) {
+      toast(ok ? "汇总码已复制，请发给问卷发放人" : "复制失败，请手动全选复制");
+    });
+  });
+  document.getElementById("btnDownload").addEventListener("click", function () {
+    if (!lastPayload) return;
+    var name = "教研员问卷-答卷-" + lastPayload.id + "-" + todayTag() + ".json";
+    download(name, JSON.stringify(lastPayload, null, 1), "application/json;charset=utf-8");
+    toast("答卷文件已下载，请发给问卷发放人");
+  });
+  document.getElementById("btnEdit").addEventListener("click", function () {
+    document.getElementById("resultCard").classList.add("hidden");
+    document.getElementById("viewFill").classList.remove("has-result");
+    document.getElementById("surveyForm").scrollIntoView({ block: "start" });
+  });
+}
+
+/* =====================================================================
+ * 五、视图切换
+ * ===================================================================== */
+function showView() {
+  var isSummary = location.hash === "#summary";
+  document.getElementById("viewFill").hidden = isSummary;
+  document.getElementById("viewSummary").hidden = !isSummary;
+  document.getElementById("navFill").classList.toggle("active", !isSummary);
+  document.getElementById("navSum").classList.toggle("active", isSummary);
+  document.querySelector(".progress-track").style.visibility = isSummary ? "hidden" : "";
+  document.querySelector(".submit-bar").style.display = isSummary ? "none" : "";
+  if (isSummary) renderSummary();
+  window.scrollTo(0, 0);
+}
+
+/* 浮动提交栏由 JS 插入到 body 末尾，避免影响汇总视图布局 */
+function buildSubmitBar() {
+  var bar = document.createElement("div");
+  bar.className = "submit-bar";
+  bar.innerHTML = '<div class="submit-in"><span class="count" id="countText">已答 <b>0</b> / ' + ALLQ.length + '</span>' +
+    '<button type="button" class="btn primary" id="btnFinish">完成并生成答卷</button></div>';
+  document.body.appendChild(bar);
+  document.getElementById("btnFinish").addEventListener("click", finishSurvey);
+}
+
+/* =====================================================================
+ * 六、汇总中心：答卷池、导入、统计、导出
+ * ===================================================================== */
+var POOL_KEY = "jnwj_pool_v1";
+var pool = [];
+
+function loadPool() {
+  try {
+    var raw = localStorage.getItem(POOL_KEY);
+    if (raw) {
+      var arr = JSON.parse(raw);
+      if (Array.isArray(arr)) pool = arr.map(normalizePayload).filter(Boolean);
+    }
+  } catch (e) { pool = []; }
+  if (!Array.isArray(pool)) pool = [];
+}
+function savePool() {
+  try { localStorage.setItem(POOL_KEY, JSON.stringify(pool)); } catch (e) { /* ignore */ }
+}
+function hashStr(s) {
+  var h = 5381;
+  for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return h;
+}
+function normalizePayload(p) {
+  if (!p || typeof p !== "object" || Array.isArray(p)) return null;
+  var ans = p.ans;
+  if (!ans || typeof ans !== "object" || Array.isArray(ans)) return null;
+  if (p.app && p.app !== "jnwj") return null;
+  var id = (typeof p.id === "string" && p.id.trim()) ? p.id.trim() : "JNWJ-U" + hashStr(JSON.stringify(ans)).toString(36).toUpperCase().slice(0, 6);
+  var at = (typeof p.at === "string") ? p.at : "";
+  return { app: "jnwj", ver: 1, id: id, at: at, ans: ans };
+}
+function addPayload(p) {
+  var n = normalizePayload(p);
+  if (!n) return "bad";
+  for (var i = 0; i < pool.length; i++) if (pool[i].id === n.id) return "dup";
+  pool.push(n);
+  savePool();
+  return "added";
+}
+function importText(text) {
+  var res = { added: 0, dup: 0, bad: 0 };
+  var t = String(text || "").trim();
+  if (!t) return res;
+  var payloads = [], parsedWhole = false;
+  try {
+    var j = JSON.parse(t);
+    payloads = Array.isArray(j) ? j : [j];
+    parsedWhole = true;
+  } catch (e) { parsedWhole = false; }
+  if (!parsedWhole) {
+    var tokens = t.split(/[\s,，;；]+/).filter(Boolean);
+    tokens.forEach(function (tok) {
+      if (tok.indexOf(CODE_PREFIX) === 0) {
+        try { payloads.push(JSON.parse(b64decode(tok.slice(CODE_PREFIX.length)))); }
+        catch (err) { res.bad++; }
+      } else if (tok.charAt(0) === "{") {
+        try { payloads.push(JSON.parse(tok)); } catch (err2) { res.bad++; }
+      } else {
+        res.bad++;
+      }
+    });
+  }
+  payloads.forEach(function (p) {
+    var r = addPayload(p);
+    if (r === "added") res.added++;
+    else if (r === "dup") res.dup++;
+    else res.bad++;
+  });
+  return res;
+}
+function answerTextOf(q, ans) {
+  if (q.type === "single") {
+    var v = ans[q.id];
+    if (v === OTHER) return "其他：" + (ans[q.id + "_o"] || "");
+    return v || "";
+  }
+  if (q.type === "multi") {
+    var arr = Array.isArray(ans[q.id]) ? ans[q.id] : [];
+    return arr.map(function (x) { return x === OTHER ? "其他：" + (ans[q.id + "_o"] || "") : x; }).join("；");
+  }
+  return ans[q.id] ? String(ans[q.id]) : "";
+}
+function answeredCountOf(p) {
+  var c = 0;
+  ALLQ.forEach(function (q) { if (isAnswered(q, p.ans)) c++; });
+  return c;
+}
+function fmtPct(x) { return (Math.round(x * 10) / 10) + "%"; }
+function statRowsOf(q) {
+  var N = pool.length, out = [];
+  q.options.forEach(function (o) {
+    var c = 0;
+    for (var i = 0; i < pool.length; i++) {
+      var v = pool[i].ans[q.id];
+      if (q.type === "single" ? v === o : (Array.isArray(v) && v.indexOf(o) >= 0)) c++;
+    }
+    out.push({ label: o, count: c, pct: N ? c / N * 100 : 0 });
+  });
+  if (q.other) {
+    var oc = 0;
+    for (var k = 0; k < pool.length; k++) {
+      var ov = pool[k].ans[q.id];
+      if (q.type === "single" ? ov === OTHER : (Array.isArray(ov) && ov.indexOf(OTHER) >= 0)) oc++;
+    }
+    out.push({ label: "其他", count: oc, pct: N ? oc / N * 100 : 0 });
+  }
+  return out;
+}
+function itemsOf(key) {
+  var items = [];
+  pool.forEach(function (p, i) {
+    var v = p.ans[key];
+    if (v != null && String(v).trim() !== "") items.push({ i: i, p: p, v: String(v).trim() });
+  });
+  return items;
+}
+function answersBlock(label, items) {
+  if (!items.length) return '<p class="empty-text">' + esc(label) + "：暂无作答</p>";
+  return '<details class="answers"><summary>' + esc(label) + "（" + items.length + ' 份）</summary><ul class="ans-list">' +
+    items.map(function (it) {
+      return '<li><span class="ans-who">#' + pad2(it.i + 1) + '</span><p class="ans-txt">' + esc(it.v) + "</p></li>";
+    }).join("") + "</ul></details>";
+}
+function statCardHTML(q) {
+  var N = pool.length;
+  var answered = pool.filter(function (p) { return isAnswered(q, p.ans); }).length;
+  var inner = "";
+  if (q.type === "single" || q.type === "multi") {
+    inner += '<div class="stat-bars">' + statRowsOf(q).map(function (r) {
+      var w = N ? r.count / N * 100 : 0;
+      return '<div class="stat-row"><span class="stat-label">' + esc(r.label) + "</span>" +
+        '<span class="stat-bar' + (r.count ? "" : " zero") + '"><i style="width:' + Math.max(w, 0).toFixed(1) + '%"></i></span>' +
+        '<span class="stat-num">' + r.count + " 人 · " + fmtPct(r.pct) + "</span></div>";
+    }).join("") + "</div>";
+    if (q.other) {
+      var oi = itemsOf(q.id + "_o");
+      if (oi.length) {
+        inner += '<div class="other-list"><b>“其他”填写内容：</b>' + oi.map(function (it) {
+          return '<p>#' + pad2(it.i + 1) + "　" + esc(it.v) + "</p>";
+        }).join("") + "</div>";
+      }
+    }
+  } else {
+    inner += answersBlock("文字作答", itemsOf(q.id));
+  }
+  if (q.extras) q.extras.forEach(function (x) {
+    inner += answersBlock(x.label.replace(/[：:]\s*$/, ""), itemsOf(x.id));
+  });
+  return '<article class="q stat-q"><div class="q-head"><span class="q-num">' + q.n + '</span><h3 class="q-title">' + esc(q.title) +
+    '</h3><span class="q-type">' + TYPE_NAME[q.type] + " · 作答 " + answered + "/" + N + "</span></div>" + inner + "</article>";
+}
+function renderSummary() {
+  var cnt = document.getElementById("poolCount");
+  if (cnt) cnt.textContent = pool.length;
+  var box = document.getElementById("sumReport");
+  if (!box) return;
+  if (!pool.length) {
+    box.innerHTML = '<div class="card empty-card"><p class="big">☐</p><p>还没有导入答卷。<br>点击上方「选择答卷文件…」或「粘贴汇总码」，导入填写人发回的答卷后这里会自动统计。</p></div>';
+    return;
+  }
+  var N = pool.length;
+  var times = pool.map(function (p) { return p.at; }).filter(Boolean).sort();
+  var range = times.length ? (fmtTime(times[0]) + " ～ " + fmtTime(times[times.length - 1])) : "无提交时间";
+  var html = '<div class="card" style="margin-top:14px">' +
+    '<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:10px">' +
+    '<b style="font-family:var(--serif);font-size:19px;color:var(--primary)">共 ' + N + ' 份答卷</b>' +
+    '<span style="font-size:13px;color:var(--muted)">提交时间：' + esc(range) + "</span></div>" +
+    '<div class="export-row">' +
+    '<button type="button" class="btn primary" data-act="csv-detail">导出答卷明细 CSV</button>' +
+    '<button type="button" class="btn" data-act="csv-stat">导出统计汇总 CSV</button>' +
+    "</div>" +
+    '<p style="margin:8px 0 0;font-size:12.5px;color:var(--muted)">手机端导出会打开系统分享面板，可直接发到微信、QQ、邮件等；电脑端直接保存到下载文件夹。</p>' +
+    '<details class="answers" style="margin-top:12px"><summary>已导入答卷清单（' + N + " 份）</summary>" +
+    '<ul class="ans-list">' + pool.map(function (p, i) {
+      return '<li><span class="ans-who">#' + pad2(i + 1) + '</span><p class="ans-txt">' + esc(p.id) + " · " + esc(fmtTime(p.at) || "时间未知") +
+        " · 已答 " + answeredCountOf(p) + ' 题 <button type="button" class="btn" data-act="rm" data-idx="' + i + '" style="padding:0 8px;font-size:12px;margin-left:8px">移除</button></p></li>';
+    }).join("") + "</ul></details></div>";
+  SURVEY.parts.forEach(function (p) {
+    html += '<div class="sum-part-head"><span class="part-no">' + p.no + "</span><h3>" + esc(p.name) + "</h3></div>";
+    p.questions.forEach(function (q) { html += statCardHTML(q); });
+  });
+  box.innerHTML = html;
+}
+
+/* ---------- 导出 / 分享 ---------- */
+function csvCell(v) {
+  v = String(v == null ? "" : v);
+  return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function toCSV(rows) {
+  return "\ufeff" + rows.map(function (r) { return r.map(csvCell).join(","); }).join("\r\n") + "\r\n";
+}
+function colLabelOf(q) {
+  return q.n + ". " + q.title.replace(/[：:]\s*$/, "");
+}
+/* 手机优先：能调起系统分享（微信/QQ/邮件等）就先分享，否则下载 */
+function shareOrDownload(filename, text, mime, title) {
+  try {
+    if (window.File && navigator.share && navigator.canShare) {
+      var file = new File([text], filename, { type: mime });
+      if (navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: title || filename, text: title || filename })
+          .then(function () { toast("已分享：" + filename); })
+          .catch(function (err) {
+            if (!err || err.name !== "AbortError") download(filename, text, mime);
+          });
+        return "share";
+      }
+    }
+  } catch (e) { /* 走下载 */ }
+  download(filename, text, mime);
+  return "download";
+}
+function exportDetailCSV() {
+  if (!pool.length) { toast("还没有可导出的答卷"); return; }
+  var head = ["答卷编号", "提交时间"];
+  ALLQ.forEach(function (q) {
+    head.push(colLabelOf(q));
+    if (q.extras) q.extras.forEach(function (x, i) {
+      head.push(q.n + "abcdefg".charAt(i) + ". " + x.label.replace(/[：:]\s*$/, ""));
+    });
+  });
+  var rows = [head];
+  pool.forEach(function (p) {
+    var row = [p.id, fmtTime(p.at)];
+    ALLQ.forEach(function (q) {
+      row.push(answerTextOf(q, p.ans));
+      if (q.extras) q.extras.forEach(function (x) { row.push(p.ans[x.id] ? String(p.ans[x.id]) : ""); });
+    });
+    rows.push(row);
+  });
+  var name = "教研员问卷_答卷明细_" + pool.length + "份_" + todayTag() + ".csv";
+  var mode = shareOrDownload(name, toCSV(rows), "text/csv;charset=utf-8", "教研员问卷答卷明细");
+  if (mode === "download") toast("已导出答卷明细 CSV（" + pool.length + " 份）");
+}
+function exportStatCSV() {
+  if (!pool.length) { toast("还没有可导出的答卷"); return; }
+  var N = pool.length;
+  var rows = [["题号", "题目", "题型", "选项或统计项", "计数", "占比（占答卷数）"]];
+  ALLQ.forEach(function (q) {
+    if (q.type === "single" || q.type === "multi") {
+      statRowsOf(q).forEach(function (r) {
+        rows.push([q.n, q.title, TYPE_NAME[q.type], r.label, r.count, fmtPct(r.pct)]);
+      });
+    } else {
+      var c = itemsOf(q.id).length;
+      rows.push([q.n, q.title, TYPE_NAME[q.type], "有效作答", c, fmtPct(N ? c / N * 100 : 0)]);
+    }
+    if (q.extras) q.extras.forEach(function (x, i) {
+      var ec = itemsOf(x.id).length;
+      rows.push([q.n + "abcdefg".charAt(i), x.label, "文字", "有效作答", ec, fmtPct(N ? ec / N * 100 : 0)]);
+    });
+  });
+  var name = "教研员问卷_统计汇总_" + pool.length + "份_" + todayTag() + ".csv";
+  var mode = shareOrDownload(name, toCSV(rows), "text/csv;charset=utf-8", "教研员问卷统计汇总");
+  if (mode === "download") toast("已导出统计汇总 CSV");
+}
+
+/* ---------- 汇总中心事件 ---------- */
+function finishImport(added, dup, bad) {
+  var msg = "导入完成：新增 " + added + " 份";
+  if (dup) msg += "，重复 " + dup + " 份";
+  if (bad) msg += "，无法识别 " + bad + " 条";
+  toast(msg);
+  renderSummary();
+}
+function bindSummaryEvents() {
+  document.getElementById("fileInput").addEventListener("change", function (e) {
+    var files = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = "";
+    if (!files.length) return;
+    var pending = files.length, totals = { added: 0, dup: 0, bad: 0 };
+    files.forEach(function (f) {
+      var r = new FileReader();
+      r.onload = function () {
+        var res = importText(String(r.result || ""));
+        totals.added += res.added; totals.dup += res.dup; totals.bad += res.bad;
+        if (--pending === 0) finishImport(totals.added, totals.dup, totals.bad);
+      };
+      r.onerror = function () {
+        totals.bad++;
+        if (--pending === 0) finishImport(totals.added, totals.dup, totals.bad);
+      };
+      r.readAsText(f, "utf-8");
+    });
+  });
+  var pasteBox = document.getElementById("pasteBox");
+  document.getElementById("pasteBtn").addEventListener("click", function () {
+    pasteBox.classList.toggle("hidden");
+    if (!pasteBox.classList.contains("hidden")) document.getElementById("pasteArea").focus();
+  });
+  document.getElementById("pasteCancel").addEventListener("click", function () { pasteBox.classList.add("hidden"); });
+  document.getElementById("pasteGo").addEventListener("click", function () {
+    var ta = document.getElementById("pasteArea");
+    var res = importText(ta.value);
+    if (!res.added && !res.dup && !res.bad) { toast("请先粘贴汇总码"); return; }
+    ta.value = "";
+    finishImport(res.added, res.dup, res.bad);
+  });
+  document.getElementById("clearPool").addEventListener("click", function () {
+    if (!pool.length) { toast("当前没有已导入的答卷"); return; }
+    modalAsk("清空已导入答卷", "将移除本机浏览器里已导入的全部 " + pool.length + " 份答卷（不影响您已保存的答卷文件），确定清空吗？", "确定清空", "取消", function () {
+      pool = [];
+      savePool();
+      renderSummary();
+      toast("已清空");
+    });
+  });
+  document.getElementById("sumReport").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act]");
+    if (!b) return;
+    var act = b.getAttribute("data-act");
+    if (act === "csv-detail") exportDetailCSV();
+    else if (act === "csv-stat") exportStatCSV();
+    else if (act === "rm") {
+      var idx = parseInt(b.getAttribute("data-idx"), 10);
+      if (isNaN(idx) || !pool[idx]) return;
+      pool.splice(idx, 1);
+      savePool();
+      renderSummary();
+      toast("已移除该份答卷");
+    }
+  });
+}
+
+/* =====================================================================
+ * 七、初始化
+ * ===================================================================== */
+function init() {
+  loadDraft();
+  renderSurvey();
+  applyAnswers(draft.ans || {});
+  syncSel();
+  bindFillEvents();
+  buildSubmitBar();
+  loadPool();
+  bindSummaryEvents();
+  window.addEventListener("hashchange", showView);
+  showView();
+  updateProgress();
+}
+init();
+</script>
+
+</body>
+</html>
