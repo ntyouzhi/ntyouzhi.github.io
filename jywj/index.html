@@ -213,7 +213,7 @@ details.answers[open] summary::before{content:"▾ "}
   <section id="resultCard" class="card result-card hidden">
     <div class="result-head"><span class="okdot">√</span>答卷已生成</div>
     <p class="result-id" id="resultMeta"></p>
-    <p class="result-step">保存下面的答卷二维码，发给问卷发放人（对方扫码或上传二维码图片即可汇总）</p>
+    <p class="result-step">保存下面的答卷二维码，发至邮箱 ntxy001@163.com 或微信 13615230007（对方扫码或上传二维码图片即可汇总）</p>
     <div class="qr-zone">
       <div id="qrOut" class="qr-out"><span class="qr-empty">二维码生成中…</span></div>
       <div class="btn-row">
@@ -13478,8 +13478,8 @@ async function renderQrArea(payload) {
       out.appendChild(item);
     });
     if (note) note.textContent = texts.length === 1
-      ? "保存这张二维码发给问卷发放人：对方扫码或上传二维码图片即可自动导入。"
-      : "答卷较长，二维码共 " + texts.length + " 张：请把 " + texts.length + " 张一起截图发送，或用「下载二维码图片」存成一张整图发送。";
+      ? "保存这张二维码，发至邮箱 ntxy001@163.com 或微信 13615230007；对方扫码或上传二维码图片即可自动导入。"
+      : "答卷较长，二维码共 " + texts.length + " 张：请把 " + texts.length + " 张一起截图，或用「下载二维码图片」存成一张整图，发至邮箱 ntxy001@163.com 或微信 13615230007。";
     if (btn) btn.disabled = false;
   } catch (e) {
     out.innerHTML = '<span class="qr-empty">二维码生成失败：' + esc((e && e.message) || e) + "</span>";
